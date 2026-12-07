@@ -2,4 +2,6 @@
 <resources>
     <!-- Tag on settings rows: the preference shown in the row -->
     <item name="settings_row_preference" type="id" />
+    <!-- Tag on profile list rows: group and card position -->
+    <item name="profile_row_info" type="id" />
 </resources>

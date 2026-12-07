@@ -33,6 +33,18 @@ public class ProfilesActivity extends AppCompatActivity implements ProfilesManag
         adapter = new ProfilesAdapter(this);
         recyclerView.setAdapter(adapter);
 
+        // Like the settings: cards per group, in a centered column of readable width
+        recyclerView.addItemDecoration(new ProfilesAdapter.CardDecoration(this));
+        recyclerView.setClipToPadding(false);
+        final float density = getResources().getDisplayMetrics().density;
+        recyclerView.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            int side = Math.max(Math.round(12 * density), (right - left - Math.round(900 * density)) / 2);
+            int end = Math.round(96 * density); // room for the add button
+            if (v.getPaddingLeft() != side || v.getPaddingRight() != side || v.getPaddingBottom() != end) {
+                v.post(() -> v.setPadding(side, v.getPaddingTop(), side, end));
+            }
+        });
+
         // Drag a row (by its handle, or after a long press) to change the order of the profiles
         ItemTouchHelper touchHelper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(
                 ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
@@ -127,24 +139,22 @@ public class ProfilesActivity extends AppCompatActivity implements ProfilesManag
             recyclerView.setVisibility(View.VISIBLE);
             emptyState.setVisibility(View.GONE);
         }
-        adapter.rebuild();
-
         // What applies right now: an override, or network groups that are off
-        android.widget.TextView status = findViewById(R.id.profilesStatus);
         com.limelight.profiles.SettingsProfile forced = ProfilesManager.getInstance().getForced();
         boolean presetsOn = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
                 .getBoolean(com.limelight.preferences.PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING, false);
         if (forced != null) {
-            status.setText(getString(R.string.profiles_status_override, forced.getName()));
-            status.setVisibility(View.VISIBLE);
+            adapter.setStatus(getString(R.string.profiles_status_override, forced.getName()),
+                    androidx.core.content.ContextCompat.getColor(this, R.color.profileGroupOverride));
         }
         else if (!presetsOn) {
-            status.setText(R.string.profiles_status_presets_off);
-            status.setVisibility(View.VISIBLE);
+            adapter.setStatus(getString(R.string.profiles_status_presets_off),
+                    androidx.core.content.ContextCompat.getColor(this, R.color.settingsAccent));
         }
         else {
-            status.setVisibility(View.GONE);
+            adapter.setStatus(null, 0);
         }
+        adapter.rebuild();
     }
 
     @Override
