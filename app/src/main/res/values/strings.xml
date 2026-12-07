@@ -41,17 +41,22 @@
     <string name="nettest_title_waiting">Testing Network Connection</string>
     <string name="nettest_text_waiting">Artemis is testing your network connection to determine if any required ports are blocked.\n\nThis may take a few seconds…</string>
     <string name="nettest_title_done">Network Test Complete</string>
-    <string name="nettest_text_success">Your network does not appear to be blocking Artemis. If you still have trouble connecting, check your PC\'s firewall settings.\n\nIf you are trying to stream over the Internet, install the Artemis Internet Hosting Tool on your PC and run the included Internet Streaming Tester to check your PC\'s Internet connection.</string>
-    <string name="nettest_text_inconclusive">The network test could not be performed because none of Artemis\'s connection testing servers were reachable. Check your Internet connection or try again later.</string>
-    <string name="nettest_text_failure">Your device\'s current network connection seems to be blocking Artemis. Streaming over the Internet may not work while connected to this network.\n\nThe following network ports were blocked:\n</string>
-    <string name="nettest_text_blocked">Your device\'s current network connection is blocking Artemis. Streaming over the Internet may not work while connected to this network.</string>
+    <string name="nettest_text_success">Your network does not appear to be blocking Artemis.
+If you still have trouble connecting, check your PC\'s firewall settings.\n\nIf you are trying to stream over the Internet, install the Artemis Internet Hosting Tool on your PC and run the included Internet Streaming Tester to check your PC\'s Internet connection.</string>
+    <string name="nettest_text_inconclusive">The network test could not be performed because none of Artemis\'s connection testing servers were reachable.
+Check your Internet connection or try again later.</string>
+    <string name="nettest_text_failure">Your device\'s current network connection seems to be blocking Artemis.
+Streaming over the Internet may not work while connected to this network.\n\nThe following network ports were blocked:\n</string>
+    <string name="nettest_text_blocked">Your device\'s current network connection is blocking Artemis.
+Streaming over the Internet may not work while connected to this network.</string>
 
     <!-- Pair messages -->
     <string name="pairing">Pairing…</string>
     <string name="pair_pc_confirm_title">Pair PC</string>
     <string name="pair_pc_confirm_message">Do you really want to pair with %s? Please do not pair with any unfamiliar computers.</string>
     <string name="pair_pc_offline">Computer is offline</string>
-    <string name="pair_pc_ingame">Computer is currently in a game. You must close the game before pairing.</string>
+    <string name="pair_pc_ingame">Computer is currently in a game.
+You must close the game before pairing.</string>
     <string name="pair_pairing_title">Pairing</string>
     <string name="pair_pairing_msg">Please enter the following PIN on the target PC:</string>
     <string name="pair_pairing_help">If your host PC is running Sunshine, navigate to the Sunshine web UI to enter the PIN.</string>
@@ -81,20 +86,28 @@
 
     <!-- Errors -->
     <string name="error_pc_offline">Computer is offline</string>
-    <string name="error_manager_not_running">The ComputerManager service is not running. Please wait a few seconds or restart the app.</string>
+    <string name="error_manager_not_running">The ComputerManager service is not running.
+Please wait a few seconds or restart the app.</string>
     <string name="error_unknown_host">Failed to resolve host</string>
-    <string name="error_404">GFE returned an HTTP 404 error. Make sure your PC is running a supported GPU.
-	    Using remote desktop software can also cause this error. Try rebooting your machine or reinstalling GFE.
+    <string name="error_404">GFE returned an HTTP 404 error.
+Make sure your PC is running a supported GPU.
+	    Using remote desktop software can also cause this error.
+Try rebooting your machine or reinstalling GFE.
     </string>
     <string name="title_decoding_error">Video Decoder Crashed</string>
-    <string name="message_decoding_error">Artemis has crashed due to an incompatibility with this device\'s video decoder. Try adjusting the streaming settings if the crashes continue.</string>
+    <string name="message_decoding_error">Artemis has crashed due to an incompatibility with this device\'s video decoder.
+Try adjusting the streaming settings if the crashes continue.</string>
     <string name="title_decoding_reset">Video Settings Reset</string>
-    <string name="message_decoding_reset">Your device\'s video decoder continues to crash at your selected streaming settings. Your streaming settings have been reset to default.</string>
-    <string name="error_usb_prohibited">USB access is prohibited by your device administrator. Check your Knox or MDM settings.</string>
+    <string name="message_decoding_reset">Your device\'s video decoder continues to crash at your selected streaming settings.
+Your streaming settings have been reset to default.</string>
+    <string name="error_usb_prohibited">USB access is prohibited by your device administrator.
+Check your Knox or MDM settings.</string>
     <string name="unable_to_pin_shortcut">Your current launcher does not allow for creating pinned shortcuts.</string>
-    <string name="video_decoder_init_failed">Video decoder failed to initialize. Your device may not support the selected resolution or frame rate.</string>
+    <string name="video_decoder_init_failed">Video decoder failed to initialize.
+Your device may not support the selected resolution or frame rate.</string>
     <string name="no_video_received_error">No video received from host.</string>
-    <string name="no_frame_received_error">Your network connection isn\'t performing well. Reduce your video bitrate setting or try a faster connection.</string>
+    <string name="no_frame_received_error">Your network connection isn\'t performing well.
+Reduce your video bitrate setting or try a faster connection.</string>
     <string name="early_termination_error">Something went wrong on your host PC when starting the stream.\n\nMake sure you don\'t have any DRM-protected content open on your host PC. You can also try restarting your host PC.</string>
     <string name="frame_conversion_error">The host PC reported a fatal video encoding error.\n\nTry disabling HDR mode, changing the streaming resolution, or changing your host PC\'s display resolution.</string>
     <string name="check_ports_msg">Check your firewall and port forwarding rules for port(s):</string>
@@ -176,28 +189,39 @@
     <!-- Add computer manually activity -->
     <string name="title_add_pc">Add PC Manually</string>
     <string name="msg_add_pc">Connecting to the PC…</string>
-    <string name="addpc_fail">Unable to connect to the specified computer. Make sure the required ports are allowed through the firewall.</string>
+    <string name="addpc_fail">Unable to connect to the specified computer.
+Make sure the required ports are allowed through the firewall.</string>
     <string name="addpc_success">Successfully added computer</string>
-    <string name="addpc_unknown_host">Unable to resolve PC address. Make sure you didn\'t make a typo in the address.</string>
+    <string name="addpc_unknown_host">Unable to resolve PC address.
+Make sure you didn\'t make a typo in the address.</string>
     <string name="addpc_enter_ip">You must enter an IP address</string>
-    <string name="addpc_wrong_sitelocal">That address doesn\'t look right. You must use your router\'s public IP address for streaming over the Internet.</string>
+    <string name="addpc_wrong_sitelocal">That address doesn\'t look right.
+You must use your router\'s public IP address for streaming over the Internet.</string>
 
     <!-- Preferences -->
     <string name="category_general_settings">General Settings</string>
     <string name="category_video_settings">Video Settings</string>
     <string name="title_resolution_list">Video resolution</string>
-    <string name="summary_resolution_list">Increase to improve image clarity. Decrease for better performance on lower end devices and slower networks.</string>
+    <string name="summary_resolution_list">Increase to improve image clarity.
+Decrease for better performance on lower end devices and slower networks.</string>
     <string name="title_native_res_dialog">Native Resolution Warning</string>
-    <string name="text_native_res_dialog">Native resolution and/or FPS may not be supported by the streaming server. You will probably need to configure a matching custom display mode for the host PC manually.\n\nIf you choose to create a custom resolution in NVIDIA Control Panel to match your screen settings, please ensure you have read and understood NVIDIA\'s warning regarding possible monitor damage, PC instability, and other potential problems.\n\nWe are not responsible for any problems resulting from creating a custom resolution on your PC.\n\nIt may be that your monitor does not support a necessary display configuration. If so, you may try to set up a virtual monitor. Finally, if your device or host PC does not support streaming at a specific resolution or refresh rate, you\'re out of luck unfortunately.</string>
+    <string name="text_native_res_dialog">Native resolution and/or FPS may not be supported by the streaming server.
+You will probably need to configure a matching custom display mode for the host PC manually.\n\nIf you choose to create a custom resolution in NVIDIA Control Panel to match your screen settings, please ensure you have read and understood NVIDIA\'s warning regarding possible monitor damage, PC instability, and other potential problems.\n\nWe are not responsible for any problems resulting from creating a custom resolution on your PC.\n\nIt may be that your monitor does not support a necessary display configuration.
+If so, you may try to set up a virtual monitor.
+Finally, if your device or host PC does not support streaming at a specific resolution or refresh rate, you\'re out of luck unfortunately.</string>
     <string name="title_fps_list">Video frame rate</string>
-    <string name="summary_fps_list">Video frames sent per second. Higher is smoother but needs more network and device power.</string>
+    <string name="summary_fps_list">Video frames sent per second.
+Higher is smoother but needs more network and device power.</string>
     <string name="title_seekbar_bitrate">Video bitrate</string>
-    <string name="summary_seekbar_bitrate">Increase for better image quality. Decrease to improve performance on slower connections.</string>
+    <string name="summary_seekbar_bitrate">Increase for better image quality.
+Decrease to improve performance on slower connections.</string>
     <string name="title_seekbar_metered_bitrate">Video bitrate on metered networks</string>
-    <string name="summary_seekbar_metered_bitrate">Bitrate used on mobile data when there is no mobile data preset. Set 0 for ¼ of the above bitrate.</string>
+    <string name="summary_seekbar_metered_bitrate">Bitrate used on mobile data when there is no mobile data preset.
+Set 0 for ¼ of the above bitrate.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">Resolution Scale Factor</string>
-    <string name="summary_resolution_scale_factor">Server side requested virtual screen resolution will be multiplied by this factor. Streaming resolution are not affected.\ne.g. 120% will make 2000x1000 become 2400x1200.\nSetting a higher scale factor will improve image quality for some games.\nRequires Apollo to take effect.</string>
+    <string name="summary_resolution_scale_factor">Server side requested virtual screen resolution will be multiplied by this factor.
+Streaming resolution are not affected.\ne.g. 120% will make 2000x1000 become 2400x1200.\nSetting a higher scale factor will improve image quality for some games.\nRequires Apollo to take effect.</string>
     <string name="resolution_prefix_native">Native</string>
     <string name="resolution_prefix_native_fullscreen">Native Full-Screen</string>
     <string name="resolution_prefix_native_landscape">(Landscape)</string>
@@ -217,7 +241,8 @@
     <string name="title_audio_config_list">Surround sound configuration</string>
     <string name="summary_audio_config_list">Enable 5.1 or 7.1 surround sound for home-theater systems</string>
     <string name="title_checkbox_enable_audiofx">Enable system equalizer support</string>
-    <string name="summary_checkbox_enable_audiofx">Applies system audio effects such as the equalizer. May increase audio latency.</string>
+    <string name="summary_checkbox_enable_audiofx">Applies system audio effects such as the equalizer.
+May increase audio latency.</string>
 
     <string name="category_gamepad_settings">Gamepad Settings</string>
     <string name="title_checkbox_multi_controller">Automatic gamepad presence detection</string>
@@ -228,7 +253,8 @@
     <string name="summary_seekbar_vibrate_fallback_strength">Amplify or reduce the vibration intensity when using device vibration</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="title_seekbar_deadzone">Adjust analog stick deadzone</string>
-    <string name="summary_seekbar_deadzone">Positive values set a normal dead zone, negative values apply dead zone compensation. Ensure your controller can adjust dead zones when using dead zone compensation, or centering may be difficult.</string>
+    <string name="summary_seekbar_deadzone">Positive values set a normal dead zone, negative values apply dead zone compensation.
+Ensure your controller can adjust dead zones when using dead zone compensation, or centering may be difficult.</string>
     <string name="suffix_seekbar_deadzone">%</string>
     <string name="title_checkbox_xb1_driver">Xbox 360/One/NintendoPro USB gamepad driver</string>
     <string name="summary_checkbox_xb1_driver">Enables a built-in USB driver for devices without native Xbox/Nintendo Pro controller support</string>
@@ -237,13 +263,15 @@
     <string name="title_checkbox_mouse_emulation">Mouse emulation via gamepad</string>
     <string name="summary_checkbox_mouse_emulation">Long-press the Start button to toggle between gamepad and mouse mode</string>
     <string name="title_checkbox_remember_mouse_mode">Remember mouse mode</string>
-    <string name="summary_checkbox_remember_mouse_mode">Remember mouse mode selected during stream. When disabled, mouse mode changed during stream will be temporary.</string>
+    <string name="summary_checkbox_remember_mouse_mode">Remember mouse mode selected during stream.
+When disabled, mouse mode changed during stream will be temporary.</string>
     <string name="title_checkbox_flip_face_buttons">Flip face buttons</string>
     <string name="summary_checkbox_flip_face_buttons">Switches the face buttons A/B and X/Y for gamepads and the on-screen controls</string>
     <string name="title_checkbox_gamepad_touchpad_as_mouse">Always control mouse with touchpad</string>
     <string name="summary_checkbox_gamepad_touchpad_as_mouse">Forces gamepad touchpad input to control the host mouse, even when emulating a gamepad with a touchpad.</string>
     <string name="title_checkbox_gamepad_motion_sensors">Allow use of gamepad motion sensors</string>
-    <string name="summary_checkbox_gamepad_motion_sensors">Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors. Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</string>
+    <string name="summary_checkbox_gamepad_motion_sensors">Enables supported hosts to request motion sensor data when emulating a gamepad with motion sensors.
+Disabling may slightly reduce power and network usage if motion sensors are not being used in game.</string>
     <string name="title_checkbox_gamepad_motion_fallback">Emulate gamepad motion sensor support</string>
     <string name="summary_checkbox_gamepad_motion_fallback">Uses your device\'s built-in motion sensors if gamepad sensors are not supported by your connected gamepad or your Android version.\nNote: Enabling this option may cause your gamepad to appear as a PlayStation controller on the host.</string>
     <string name="title_checkbox_force_device_motion">Always use device\'s motion sensors</string>
@@ -252,7 +280,8 @@
     <string name="summary_enable_rumble">Enable rumble feedback on supported gamepads.</string>
     <string name="category_input_settings">Input Settings</string>
     <string name="title_checkbox_touchscreen_trackpad">Use the touchscreen as a trackpad</string>
-    <string name="summary_checkbox_touchscreen_trackpad">If enabled, the touchscreen acts like a trackpad. If disabled, the touchscreen directly controls the mouse cursor.</string>
+    <string name="summary_checkbox_touchscreen_trackpad">If enabled, the touchscreen acts like a trackpad.
+If disabled, the touchscreen directly controls the mouse cursor.</string>
     <string name="title_checkbox_absolute_mouse_mode">Remote desktop mouse mode</string>
     <string name="summary_checkbox_absolute_mouse_mode">This can make mouse acceleration behave more naturally for remote desktop usage, but it is incompatible with many games.</string>
     <string name="title_checkbox_mouse_nav_buttons">Enable forward/back mouse buttons</string>
@@ -289,7 +318,8 @@
 
     <string name="category_host_settings">Host Settings</string>
     <string name="title_checkbox_enable_sops">Optimize game settings</string>
-    <string name="summary_checkbox_enable_sops">GeForce Experience only. Not used by Apollo or Sunshine.</string>
+    <string name="summary_checkbox_enable_sops">GeForce Experience only.
+Not used by Apollo or Sunshine.</string>
     <string name="title_checkbox_host_audio">Play audio on PC</string>
     <string name="summary_checkbox_host_audio">Play audio from the computer and this device</string>
 
@@ -303,13 +333,16 @@
     <string name="title_disable_frame_drop">Never drop frames</string>
     <string name="summary_disable_frame_drop">May reduce micro-stuttering on some devices, but can increase latency</string>
     <string name="title_video_format">Change codec settings</string>
-    <string name="summary_video_format">Newer codecs can lower video bandwidth requirements if your device supports them. Codec selections may be ignored if not supported by the host software or GPU.</string>
+    <string name="summary_video_format">Newer codecs can lower video bandwidth requirements if your device supports them.
+Codec selections may be ignored if not supported by the host software or GPU.</string>
     <string name="title_enable_hdr">Enable HDR (Experimental)</string>
-    <string name="summary_enable_hdr">Stream HDR when the game and PC GPU support it. HDR requires a GPU with HEVC Main 10 encoding support.</string>
+    <string name="summary_enable_hdr">Stream HDR when the game and PC GPU support it.
+HDR requires a GPU with HEVC Main 10 encoding support.</string>
     <string name="title_full_range">Force full range video (Experimental)</string>
     <string name="summary_full_range">This will cause loss of detail in light and dark areas if your device doesn\'t properly display full range video content.</string>
     <string name="title_prevent_packet_loss">Prevent Packet Loss</string>
-    <string name="summary_prevent_packet_loss">Keeps sending empty packets so Wi-Fi power saving doesn\'t drop packets. Try it for unexplained packet loss.</string>
+    <string name="summary_prevent_packet_loss">Keeps sending empty packets so Wi-Fi power saving doesn\'t drop packets.
+Try it for unexplained packet loss.</string>
     <string name="title_enable_perf_overlay">Show performance stats while streaming</string>
     <string name="summary_enable_perf_overlay">Display real-time stream performance information while streaming</string>
     <string name="title_enable_post_stream_toast">Show latency message after streaming</string>
@@ -353,7 +386,8 @@
     <string name="videoformat_h264always">Prefer H.264</string>
 
     <string name="title_frame_pacing">Video frame pacing</string>
-    <string name="summary_frame_pacing">How video frames are shown. Warp modes request a higher frame rate from the host to lower latency (experimental)</string>
+    <string name="summary_frame_pacing">How video frames are shown.
+Warp modes request a higher frame rate from the host to lower latency (experimental)</string>
     <string name="pacing_warp">Warp Drive (Experimental)</string>
     <string name="pacing_warp2">Warp 2 (Experimental)</string>
     <string name="pacing_latency">Prefer lowest latency</string>
@@ -363,7 +397,8 @@
 
 
     <string name="keyboard_service_label">Artemis Physical keyboard</string>
-    <string name="accessibility_description_text">Only used when physical keyboard shortcut were intercepted by system. In some systems, several keyboard shortcut are defind and used by the Android system, causing them not being able to be passed through to the host PC. Artemis will not look through your input, nor collecting your password, credit card number or any other private information.</string>
+    <string name="accessibility_description_text">Only used when physical keyboard shortcut were intercepted by system.
+In some systems, several keyboard shortcut are defind and used by the Android system, causing them not being able to be passed through to the host PC. Artemis will not look through your input, nor collecting your password, credit card number or any other private information.</string>
 
 
     <!-- In Game menu -->
@@ -428,19 +463,24 @@
     <string name="summary_export_keyboard_layout">Export the current keyboard layout</string>
     <string name="title_manual_enter_bitrate">Custom bitrate</string>
     <string name="summary_manual_enter_bitrate">Enter bitrate manually.\nCan exceed the maximum range of the seekbar.</string>
-    <string name="dialog_manual_enter_bitrate">Enter bitrate in Mbps. Round to 0.5.</string>
+    <string name="dialog_manual_enter_bitrate">Enter bitrate in Mbps.
+Round to 0.5.</string>
     <string name="title_custom_refresh_rate">Custom refresh rate</string>
-    <string name="summary_custom_refresh_rate">Adds an FPS value that isn\'t listed, such as 59.94, to the FPS list. Fractional values need an Apollo-based host.</string>
-    <string name="dialog_custom_refresh_rate">Enter refresh rate in Hz. Can be fractional.</string>
+    <string name="summary_custom_refresh_rate">Adds an FPS value that isn\'t listed, such as 59.94, to the FPS list.
+Fractional values need an Apollo-based host.</string>
+    <string name="dialog_custom_refresh_rate">Enter refresh rate in Hz.
+Can be fractional.</string>
     <string name="title_render_mode">Render Mode</string>
     <string name="title_render_mode_convergence_title">3D Convergence</string>
     <string name="title_render_mode_convergence_description">Reference: 50 - Balanced / 0: InFrontOfScreen /  100 - BehindOfScreen</string>
     <string name="title_render_mode_balance_shift_title">3D Eye Balance</string>
     <string name="title_render_mode_balance_shift_description">Reference: 50 - Both eyes share 50% depth far/pop depth effect / 0: Left (100% Pop) - Right (100% Far) /  100 - Left Far - Right Pop // 100 or 0 provide best sharpness as one pixel always exist unshifted on the other eye </string>
     <string name="title_render_mode_strength_title">3D Effect Strength</string>
-    <string name="title_render_mode_strength_description">Reference: 50 - Higher more effect, but maybe strain on eyes and unnatural. Lower, easier on eyes and smoother expierence.</string>
+    <string name="title_render_mode_strength_description">Reference: 50 - Higher more effect, but maybe strain on eyes and unnatural.
+Lower, easier on eyes and smoother expierence.</string>
     <string name="title_touchscreen_mode">Touchscreen Mode</string>
-    <string name="summary_render_mode">Default 2D or SBS 3D. 3D will simply double your width and add the effect automatically, no setup required. AI 2D to 3D conversion </string>
+    <string name="summary_render_mode">Default 2D or SBS 3D. 3D will simply double your width and add the effect automatically, no setup required.
+AI 2D to 3D conversion </string>
     <string name="summary_touchscreen_mode">Select between MultiTouch/SingleTouch/Trackpad/Disabled mode.\nPen/Stylus are still usable when Disabled is selected.\nForced to Track Pad(Natural) mode when useing external display.</string>
     <string name="title_checkbox_mouse_local_cursor">Use local mouse cursor</string>
     <string name="summary_checkbox_mouse_local_cursor">Default external physical mouse cursor will be captured, this option can display Android system cursor</string>
@@ -451,7 +491,8 @@
     <string name="title_checkbox_enable_perf_overlay_lite">Enable Lite mode</string>
     <string name="summary_checkbox_enable_perf_overlay_lite">Display simplified performance information: Network Speed / Latency / Decode / Packet Loss Rate / FPS</string>
     <string name="title_checkbox_enable_perf_logging">Enable Performance Logging</string>
-    <string name="summary_checkbox_enable_perf_logging">"Stores performance data per configuration. (Offline only) "</string>
+    <string name="summary_checkbox_enable_perf_logging">"Stores performance data per configuration.
+(Offline only) "</string>
     <string name="title_checkbox_enable_perf_overlay_lite_dialog">Lite mode click to pop up quick options</string>
     <string name="summary_checkbox_enable_perf_overlay_lite_dialog">Replace the back button logic, pop up the game quick menu.</string>
     <string name="title_show_overlay_zoom_toggle_button">Show overlay zoom toggle button</string>
@@ -461,8 +502,10 @@
     <string name="summary_quit_dialog">When enabled, clicking the physical back button on the streaming interface will show related options!\nSoft keyboard, performance information, touch mode switching, send special keys</string>
     <string name="title_floating_button">Floating Button</string>
     <string name="summary_floating_button">Enable floating button</string>
-    <string name="dialog_custom_resolution">Enter a width and height and tap Add. Each resolution you add appears in the resolution list as a Custom entry.</string>
-    <string name="summary_custom_resolution">Add or remove resolutions for the resolution list, one at a time. Unusual resolutions may not work.</string>
+    <string name="dialog_custom_resolution">Enter a width and height and tap Add.
+Each resolution you add appears in the resolution list as a Custom entry.</string>
+    <string name="summary_custom_resolution">Add or remove resolutions for the resolution list, one at a time.
+Unusual resolutions may not work.</string>
     <string name="title_custom_resolution">Custom Resolution</string>
     <string name="title_auto_orientation">Auto Orientation</string>
     <string name="summary_auto_orientation">The streaming screen will be displayed according to the device\'s orientation when the stream begins.</string>
@@ -479,13 +522,15 @@
     <string name="summary_show_virtual_key">Display a layer of virtual special keys on the touchscreen.\nKey opacity is shared with the virtual gamepad above.</string>
     <string name="title_default_layout_scheme">Default layout profile</string>
     <string name="summary_default_layout_scheme">Each layout profile is initially the same (generated based on the keyboards.json file), you can delete and adjust it yourself</string>
-    <string name="summary_vibrate_keyboard">When you click the screen button, it will trigger the phone motor vibration. This option can also be used for virtual gamepad buttons.</string>
+    <string name="summary_vibrate_keyboard">When you click the screen button, it will trigger the phone motor vibration.
+This option can also be used for virtual gamepad buttons.</string>
     <string name="title_square_buttons">Normal buttons are square buttons</string>
     <string name="summary_square_buttons">Virtual button shapes are square buttons, by default they are round.</string>
     <string name="title_reset_keyboard_layout">Reset virtual keyboard layout</string>
     <string name="summary_reset_keyboard_layout">Initialize the special key layout (reset the default selected layout scheme)</string>
     <string name="title_joyconfix">Compatible with Switch JoyCon</string>
-    <string name="summary_joyconfix">If your JoyCon cannot be used or has key recognition issues, you can try to enable this feature. Adapted for Android 10 and above</string>
+    <string name="summary_joyconfix">If your JoyCon cannot be used or has key recognition issues, you can try to enable this feature.
+Adapted for Android 10 and above</string>
     <string name="title_keyboard_opacity">Virtual Full Keyboard Opacity</string>
     <string name="title_onscreen_keyboard_autofit">Virtual Full Keyboard Disable Autofit</string>
     <string name="title_onscreen_keyboard_height">Virtual Full Keyboard Height</string>
@@ -497,12 +542,14 @@
     <string name="summary_onscreen_keyboard_align_mode">How the virtual full keyboard aligns to the view port</string>
     <string name="title_free_analog_stick">Free Analog Stick</string>
     <string name="summary_free_analog_stick">Virtual gamepad left and right stick center point positions are not fixed, can be freely adjusted within a certain range of movement.</string>
-    <string name="summary_free_analog_stick_opacity">By default, only when the stick moves, the background is displayed. If you don\'t like it, you can adjust the opacity effect.</string>
+    <string name="summary_free_analog_stick_opacity">By default, only when the stick moves, the background is displayed.
+If you don\'t like it, you can adjust the opacity effect.</string>
     <string name="title_free_analog_stick_opacity">Free Analog Stick Background Opacity</string>
     <string name="title_exdisplay_mode">External Display Mode (Beta)</string>
     <string name="title_fullexdisplay_mode">Fully External Display Mode (Beta)</string>
     <string name="summary_exdisplay_mode">Stream display on the monitor, virtual buttons and performance information and other controls on the phone screen.</string>
-    <string name="summary_fullexdisplay_mode">With an external display connected, shows the game there and uses this device as a control screen. Resolution and FPS follow the external display.</string>
+    <string name="summary_fullexdisplay_mode">With an external display connected, shows the game there and uses this device as a control screen.
+Resolution and FPS follow the external display.</string>
     <string name="title_top_center_display">Display in Top Center</string>
     <string name="summary_top_center_display">Streaming picture will be aligned to the top of the screen instead of centered when resolution is not native.</string>
     <string name="title_touch_sensitivity">Custom Touch Movement Sensitivity</string>
@@ -512,9 +559,11 @@
     <string name="title_auto_touch_sensitivity">Automatically return to screen center when touch coordinates exceed boundary</string>
     <string name="summary_auto_touch_sensitivity">Normally high sensitivity, small sliding distance will exceed the boundary, resulting in unable to move, you can select this option.</string>
     <string name="title_touch_sensitivity_x">Touch Movement Sensitivity X</string>
-    <string name="summary_touch_sensitivity_x">How far finger movement is sent in multi-touch mode. Raise it when in-game camera sensitivity is too low</string>
+    <string name="summary_touch_sensitivity_x">How far finger movement is sent in multi-touch mode.
+Raise it when in-game camera sensitivity is too low</string>
     <string name="title_touch_sensitivity_y">Touch Movement Sensitivity Y</string>
-    <string name="summary_touch_sensitivity_y">How far finger movement is sent in multi-touch mode. Raise it when in-game camera sensitivity is too low</string>
+    <string name="summary_touch_sensitivity_y">How far finger movement is sent in multi-touch mode.
+Raise it when in-game camera sensitivity is too low</string>
     <string name="title_debug_info">Debug Info</string>
     <string name="summary_debug_info">Test gamepad vibration and other stuff.</string>
     <string name="title_touchpad_sensitivity_x">Trackpad Mode Mouse Sensitivity X</string>
@@ -526,25 +575,31 @@
     <string name="title_clear_default_special_button">Disable default Special Keys</string>
     <string name="summary_clear_default_special_button">If you feel the built-in commands in the Back Menu are useless, you can disable them and use your imported ones.</string>
     <string name="title_trackpad_sensitivity_x">Gamepad Touchpad Sensitivity X</string>
-    <string name="summary_trackpad_sensitivity_x">X axis sensitivity of a gamepad touchpad (e.g. DualSense), negative to invert direction</string>
+    <string name="summary_trackpad_sensitivity_x">X axis sensitivity of a gamepad touchpad (e.g.
+DualSense), negative to invert direction</string>
     <string name="title_trackpad_sensitivity_y">Gamepad Touchpad Sensitivity Y</string>
-    <string name="summary_trackpad_sensitivity_y">Y axis sensitivity of a gamepad touchpad (e.g. DualSense), negative to invert direction</string>
+    <string name="summary_trackpad_sensitivity_y">Y axis sensitivity of a gamepad touchpad (e.g.
+DualSense), negative to invert direction</string>
     <string name="title_trackpad_drag_drop_vibration">Enable Vibration for Drag-and-Drop on Trackpad</string>
     <string name="summary_trackpad_drag_drop_vibration">Enables vibration feedback for drag-and-drop actions on Samsung trackpad devices.</string>
     <string name="title_trackpad_drag_drop_threshold">Hold Duration for Drag-and-Drop Activation on Trackpad</string>
     <string name="summary_trackpad_drag_drop_threshold">Set the duration to hold on the trackpad before activating drag-and-drop on Samsung devices.</string>
     <string name="title_trackpad_swap_axis">Swap X and Y axis of the trackpad input</string>
-    <string name="summary_trackpad_swap_axis">On some devices, trackpad input may be rotated in axis. Enabling this option may help.</string>
+    <string name="summary_trackpad_swap_axis">On some devices, trackpad input may be rotated in axis.
+Enabling this option may help.</string>
     <string name="title_checkbox_force_qwerty">Force QWERTY layout</string>
     <string name="summary_checkbox_force_qwerty">Force use QWERTY keyboard layout.\nRequired by GFE.\nTurn off if you want to use a different keyboard layout.</string>
     <string name="title_checkbox_back_as_meta">Back button as Meta</string>
     <string name="summary_back_as_meta">Send Meta(Win) key on physical back button press.</string>
     <string name="title_checkbox_right_alt_as_meta">Right Alt as Command (Mac)</string>
-    <string name="summary_right_alt_as_meta">Remap Right Alt to the Command key for Mac streaming. Any Right Alt+key combo becomes Command+key. Left Alt is unaffected.</string>
+    <string name="summary_right_alt_as_meta">Remap Right Alt to the Command key for Mac streaming.
+Any Right Alt+key combo becomes Command+key.
+Left Alt is unaffected.</string>
     <string name="title_back_as_guide">Back button as Guide</string>
     <string name="summary_back_as_guide">Send Guide(PS/HOME) button press when Back button is pressed on controllers.</string>
     <string name="title_checkbox_ignore_synth_events">Ignore synthetic events</string>
-    <string name="summary_ignore_synth_events">Ignore synthetic events sent by the Android system. This may resolve issues where mouse clicks trigger other unexpected keys on certain devices.\nEnabling this option will cause the system\'s soft keyboard to stop working.</string>
+    <string name="summary_ignore_synth_events">Ignore synthetic events sent by the Android system.
+This may resolve issues where mouse clicks trigger other unexpected keys on certain devices.\nEnabling this option will cause the system\'s soft keyboard to stop working.</string>
     <string name="title_smart_clipboard_sync">Smart Clipboard Sync (Experimental)</string>
     <string name="summary_smart_clipboard_sync">Automatically upload clipboard content to server when the stream starts/resumes, download clipboard from server when losing focus(requires Apollo)</string>
     <string name="title_smart_clipboard_sync_toast">Clipboard Sync Toast</string>
@@ -559,9 +614,12 @@
     <string name="title_checkbox_gamepad_enable_battery_report">Enable battery status report for gamepad</string>
     <string name="summary_checkbox_gamepad_enable_battery_report">Report gamepad battery status when possible.\nDisable this option might help if you experience stutter with touch screen/touch pad/stylus/mouse input occasionally.</string>
     <string name="title_checkbox_enforce_display_mode">Enforce Display Mode</string>
-    <string name="summary_checkbox_enforce_display_mode">Forces refresh rate changes instead of leaving them to the system. Needed on some systems (e.g. ColorOS); don\'t enable on Chromecast 4K.</string>
+    <string name="summary_checkbox_enforce_display_mode">Forces refresh rate changes instead of leaving them to the system.
+Needed on some systems (e.g.
+ColorOS); don\'t enable on Chromecast 4K.</string>
     <string name="title_checkbox_ultra_low_latency">Ultra Low Latency (experimental)</string>
-    <string name="summary_checkbox_ultra_low_latency">Also applies vendor-specific low-latency decoder options. Helps on Snapdragon 8 Gen 2+ and MediaTek devices.</string>
+    <string name="summary_checkbox_ultra_low_latency">Also applies vendor-specific low-latency decoder options.
+Helps on Snapdragon 8 Gen 2+ and MediaTek devices.</string>
    	<string name="title_checkbox_forceTightThresholds">Tight Vsync (Experimental)</string>
     <string name="summary_checkbox_forceTightThresholds">Tighter VSYNC thresholds for lower latency; may increase drops.</string>
     <string name="title_checkbox_use_virtual_display">Use Virtual Display</string>
@@ -624,16 +682,20 @@
     <string name="pref_save_keyboard_profile">Save OSK profile</string>
     <string name="game_menu_advanced">Advanced Menu</string>
     <string name="game_dialog_title_quit_confirm">Really want to quit?</string>
-    <string name="game_dialog_message_quit_confirm">Please make sure you have no unsaved progress. Quitting the session will terminate your current running application.</string>
+    <string name="game_dialog_message_quit_confirm">Please make sure you have no unsaved progress.
+Quitting the session will terminate your current running application.</string>
     <string name="game_menu_quit_session">Quit Session</string>
     <string name="game_menu_server_cmd">Server Commands</string>
     <string name="game_menu_fetch_clipboard">Fetch Clipboard</string>
     <string name="game_menu_upload_clipboard">Upload Clipboard</string>
     <string name="game_dialog_title_server_cmd_empty">No Server Commands</string>
     <string name="game_dialog_message_server_cmd_empty">Please make sure you\'re using Apollo as server software and has been granted this client with "Server Command" permission.</string>
-    <string name="vdisplay_not_ready">Virtual display driver isn\'t ready on the server. Please make sure the SudoVDA driver is installed and enabled.</string>
-    <string name="vdisplay_not_supported"><![CDATA[Virtual display isn\'t supported on this server. Please use <a href=\"https://github.com/ClassicOldSong/Apollo\">Apollo</a> as the host streaming software.]]></string>
-    <string name="clipboard_sync_unsupported">This server does not support clipboard sync. Please install or upgrade your server to the latest version of Apollo.</string>
+    <string name="vdisplay_not_ready">Virtual display driver isn\'t ready on the server.
+Please make sure the SudoVDA driver is installed and enabled.</string>
+    <string name="vdisplay_not_supported"><![CDATA[Virtual display isn\'t supported on this server.
+Please use <a href=\"https://github.com/ClassicOldSong/Apollo\">Apollo</a> as the host streaming software.]]></string>
+    <string name="clipboard_sync_unsupported">This server does not support clipboard sync.
+Please install or upgrade your server to the latest version of Apollo.</string>
     <string name="send_clipboard_failed">Failed to send clipboard: </string>
     <string name="external_display_info">External Display connected with: %1$dx%2$d at %3$.1fHz</string>
     <string name="notification_channel_name">External Display Control</string>
@@ -692,10 +754,12 @@
     <string name="file_export_cancelled">File export cancelled.</string>
     <string name="app_removed_from_pc">App removed from PC</string>
     <string name="title_export_sunshine_launcher_file">Export Launcher File for Sunshine</string>
-    <string name="message_export_sunshine_launcher_file">Exporting launcher file for Sunshine is unstable, and may break at any moment. You\'ll need to export again every time if you changed the app name or image.\nUse Apollo for a more stable experience.</string>
+    <string name="message_export_sunshine_launcher_file">Exporting launcher file for Sunshine is unstable, and may break at any moment.
+You\'ll need to export again every time if you changed the app name or image.\nUse Apollo for a more stable experience.</string>
 
     <string name="title_enable_commit_text">Enable commit-text input (swipe/voice)</string>
-    <string name="summary_enable_commit_text">Forward multi-character text from soft keyboards (gesture typing, predictions, voice dictation). May break games that rely on key-by-key input.</string>
+    <string name="summary_enable_commit_text">Forward multi-character text from soft keyboards (gesture typing, predictions, voice dictation).
+May break games that rely on key-by-key input.</string>
     <string name="title_checkbox_remember_zoom_pan">Remember Zoom&amp;Pan</string>
     <string name="summary_checkbox_remember_zoom_pan">Save changes to zoom and pan position between sessions</string>
     <string name="title_checkbox_enable_perf_overlay_bottom">Move overlay to bottom</string>
@@ -711,7 +775,9 @@
     <string name="profile_manager_edit_profile_with">Edit Profile: %s</string>
     <string name="profile_manager_new_profile_with">New Profile: %s</string>
     <string name="profile_manager_no_profiles_yet">No profiles yet</string>
-    <string name="profile_manager_profiles_description">Each profile stores its own streaming settings.\n• LAN, WAN, mobile data: profiles used when connecting over that network. The starred one is the default; with several, you can choose when connecting. Without a profile, the resolution, FPS and bitrate of the settings (the default preset) are used.\n• Override: the profile chosen here is always used, whatever the network.\nDrag the handle, or long press, to reorder within a group.</string>
+    <string name="profile_manager_profiles_description">Each profile stores its own streaming settings.\n• LAN, WAN, mobile data: profiles used when connecting over that network.
+The starred one is the default; with several, you can choose when connecting.
+Without a profile, the resolution, FPS and bitrate of the settings (the default preset) are used.\n• Override: the profile chosen here is always used, whatever the network.\nDrag the handle, or long press, to reorder within a group.</string>
     <string name="profile_manager_tap_create_profile">Tap + to create your first profile</string>s
     <string name="profile_manager_choose_profile">Choose Profile</string>
     <string name="profile_manager_deactivated_profile">Deactivated profile</string>
@@ -720,13 +786,16 @@
     <string name="profile_manager_confirm_profile_deleteion">Are you sure you want to delete \'%s\'?</string>
     <string name="profile_manager_delete">Delete</string>
     <string name="profile_manager_profile_deleted">Deleted profile \'%s\'</string>
-    <string name="profile_manager_failed_to_save">Failed to save profile. Please check logcat for details.</string>
-    <string name="profile_manager_failed_to_load">Failed to load profiles. Please check logcat for details.</string>
+    <string name="profile_manager_failed_to_save">Failed to save profile.
+Please check logcat for details.</string>
+    <string name="profile_manager_failed_to_load">Failed to load profiles.
+Please check logcat for details.</string>
     <string name="profile_manager_active_profile">Active profile: %s</string>
     <string name="rename">Rename</string>
     <string name="save">Save</string>
     <string name="title_low_latency_frame_balance">LFR (Experimental)</string>
-    <string name="summary_low_latency_frame_balance">Presents frames sooner and drops late ones earlier to reduce latency. May look less smooth.</string>
+    <string name="summary_low_latency_frame_balance">Presents frames sooner and drops late ones earlier to reduce latency.
+May look less smooth.</string>
     <string name="category_perf_monitor_settings">Performance Monitor</string>
     <string name="category_perf_charts">Performance Charts</string>
     <string name="desc_chart_latency">Network latency chart</string>
@@ -747,7 +816,8 @@
     <string name="title_network_bitrate_presets">Per-network presets</string>
     <string name="summary_network_bitrate_presets">Detect the network (LAN / WAN / mobile data) when connecting and use a settings profile for it.\nChoose the profiles for each network under Network presets below.</string>
     <string name="title_network_preset_picker">Choose preset when connecting</string>
-    <string name="summary_network_preset_picker">If several presets match the network, ask which one to use (the default is chosen after 5 seconds). When off, the default preset is used right away.</string>
+    <string name="summary_network_preset_picker">If several presets match the network, ask which one to use (the default is chosen after 5 seconds).
+When off, the default preset is used right away.</string>
     <string name="network_profile_local">LAN</string>
     <string name="network_profile_remote">WAN</string>
     <string name="network_profile_metered">Mobile data</string>
@@ -756,7 +826,8 @@
     <string name="network_preset_none">Connect without preset (current settings)</string>
     <string name="network_preset_connect_default">Default (%1$d)</string>
     <string name="network_preset_resume_kept">Resuming with previous preset \'%1$s\'</string>
-    <string name="network_preset_resume_warning">This app is still running. Choosing a preset with a different resolution may not change the host display as expected.</string>
+    <string name="network_preset_resume_warning">This app is still running.
+Choosing a preset with a different resolution may not change the host display as expected.</string>
     <string name="network_tags_menu">Assign networks</string>
     <string name="network_tags_title">Profile category</string>
     <string name="network_tags_use_local">LAN</string>
@@ -774,41 +845,81 @@
     <string name="category_collapse">Hide advanced settings</string>
     <string name="preference_current_value">Current: %1$s</string>
     <string name="preference_value_preset_override">Set by network presets · without a preset: %1$s</string>
-    <string name="custom_resolution_invalid">%1$s is not a valid resolution. Width and height must be between 1 and 16384.</string>
+    <string name="custom_resolution_invalid">%1$s is not a valid resolution.
+Width and height must be between 1 and 16384.</string>
     <string name="preference_info_description" formatted="false">Details</string>
     <string name="detail_resolution" formatted="false">The resolution of the video stream requested from the PC (host).\n\n• Higher is sharper, but increases the PC\'s encoding load, the bitrate needed and this device\'s decoding load.\n• The Native entry matches this device\'s screen, so it is shown 1:1 at its sharpest.\n• If the aspect ratio differs from this screen, the video scale mode decides whether it is letterboxed, cropped or stretched.\n• With a virtual display the PC creates a virtual monitor at this resolution, so it is streamed as is regardless of the PC monitor.\n\nResolutions not in the list can be added with Custom resolution right below.</string>
-    <string name="detail_custom_resolution" formatted="false">Adds resolutions that are not in the list, one at a time. Enter a width and height and tap Add; remove one with the X button next to it.\n\n• Each resolution is added to the resolution list as a Custom entry. Select that entry in the resolution list to use it.\n• Useful for 16:10 tablets, or to fit a specific size around notches and rounded corners.\n• Unusual resolutions may not be supported by the GPU encoder of the PC and can fail to connect. Multiples of 8 are the safest.</string>
-    <string name="detail_fps" formatted="false">How many video frames the PC sends per second.\n\n• Higher is smoother and more responsive, but needs more bitrate, PC power and decoding power.\n• Values above this screen\'s refresh rate are hidden by default. Turn on Unlock all possible frame rates in the advanced settings to show them.\n• The refresh rate of this device\'s screen is picked automatically to match this FPS.\n\nFPS vs. custom refresh rate\n• FPS: pick the stream frame rate from fixed values such as 30, 60, 90 and 120.\n• Custom refresh rate: adds a value that isn\'t listed, such as 59.94 or 72, to this FPS list. Select it here after adding it.\nBoth set the stream frame rate. Neither changes this device\'s screen refresh rate directly.</string>
-    <string name="detail_custom_refresh_rate" formatted="false">Adds a frame rate that isn\'t in the FPS list. Examples: 59.94, 72, 144\n\n• The value is added to the FPS list as a Custom entry. Select that entry in the FPS list to use it.\n• The main use is matching a TV or monitor with a fractional refresh rate such as 59.94 Hz, so the PC\'s virtual display runs at the same rate and judder is reduced.\n• Fractional values are only handled correctly by Apollo-based hosts (Apollo, Vibepollo). Use whole numbers with Sunshine and other hosts.\n• This does not change this device\'s screen refresh rate.</string>
+    <string name="detail_custom_resolution" formatted="false">Adds resolutions that are not in the list, one at a time.
+Enter a width and height and tap Add; remove one with the X button next to it.\n\n• Each resolution is added to the resolution list as a Custom entry.
+Select that entry in the resolution list to use it.\n• Useful for 16:10 tablets, or to fit a specific size around notches and rounded corners.\n• Unusual resolutions may not be supported by the GPU encoder of the PC and can fail to connect.
+Multiples of 8 are the safest.</string>
+    <string name="detail_fps" formatted="false">How many video frames the PC sends per second.\n\n• Higher is smoother and more responsive, but needs more bitrate, PC power and decoding power.\n• Values above this screen\'s refresh rate are hidden by default.
+Turn on Unlock all possible frame rates in the advanced settings to show them.\n• The refresh rate of this device\'s screen is picked automatically to match this FPS.\n\nFPS vs. custom refresh rate\n• FPS: pick the stream frame rate from fixed values such as 30, 60, 90 and 120.\n• Custom refresh rate: adds a value that isn\'t listed, such as 59.94 or 72, to this FPS list.
+Select it here after adding it.\nBoth set the stream frame rate.
+Neither changes this device\'s screen refresh rate directly.</string>
+    <string name="detail_custom_refresh_rate" formatted="false">Adds a frame rate that isn\'t in the FPS list.
+Examples: 59.94, 72, 144\n\n• The value is added to the FPS list as a Custom entry.
+Select that entry in the FPS list to use it.\n• The main use is matching a TV or monitor with a fractional refresh rate such as 59.94 Hz, so the PC\'s virtual display runs at the same rate and judder is reduced.\n• Fractional values are only handled correctly by Apollo-based hosts (Apollo, Vibepollo).
+Use whole numbers with Sunshine and other hosts.\n• This does not change this device\'s screen refresh rate.</string>
     <string name="detail_bitrate" formatted="false">How much video data is sent per second (Mbps).\n\n• Higher looks better, but if the network can\'t keep up you get stutter, latency and artifacts.\n• Rough guide at 60 FPS: 720p 10-15, 1080p 20-30, 1440p 40-60, 4K 80-150 Mbps\n• HEVC and AV1 reach the same quality as H.264 at a lower bitrate.\n• In the dialog, tap the number to type a value (up to 1000 Mbps).\n• When a network preset is applied, the preset\'s bitrate takes priority.</string>
-    <string name="detail_network_presets" formatted="false">When connecting, detects the type of network and applies the settings profile (preset) assigned to it.\n\nDetection order\n1. Mobile data or a metered network → Mobile data\n2. A registered home Wi-Fi → LAN\n3. VPN active → WAN\n4. PC on the same network or a private IP → LAN\n5. Anything else → WAN\n\nTo assign presets: Profiles → edit a profile → menu → Network tags\nIf no preset is assigned to the network, the current settings are used as is.\nNetwork presets take priority over the currently selected profile.</string>
+    <string name="detail_network_presets" formatted="false">When connecting, detects the type of network and applies the settings profile (preset) assigned to it.\n\nDetection order\n1.
+Mobile data or a metered network → Mobile data\n2.
+A registered home Wi-Fi → LAN\n3.
+VPN active → WAN\n4.
+PC on the same network or a private IP → LAN\n5.
+Anything else → WAN\n\nTo assign presets: Profiles → edit a profile → menu → Network tags\nIf no preset is assigned to the network, the current settings are used as is.\nNetwork presets take priority over the currently selected profile.</string>
     <string name="detail_metered_bitrate" formatted="false">The bitrate used on mobile data, or on Wi-Fi marked as metered (hotspots etc.).\n\n• Not used when network presets are on and a mobile data preset is applied.\n• 0 uses ¼ of the main bitrate above.\n• Data usage guide: one hour at 10 Mbps uses about 4.5 GB.</string>
-    <string name="detail_auto_bitrate" formatted="false">Adjusts the bitrate automatically while streaming.\n\n• While the connection is poor, lowers it by 25% every 3 seconds, down to ¼ of the setting (at least 1 Mbps).\n• After 20 stable seconds, raises it by 15% at a time back up to the setting.\n• Only the bitrate changes, without reconnecting, so the picture doesn\'t freeze.\n\nRequires a host that can change the bitrate during a stream. Vibepollo supports it (the client needs the View stream permission). It does nothing on Apollo and Sunshine; there a lower preset is suggested instead when the connection stays poor.</string>
-    <string name="detail_frame_pacing" formatted="false">How decoded video frames are put on screen.\n\n• Balanced: shows frames in step with the screen refresh (VSYNC) and drops late frames so latency doesn\'t build up. Fine for most people.\n• Warp Drive (experimental): keeps the PC at the configured FPS but requests the stream at 2x FPS. Fresher frames can lower latency, but bitrate, PC encoding and decoding load go up a lot.\n• Warp 2 (experimental): requests 4x. Very demanding; only try it with a strong PC and device on a stable LAN.\n\nWarp modes may have no effect, or stutter, depending on the host and device.\nThe original lowest latency, FPS cap and max smoothness modes had no effect in the current renderer, so they were removed.</string>
+    <string name="detail_auto_bitrate" formatted="false">Adjusts the bitrate automatically while streaming.\n\n• While the connection is poor, lowers it by 25% every 3 seconds, down to ¼ of the setting (at least 1 Mbps).\n• After 20 stable seconds, raises it by 15% at a time back up to the setting.\n• Only the bitrate changes, without reconnecting, so the picture doesn\'t freeze.\n\nRequires a host that can change the bitrate during a stream.
+Vibepollo supports it (the client needs the View stream permission).
+It does nothing on Apollo and Sunshine; there a lower preset is suggested instead when the connection stays poor.</string>
+    <string name="detail_frame_pacing" formatted="false">How decoded video frames are put on screen.\n\n• Balanced: shows frames in step with the screen refresh (VSYNC) and drops late frames so latency doesn\'t build up.
+Fine for most people.\n• Warp Drive (experimental): keeps the PC at the configured FPS but requests the stream at 2x FPS. Fresher frames can lower latency, but bitrate, PC encoding and decoding load go up a lot.\n• Warp 2 (experimental): requests 4x.
+Very demanding; only try it with a strong PC and device on a stable LAN.\n\nWarp modes may have no effect, or stutter, depending on the host and device.\nThe original lowest latency, FPS cap and max smoothness modes had no effect in the current renderer, so they were removed.</string>
     <string name="detail_lfr" formatted="false">An experimental option that makes balanced mode a bit more responsive.\n\n• Waits 0.5 ms instead of 2 ms for frames from the decoder.\n• Uses a single screen refresh period as the cut-off for late frames, so old frames are dropped sooner.\n\nBenefit: slightly lower input-to-screen latency.\nCost: more dropped frames, so it can look less smooth when the network fluctuates.\nTurn it off if you notice no difference or more stutter.</string>
-    <string name="detail_ultra_low_latency" formatted="false">An experimental option that applies as many low-latency decoder options as possible.\n\n• By default, if the decoder supports Android\'s official low-latency mode, only that is used.\n• When on, vendor-specific low-latency options (Qualcomm, MediaTek, etc.) are applied as well.\n• Results depend on the chipset; it is known to help on Snapdragon 8 Gen 2 and newer and on MediaTek devices.\n\nSome devices may show no picture or a corrupted one. Turn it off if that happens.</string>
-    <string name="detail_virtual_display" formatted="false">Creates a virtual monitor on the PC for this device and streams it. Requires an Apollo-based host (Apollo, Vibepollo).\n\n• The virtual monitor uses the configured resolution and FPS, so the stream fits this device regardless of the PC monitor.\n• Works even when the PC monitor is off or missing.\n• When the stream ends, the virtual monitor is removed and the display layout is restored.\n\nThis only sets the default. Long-press an app in the app list to choose for a single launch.</string>
-    <string name="detail_resolution_scale" formatted="false">With a virtual display, multiplies the resolution of the virtual monitor created on the PC. The stream resolution stays the same.\n\n• Above 100%: the PC draws a larger desktop and scales it down to the stream resolution. Text and icons get smaller and you get more workspace.\n• Below 100%: the PC draws a smaller desktop. Text gets bigger and the PC renders less.\n\nExample: a 2000x1000 stream at 120% makes a 2400x1200 virtual monitor on the PC.</string>
-    <string name="detail_video_scale_mode" formatted="false">How the stream is fitted when its aspect ratio differs from this screen.\n\n• Fit: keeps the aspect ratio and shows the whole picture, with black bars where it doesn\'t fill.\n• Fill: keeps the aspect ratio and fills the screen, cropping the edges that overflow.\n• Stretch: ignores the aspect ratio and stretches to fill. Nothing is cropped, but the picture is distorted.\n\nAt the native resolution the ratios match, so all modes look the same.</string>
+    <string name="detail_ultra_low_latency" formatted="false">An experimental option that applies as many low-latency decoder options as possible.\n\n• By default, if the decoder supports Android\'s official low-latency mode, only that is used.\n• When on, vendor-specific low-latency options (Qualcomm, MediaTek, etc.) are applied as well.\n• Results depend on the chipset; it is known to help on Snapdragon 8 Gen 2 and newer and on MediaTek devices.\n\nSome devices may show no picture or a corrupted one.
+Turn it off if that happens.</string>
+    <string name="detail_virtual_display" formatted="false">Creates a virtual monitor on the PC for this device and streams it.
+Requires an Apollo-based host (Apollo, Vibepollo).\n\n• The virtual monitor uses the configured resolution and FPS, so the stream fits this device regardless of the PC monitor.\n• Works even when the PC monitor is off or missing.\n• When the stream ends, the virtual monitor is removed and the display layout is restored.\n\nThis only sets the default.
+Long-press an app in the app list to choose for a single launch.</string>
+    <string name="detail_resolution_scale" formatted="false">With a virtual display, multiplies the resolution of the virtual monitor created on the PC. The stream resolution stays the same.\n\n• Above 100%: the PC draws a larger desktop and scales it down to the stream resolution.
+Text and icons get smaller and you get more workspace.\n• Below 100%: the PC draws a smaller desktop.
+Text gets bigger and the PC renders less.\n\nExample: a 2000x1000 stream at 120% makes a 2400x1200 virtual monitor on the PC.</string>
+    <string name="detail_video_scale_mode" formatted="false">How the stream is fitted when its aspect ratio differs from this screen.\n\n• Fit: keeps the aspect ratio and shows the whole picture, with black bars where it doesn\'t fill.\n• Fill: keeps the aspect ratio and fills the screen, cropping the edges that overflow.\n• Stretch: ignores the aspect ratio and stretches to fill.
+Nothing is cropped, but the picture is distorted.\n\nAt the native resolution the ratios match, so all modes look the same.</string>
     <string name="detail_enforce_display_mode" formatted="false">Decides how this screen\'s refresh rate is changed when a stream starts.\n\nThe app picks a refresh rate that matches the stream FPS; for example on a 90 Hz screen with a 60 FPS stream it tries to use 60 Hz.\n• Off (default): on Android 12+, when only the refresh rate changes, the app just tells the system the desired frame rate and lets it decide.\n• On: always sets the display mode directly, forcing the change.\n\nTurn it on when systems such as ColorOS (Oppo, OnePlus) ignore the request and the stream judders or the refresh rate doesn\'t match the FPS.\nDon\'t turn it on for TV devices such as Chromecast 4K, where it can switch 4K60 to 4K24.</string>
     <string name="detail_hdr" formatted="false">Streams games that support HDR in HDR. Experimental.\n\nRequirements\n• PC: Windows HDR turned on, and a GPU that can encode HEVC Main 10 or AV1 10-bit.\n• This device: a screen and decoder that support HDR10.\nOtherwise the stream falls back to SDR.\n\n• In fully external display mode, 10-bit streaming is forced regardless of the display.\n• Turn it off if colors look washed out or too dark.</string>
-    <string name="detail_full_external_display" formatted="false">For when a monitor, TV or AR glasses are connected to this device. Beta.\n\n• The game is shown only on the external display; this device becomes a control screen with a touchpad and keyboard.\n• Resolution and FPS follow the external display\'s current mode. The resolution, FPS and scale mode settings, and the resolution/FPS of network presets, are ignored (except in 3D mode).\n• After a while without input this device\'s screen is dimmed to save battery.\n• The stream ends when the external display is disconnected.\n\nWithout an external display, streaming works on this device as usual even if this is on.</string>
-    <string name="detail_audiofx" formatted="false">Applies system audio effects such as the equalizer or Dolby Atmos to the stream audio.\n\nWhen on, Android\'s low-latency audio output can\'t be used, so audio may lag slightly behind the picture. Leave it off unless you need the effects.</string>
+    <string name="detail_full_external_display" formatted="false">For when a monitor, TV or AR glasses are connected to this device.
+Beta.\n\n• The game is shown only on the external display; this device becomes a control screen with a touchpad and keyboard.\n• Resolution and FPS follow the external display\'s current mode.
+The resolution, FPS and scale mode settings, and the resolution/FPS of network presets, are ignored (except in 3D mode).\n• After a while without input this device\'s screen is dimmed to save battery.\n• The stream ends when the external display is disconnected.\n\nWithout an external display, streaming works on this device as usual even if this is on.</string>
+    <string name="detail_audiofx" formatted="false">Applies system audio effects such as the equalizer or Dolby Atmos to the stream audio.\n\nWhen on, Android\'s low-latency audio output can\'t be used, so audio may lag slightly behind the picture.
+Leave it off unless you need the effects.</string>
     <string name="detail_usb_driver" formatted="false">Uses the app\'s built-in USB driver to support wired Xbox 360 and Xbox One controllers directly.\n\nNeeded for Xbox controllers that Android doesn\'t recognize on its own over USB. Doesn\'t apply to Bluetooth.</string>
-    <string name="detail_usb_bind_all" formatted="false">Uses the built-in USB driver even for Xbox controllers that Android supports natively.\n\nTry it if native support misreads buttons or lacks rumble. Leave it off if everything works.</string>
+    <string name="detail_usb_bind_all" formatted="false">Uses the built-in USB driver even for Xbox controllers that Android supports natively.\n\nTry it if native support misreads buttons or lacks rumble.
+Leave it off if everything works.</string>
     <string name="detail_gamepad_touchpad_as_mouse" formatted="false">Applies to controllers with a touchpad, such as DualSense or DualShock 4.\n\n• Off: touchpad input is passed to the PC as a controller touchpad, for games that support it.\n• On: the touchpad always controls the PC mouse.\n\nAdjust the speed with Gamepad touchpad sensitivity in the input settings.</string>
     <string name="detail_gamepad_motion_sensors" formatted="false">Lets games receive the controller\'s gyro and accelerometer data, for games with motion controls.\n\nWhen off, the PC won\'t request motion data, which saves a little controller battery.\nTo use this device\'s sensors when the controller has none, set Use this device\'s motion sensors.</string>
-    <string name="detail_device_motion" formatted="false">Sends this device\'s gyro and accelerometer to the PC as the first controller\'s motion sensors.\n\n• Off: not used.\n• When the controller has no motion sensors: used when the controller has none or your Android version doesn\'t support them.\n• Always: used even when the controller has sensors. Handy for controllers that hold the phone.\n\nWhen on, the controller may appear as a PlayStation controller on the host.</string>
+    <string name="detail_device_motion" formatted="false">Sends this device\'s gyro and accelerometer to the PC as the first controller\'s motion sensors.\n\n• Off: not used.\n• When the controller has no motion sensors: used when the controller has none or your Android version doesn\'t support them.\n• Always: used even when the controller has sensors.
+Handy for controllers that hold the phone.\n\nWhen on, the controller may appear as a PlayStation controller on the host.</string>
     <string name="detail_device_vibration" formatted="false">Plays the game\'s controller rumble on this device\'s vibration motor.\n\n• Off: not used.\n• When the controller can\'t rumble: vibrates this device instead for controllers without rumble.\n• Always: always vibrates this device instead of the controller.\n\nAdjust the strength with the intensity setting right below (if the device supports it).</string>
-    <string name="detail_touch_mode" formatted="false">Decides how the touchscreen becomes PC input.\n\n• Multi-touch: sends touches to the PC as touch input. For games and apps that support touch.\n• Absolute touch: the cursor jumps to where you tap and clicks there. Convenient for desktop work.\n• Trackpad (natural): moves the cursor like a laptop touchpad. Double-tap to drag.\n• Trackpad (gaming): same cursor movement; long-press to drag.\n• Off: touches aren\'t sent. Pens and styluses still work.\n• Absolute touch (clicks swapped): absolute touch with left and right click swapped.\n\nYou can also change it from the menu while streaming.</string>
+    <string name="detail_touch_mode" formatted="false">Decides how the touchscreen becomes PC input.\n\n• Multi-touch: sends touches to the PC as touch input.
+For games and apps that support touch.\n• Absolute touch: the cursor jumps to where you tap and clicks there.
+Convenient for desktop work.\n• Trackpad (natural): moves the cursor like a laptop touchpad.
+Double-tap to drag.\n• Trackpad (gaming): same cursor movement; long-press to drag.\n• Off: touches aren\'t sent.
+Pens and styluses still work.\n• Absolute touch (clicks swapped): absolute touch with left and right click swapped.\n\nYou can also change it from the menu while streaming.</string>
     <string name="detail_absolute_mouse_mode" formatted="false">Sends mouse input as screen positions (absolute coordinates) instead of movement, like remote desktop.\n\n• The PC cursor matches exactly where you point on this screen.\n• Most games, especially shooters, turn the camera based on mouse movement, so the camera may not turn or may jump.\n\nTurn it on only for desktop work and off for gaming.</string>
-    <string name="detail_smart_clipboard" formatted="false">Syncs the clipboard between this device and the PC automatically. Experimental; requires an Apollo-based host.\n\n• When a stream starts or you return to it: this device\'s clipboard is sent to the PC.\n• When you leave the stream: the PC\'s clipboard is copied to this device.\n\nAnything you copied, passwords included, is sent to the PC, so be careful with sensitive clipboard contents.</string>
+    <string name="detail_smart_clipboard" formatted="false">Syncs the clipboard between this device and the PC automatically.
+Experimental; requires an Apollo-based host.\n\n• When a stream starts or you return to it: this device\'s clipboard is sent to the PC.\n• When you leave the stream: the PC\'s clipboard is copied to this device.\n\nAnything you copied, passwords included, is sent to the PC, so be careful with sensitive clipboard contents.</string>
     <string name="detail_sensitivity" formatted="false">There are three kinds of sensitivity settings, each for a different input.\n\n• Gamepad touchpad sensitivity: cursor speed when a controller touchpad such as DualSense is used as a mouse (input settings).\n• Touch movement sensitivity: how far finger movement is sent to the PC in multi-touch mode, for raising in-game camera sensitivity (virtual trackpad settings; needs the custom sensitivity switch on).\n• Trackpad mode mouse sensitivity: cursor speed in the trackpad mouse modes and for the virtual keyboard\'s touchpad button.\n\nX and Y can be set separately.</string>
-    <string name="detail_video_format" formatted="false">Chooses the video codec.\n\n• Automatic (recommended): picks the most efficient codec supported by both the PC and this device.\n• AV1: the most efficient, best quality per bitrate. Needs a recent GPU (RTX 40, RX 7000, Arc or newer) and a recent device.\n• HEVC (H.265): more efficient than H.264 and widely supported. Required for HDR.\n• H.264: the most compatible, but needs more bitrate for the same quality.\n\nIf the PC or device doesn\'t support the chosen codec, another one may be used.</string>
-    <string name="detail_unlock_fps" formatted="false">Shows FPS values higher than this screen\'s refresh rate in the FPS list.\n\nFor example, you can stream 120 FPS to a 60 Hz screen. It is still shown at 60 Hz, but newer frames are displayed, which can reduce input latency a little.\nIt costs more bitrate and decoding power, and on weaker devices it can cause stutter or more latency.</string>
+    <string name="detail_video_format" formatted="false">Chooses the video codec.\n\n• Automatic (recommended): picks the most efficient codec supported by both the PC and this device.\n• AV1: the most efficient, best quality per bitrate.
+Needs a recent GPU (RTX 40, RX 7000, Arc or newer) and a recent device.\n• HEVC (H.265): more efficient than H.264 and widely supported.
+Required for HDR.\n• H.264: the most compatible, but needs more bitrate for the same quality.\n\nIf the PC or device doesn\'t support the chosen codec, another one may be used.</string>
+    <string name="detail_unlock_fps" formatted="false">Shows FPS values higher than this screen\'s refresh rate in the FPS list.\n\nFor example, you can stream 120 FPS to a 60 Hz screen.
+It is still shown at 60 Hz, but newer frames are displayed, which can reduce input latency a little.\nIt costs more bitrate and decoding power, and on weaker devices it can cause stutter or more latency.</string>
     <string name="detail_reduce_refresh_rate" formatted="false">Allows this screen\'s refresh rate to be lowered to match the stream FPS.\n\nExample: on a 120 Hz screen, a 60 FPS stream switches the screen to 60 Hz.\n• Pros: frames line up with the refresh rate, reducing judder, and it saves battery.\n• Cons: the lower refresh rate can add a little display latency.\n\nWhen off, the screen stays at its higher refresh rate.</string>
-    <string name="detail_full_range" formatted="false">An experimental option that requests full range (0-255) video instead of limited range (16-235).\n\n• If the device handles it correctly, very dark and bright areas keep a bit more detail.\n• If not, blacks turn gray, or shadows and highlights get crushed.\n\nOff is the safe choice. Turn it off right away if the picture looks wrong.</string>
-    <string name="detail_prevent_packet_loss" formatted="false">Sends a tiny empty packet to the PC every 20 ms while streaming.\n\nSome devices and routers put Wi-Fi into power saving on connections that only receive, which drops video packets; sending data keeps it awake.\nTry it if you see packet loss with no clear cause. It uses a tiny bit more battery and data.</string>
+    <string name="detail_full_range" formatted="false">An experimental option that requests full range (0-255) video instead of limited range (16-235).\n\n• If the device handles it correctly, very dark and bright areas keep a bit more detail.\n• If not, blacks turn gray, or shadows and highlights get crushed.\n\nOff is the safe choice.
+Turn it off right away if the picture looks wrong.</string>
+    <string name="detail_prevent_packet_loss" formatted="false">Sends a tiny empty packet to the PC every 20 ms while streaming.\n\nSome devices and routers put Wi-Fi into power saving on connections that only receive, which drops video packets; sending data keeps it awake.\nTry it if you see packet loss with no clear cause.
+It uses a tiny bit more battery and data.</string>
     <string name="detail_sops" formatted="false">Lets an NVIDIA GeForce Experience host change game graphics settings to suit the stream resolution.\n\nNot used by Apollo, Vibepollo or Sunshine.</string>
     <string name="seekbar_manual_input_hint">Tap the number to type a value</string>
     <string name="seekbar_manual_input_range">Enter a value (%1$s)</string>
@@ -818,7 +929,8 @@
     <string name="device_vibration_fallback">When the controller can\'t rumble</string>
     <string name="device_vibration_always">Always (instead of the controller)</string>
     <string name="title_device_motion">Use this device\'s motion sensors</string>
-    <string name="summary_device_motion">Send the phone\'s gyro/accelerometer as controller motion. The controller may appear as a PlayStation controller on the host.</string>
+    <string name="summary_device_motion">Send the phone\'s gyro/accelerometer as controller motion.
+The controller may appear as a PlayStation controller on the host.</string>
     <string name="device_motion_fallback">When the controller has no motion sensors</string>
     <string name="device_motion_always">Always (instead of the controller)</string>
     <string name="network_preset_description">%1$.1f Mbps · %2$dp · %3$d FPS</string>
@@ -829,15 +941,18 @@
     <string name="network_preset_keep">Keep current</string>
     <string name="network_preset_switching">Reconnecting with preset \'%1$s\'</string>
     <string name="game_menu_switch_preset">Change network preset</string>
-    <string name="poor_connection_suggest">The connection has been poor for a while. Reconnect with a lower preset?</string>
+    <string name="poor_connection_suggest">The connection has been poor for a while.
+Reconnect with a lower preset?</string>
     <string name="data_usage_warning">%1$s of mobile data used</string>
     <string name="data_usage_session">Data used by this stream: %1$s</string>
     <string name="title_home_wifi">Home Wi-Fi names</string>
-    <string name="summary_home_wifi">While connected to one of these Wi-Fi networks, the network is treated as LAN even with a VPN on. Separate multiple names with commas.</string>
+    <string name="summary_home_wifi">While connected to one of these Wi-Fi networks, the network is treated as LAN even with a VPN on.
+Separate multiple names with commas.</string>
     <string name="title_add_current_wifi">Register current Wi-Fi as home</string>
     <string name="summary_add_current_wifi">Requires the location permission to read the Wi-Fi name</string>
     <string name="home_wifi_permission_denied">Without the location permission the Wi-Fi name can\'t be read</string>
-    <string name="home_wifi_unknown">Couldn\'t read the Wi-Fi name. Check that Wi-Fi and location services are on.</string>
+    <string name="home_wifi_unknown">Couldn\'t read the Wi-Fi name.
+Check that Wi-Fi and location services are on.</string>
     <string name="home_wifi_already">\'%1$s\' is already registered</string>
     <string name="home_wifi_added">Registered \'%1$s\' as home Wi-Fi</string>
     <string name="title_data_warning">Mobile data usage warning</string>
@@ -847,7 +962,9 @@
     <string name="runtime_bitrate_lower_now">Lower bitrate now (%1$.1f → %2$.1f Mbps)</string>
     <string name="runtime_bitrate_lowered">Bitrate lowered to %1$.1f Mbps</string>
     <string name="title_auto_bitrate">Automatic bitrate adjustment</string>
-    <string name="summary_auto_bitrate">While streaming, lower the bitrate when the connection is poor and raise it back once it is stable. Requires a host that can change the bitrate during a stream (e.g. Vibepollo).</string>
+    <string name="summary_auto_bitrate">While streaming, lower the bitrate when the connection is poor and raise it back once it is stable.
+Requires a host that can change the bitrate during a stream (e.g.
+Vibepollo).</string>
     <string name="title_remote_fps">FPS on WAN</string>
     <string name="summary_remote_fps">Frame rate used when connecting from outside your home network over Wi-Fi or a VPN</string>
     <string name="title_metered_fps">FPS on mobile data</string>
@@ -873,25 +990,31 @@
     <string name="network_preset_assign_default_name">%1$s (default)</string>
     <string name="network_preset_assign_default">Default</string>
     <string name="network_preset_assign_title">%1$s presets</string>
-    <string name="network_preset_assign_message">Checked profiles are used on this network. With several, you can choose one when connecting; the default one is selected first.</string>
-    <string name="network_preset_assign_no_profiles">There are no profiles yet. Create one in the profile manager first.</string>
+    <string name="network_preset_assign_message">Checked profiles are used on this network.
+With several, you can choose one when connecting; the default one is selected first.</string>
+    <string name="network_preset_assign_no_profiles">There are no profiles yet.
+Create one in the profile manager first.</string>
     <string name="network_preset_assign_manage">Profiles</string>
     <string name="profile_manager_drag">Drag to reorder</string>
     <string name="metered_bitrate_quarter">¼ of the bitrate above (%1$s)</string>
     <string name="network_preset_assign_forced">Not used: %1$s is used as the override</string>
     <string name="preference_value_metered_forced">The override profile %1$s is used · without it: %2$s</string>
     <string name="profiles_section_unassigned">Override</string>
-    <string name="profiles_section_network_hint">Used when connecting over this network. The selected profile is the default; with several, you can choose when connecting.</string>
+    <string name="profiles_section_network_hint">Used when connecting over this network.
+The selected profile is the default; with several, you can choose when connecting.</string>
     <string name="profiles_section_presets_off">Used once network presets are turned on in the settings.</string>
     <string name="profiles_section_forced">Not used while a forced profile is selected.</string>
-    <string name="profiles_section_unassigned_hint">The selected profile is always used, whatever the network. Without one, the network presets or the default preset are used.</string>
+    <string name="profiles_section_unassigned_hint">The selected profile is always used, whatever the network.
+Without one, the network presets or the default preset are used.</string>
     <string name="profiles_section_empty_network">The default preset is used.</string>
     <string name="profiles_section_empty_unassigned">No unassigned profiles.</string>
     <string name="profiles_default_set">%1$s default profile: %2$s</string>
     <string name="profiles_forced_set">%1$s is now used on every network</string>
     <string name="profiles_forced_cleared">Override cleared</string>
-    <string name="profiles_status_override">Override on: %1$s is used on every network. The network groups are not used.</string>
-    <string name="profiles_status_presets_off">Network presets are off, so the LAN, WAN and mobile data groups are not used. Turn them on in the settings.</string>
+    <string name="profiles_status_override">Override on: %1$s is used on every network.
+The network groups are not used.</string>
+    <string name="profiles_status_presets_off">Network presets are off, so the LAN, WAN and mobile data groups are not used.
+Turn them on in the settings.</string>
     <string name="profile_manager_more">More options</string>
     <string name="profiles_menu_set_default">Set as default</string>
     <string name="profiles_menu_override">Use as override</string>
@@ -904,6 +1027,7 @@
     <string name="network_tags_required">Choose a profile category to save</string>
     <string name="category_profile_network">Profile</string>
     <string name="title_profile_network">Profile category</string>
-    <string name="summary_profile_network">Choose the network this profile is for. An override profile is used on every network once it is selected in the profile list.</string>
+    <string name="summary_profile_network">Choose the network this profile is for.
+An override profile is used on every network once it is selected in the profile list.</string>
     <string name="summary_category_video_fallback">Network presets are on: networks without a preset use the values below.</string>
 </resources>
