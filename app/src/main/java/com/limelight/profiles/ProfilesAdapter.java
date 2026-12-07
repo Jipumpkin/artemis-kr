@@ -4,7 +4,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
-import android.text.format.DateUtils;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -296,8 +295,6 @@ public class ProfilesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         else {
             ph.profileName.setCompoundDrawables(null, null, null, null);
         }
-        CharSequence timestamp = DateUtils.getRelativeTimeSpanString(
-                profile.getModifiedUtc(), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);
         StringBuilder tags = new StringBuilder();
         if (selected) {
             tags.append(context.getString(section == UNASSIGNED ? R.string.profiles_section_unassigned : R.string.profiles_default_mark));
@@ -308,7 +305,9 @@ public class ProfilesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 tags.append(NetworkPresetPicker.getNetworkName(context, net));
             }
         }
-        ph.profileTimestamp.setText(tags.length() > 0 ? timestamp + " \u00B7 " + tags : timestamp);
+        // Only what matters for the profile (default, override, other networks), no edit time
+        ph.profileTimestamp.setText(tags);
+        ph.profileTimestamp.setVisibility(tags.length() > 0 ? View.VISIBLE : View.GONE);
         ph.itemView.setAlpha(groupOff ? 0.4f : 1f);
 
         ph.menu.setOnClickListener(v -> showMenu(v, section, profile, selected, groupOff));
