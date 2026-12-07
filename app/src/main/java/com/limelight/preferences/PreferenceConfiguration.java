@@ -1023,7 +1023,6 @@ private static int getFramePacingValue(Context context) {
         config.disableDefaultExtraKeys =prefs.getBoolean("checkbox_enable_clear_default_special_button", false);
 
         config.enableDeviceRumble = deviceVibration.equals("always");
-        config.forceTightThresholds = prefs.getBoolean("checkbox_forceTightThresholds", false);
 
         config.enableCommitText = prefs.getBoolean(CHECKBOX_ENABLE_COMMIT_TEXT, DEFAULT_ENABLE_COMMIT_TEXT);
 

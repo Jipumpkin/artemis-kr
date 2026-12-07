@@ -1,0 +1,155 @@
+package com.limelight.preferences;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceGroup;
+import androidx.preference.PreferenceGroupAdapter;
+import androidx.preference.PreferenceViewHolder;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.limelight.R;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Longer explanations for settings that need more than a summary line. Settings listed here get
+ * an info icon in the settings list; tapping it shows the explanation in a dialog.
+ */
+public class PreferenceDetails {
+    private static final String INFO_ICON_TAG = "preference_info_icon";
+    private static final Map<String, Integer> DETAILS = new HashMap<>();
+
+    static {
+        // Video
+        DETAILS.put("list_resolution", R.string.detail_resolution);
+        DETAILS.put("edit_diy_w_h", R.string.detail_custom_resolution);
+        DETAILS.put("list_fps", R.string.detail_fps);
+        DETAILS.put("custom_refresh_rate", R.string.detail_custom_refresh_rate);
+        DETAILS.put("seekbar_bitrate_kbps", R.string.detail_bitrate);
+        DETAILS.put("checkbox_network_bitrate_presets", R.string.detail_network_presets);
+        DETAILS.put("seekbar_metered_bitrate_kbps", R.string.detail_metered_bitrate);
+        DETAILS.put("checkbox_auto_bitrate", R.string.detail_auto_bitrate);
+        DETAILS.put("frame_pacing", R.string.detail_frame_pacing);
+        DETAILS.put("pref_low_latency_frame_balance", R.string.detail_lfr);
+        DETAILS.put("checkbox_ultra_low_latency", R.string.detail_ultra_low_latency);
+        DETAILS.put("checkbox_use_virtual_display", R.string.detail_virtual_display);
+        DETAILS.put("seekbar_resolution_scale_factor", R.string.detail_resolution_scale);
+        DETAILS.put("list_video_scale_mode", R.string.detail_video_scale_mode);
+        DETAILS.put("checkbox_enforce_display_mode", R.string.detail_enforce_display_mode);
+        DETAILS.put("checkbox_enable_hdr", R.string.detail_hdr);
+        DETAILS.put("checkbox_enable_fullexdisplay", R.string.detail_full_external_display);
+        DETAILS.put("checkbox_enable_audiofx", R.string.detail_audiofx);
+        // Controller
+        DETAILS.put("checkbox_usb_driver", R.string.detail_usb_driver);
+        DETAILS.put("checkbox_usb_bind_all", R.string.detail_usb_bind_all);
+        DETAILS.put("checkbox_gamepad_touchpad_as_mouse", R.string.detail_gamepad_touchpad_as_mouse);
+        DETAILS.put("checkbox_gamepad_motion_sensors", R.string.detail_gamepad_motion_sensors);
+        DETAILS.put("list_device_motion", R.string.detail_device_motion);
+        DETAILS.put("list_device_vibration", R.string.detail_device_vibration);
+        // Input
+        DETAILS.put("mouse_mode_list", R.string.detail_touch_mode);
+        DETAILS.put("checkbox_absolute_mouse_mode", R.string.detail_absolute_mouse_mode);
+        DETAILS.put("checkbox_smart_clipboard_sync", R.string.detail_smart_clipboard);
+        DETAILS.put("seekbar_trackpad_sensitivity_x", R.string.detail_sensitivity);
+        DETAILS.put("checkbox_enable_touch_sensitivity", R.string.detail_sensitivity);
+        DETAILS.put("seekbar_touchpad_sensitivity_opacity", R.string.detail_sensitivity);
+        // Advanced
+        DETAILS.put("video_format", R.string.detail_video_format);
+        DETAILS.put("checkbox_unlock_fps", R.string.detail_unlock_fps);
+        DETAILS.put("checkbox_reduce_refresh_rate", R.string.detail_reduce_refresh_rate);
+        DETAILS.put("checkbox_full_range", R.string.detail_full_range);
+        DETAILS.put("checkbox_prevent_packet_loss", R.string.detail_prevent_packet_loss);
+        DETAILS.put("checkbox_enable_sops", R.string.detail_sops);
+    }
+
+    public static boolean hasDetail(Preference preference) {
+        return preference.getKey() != null && DETAILS.containsKey(preference.getKey());
+    }
+
+    public static void showDetail(Context context, Preference preference) {
+        Integer detail = DETAILS.get(preference.getKey());
+        if (detail == null) {
+            return;
+        }
+        new AlertDialog.Builder(context)
+                .setTitle(preference.getTitle())
+                .setMessage(detail)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    /**
+     * Settings list adapter that adds the info icon to rows with a detailed explanation.
+     */
+    @SuppressLint("RestrictedApi")
+    public static RecyclerView.Adapter<PreferenceViewHolder> createAdapter(PreferenceGroup group) {
+        return new PreferenceGroupAdapter(group) {
+            @Override
+            public void onBindViewHolder(@NonNull PreferenceViewHolder holder, int position) {
+                super.onBindViewHolder(holder, position);
+                bindInfoIcon(holder.itemView, getItem(position));
+            }
+        };
+    }
+
+    private static void bindInfoIcon(View itemView, Preference preference) {
+        if (!(itemView instanceof LinearLayout) || preference == null || preference instanceof PreferenceCategory) {
+            return;
+        }
+        LinearLayout row = (LinearLayout) itemView;
+        ImageView icon = row.findViewWithTag(INFO_ICON_TAG);
+
+        if (!hasDetail(preference)) {
+            if (icon != null) {
+                icon.setVisibility(View.GONE);
+            }
+            return;
+        }
+
+        if (icon == null) {
+            Context context = row.getContext();
+            int size = dp(context, 40);
+            int padding = dp(context, 8);
+            icon = new ImageView(context);
+            icon.setTag(INFO_ICON_TAG);
+            icon.setImageResource(R.drawable.ic_preference_info);
+            icon.setPadding(padding, padding, padding, padding);
+            icon.setContentDescription(context.getString(R.string.preference_info_description));
+            TypedValue background = new TypedValue();
+            if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, background, true)) {
+                icon.setBackgroundResource(background.resourceId);
+            }
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+            params.gravity = Gravity.CENTER_VERTICAL;
+
+            // Put it before the checkbox / widget so the widget stays at the end of the row
+            int index = row.getChildCount();
+            View widgetFrame = row.findViewById(android.R.id.widget_frame);
+            if (widgetFrame != null && widgetFrame.getParent() == row) {
+                index = row.indexOfChild(widgetFrame);
+            }
+            row.addView(icon, index, params);
+        }
+
+        icon.setVisibility(View.VISIBLE);
+        final Preference target = preference;
+        icon.setOnClickListener(v -> showDetail(v.getContext(), target));
+    }
+
+    private static int dp(Context context, int value) {
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value,
+                context.getResources().getDisplayMetrics()));
+    }
+}
