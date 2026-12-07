@@ -886,7 +886,7 @@
     <string name="profiles_section_forced">Not used while a forced profile is selected.</string>
     <string name="profiles_section_unassigned_hint">The selected profile is always used, whatever the network.\nWithout one, the network presets or the default preset are used.</string>
     <string name="profiles_section_empty_network">The default preset is used.</string>
-    <string name="profiles_section_empty_unassigned">No unassigned profiles.</string>
+    <string name="profiles_section_empty_unassigned">No override profiles.\nCreate one with the profile category set to Override.</string>
     <string name="profiles_default_set">%1$s default profile: %2$s</string>
     <string name="profiles_forced_set">%1$s is now used on every network</string>
     <string name="profiles_forced_cleared">Override cleared</string>
