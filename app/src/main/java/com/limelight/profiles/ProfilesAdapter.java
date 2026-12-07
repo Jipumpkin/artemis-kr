@@ -154,20 +154,17 @@ public class ProfilesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     }
 
     /**
-     * Card in the color of the group, with the touch ripple on top.
+     * Row background: just the touch ripple, or a full width bar in the color of the group
+     * for the override profile in use.
      */
-    private android.graphics.drawable.Drawable cardBackground(int color) {
-        android.graphics.drawable.GradientDrawable card = new android.graphics.drawable.GradientDrawable();
-        card.setCornerRadius(dp(12));
-        card.setColor(android.graphics.Color.argb(26, android.graphics.Color.red(color),
-                android.graphics.Color.green(color), android.graphics.Color.blue(color)));
-        card.setStroke(Math.max(1, dp(1)), android.graphics.Color.argb(60, android.graphics.Color.red(color),
-                android.graphics.Color.green(color), android.graphics.Color.blue(color)));
-        android.graphics.drawable.GradientDrawable mask = new android.graphics.drawable.GradientDrawable();
-        mask.setCornerRadius(dp(12));
-        mask.setColor(0xFFFFFFFF);
+    private android.graphics.drawable.Drawable rowBackground(int color, boolean highlighted) {
+        android.graphics.drawable.Drawable content = highlighted
+                ? new android.graphics.drawable.ColorDrawable(android.graphics.Color.argb(46,
+                        android.graphics.Color.red(color), android.graphics.Color.green(color), android.graphics.Color.blue(color)))
+                : null;
         return new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(0x33FFFFFF), card, mask);
+                android.content.res.ColorStateList.valueOf(0x33FFFFFF), content,
+                new android.graphics.drawable.ColorDrawable(0xFFFFFFFF));
     }
 
     @NonNull
@@ -177,8 +174,6 @@ public class ProfilesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             View view = LayoutInflater.from(context).inflate(R.layout.row_profile, parent, false);
             RecyclerView.LayoutParams params = new RecyclerView.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            params.topMargin = dp(4);
-            params.bottomMargin = dp(4);
             view.setLayoutParams(params);
             return new ProfileViewHolder(view);
         }
@@ -186,7 +181,7 @@ public class ProfilesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             LinearLayout header = new LinearLayout(context);
             header.setOrientation(LinearLayout.HORIZONTAL);
             header.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            header.setPadding(dp(8), dp(20), dp(8), dp(6));
+            header.setPadding(dp(24), dp(20), dp(24), dp(6));
             android.widget.ImageView icon = new android.widget.ImageView(context);
             TextView title = new TextView(context);
             title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -199,13 +194,11 @@ public class ProfilesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             return new TextHolder(header, title, icon);
         }
         TextView empty = new TextView(context);
-        empty.setPadding(dp(16), dp(14), dp(16), dp(14));
+        empty.setPadding(dp(32), dp(12), dp(24), dp(12));
         empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         empty.setTextColor(0x66FFFFFF);
         RecyclerView.LayoutParams params = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(4);
-        params.bottomMargin = dp(4);
         empty.setLayoutParams(params);
         return new TextHolder(empty, empty, null);
     }
@@ -231,11 +224,6 @@ public class ProfilesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             TextHolder h = (TextHolder) holder;
             h.title.setText(item.section == UNASSIGNED ? R.string.profiles_section_empty_unassigned
                     : R.string.profiles_section_empty_network);
-            android.graphics.drawable.GradientDrawable card = new android.graphics.drawable.GradientDrawable();
-            card.setCornerRadius(dp(12));
-            card.setStroke(Math.max(1, dp(1)), android.graphics.Color.argb(50, android.graphics.Color.red(color),
-                    android.graphics.Color.green(color), android.graphics.Color.blue(color)));
-            h.itemView.setBackground(card);
             h.itemView.setAlpha(groupOff ? 0.4f : 1f);
             return;
         }
@@ -247,7 +235,7 @@ public class ProfilesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 ? forced != null && forced.getUuid().equals(profile.getUuid())
                 : profile.isDefaultForNetwork(section);
 
-        ph.itemView.setBackground(cardBackground(color));
+        ph.itemView.setBackground(rowBackground(color, section == UNASSIGNED && selected));
         ph.profileName.setText(profile.getName());
         // The default of a network (or the override in use) has a star next to its name
         if (selected) {
