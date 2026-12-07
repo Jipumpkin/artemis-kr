@@ -7,7 +7,20 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
@@ -36,6 +49,10 @@ public class NetworkPresetPicker {
     private static final int AUTO_SELECT_SECONDS = 5;
     // Above this round-trip time the lowest-bitrate preset is recommended on WAN / mobile data
     private static final int POOR_RTT_MS = 80;
+
+    private interface PresetLauncher {
+        void accept(SettingsProfile preset);
+    }
 
     public interface StartCallback {
         void start(Bundle gameExtras);
@@ -175,52 +192,35 @@ public class NetworkPresetPicker {
         final int targetLabel = recommended != null && recommended != def ?
                 R.string.network_preset_connect_recommended : R.string.network_preset_connect_default;
 
-        // Build the list: presets for this network, then "no preset"
-        final int count = presets.size();
-        String[] names = new String[count + 1];
-        for (int i = 0; i < count; i++) {
-            SettingsProfile p = presets.get(i);
-            StringBuilder sb = new StringBuilder();
-            if (p == def) sb.append("⭐ ");
-            sb.append(p.getName());
-            if (p == recommended && recommended != def) {
-                sb.append(" (").append(parent.getString(R.string.network_preset_recommended)).append(")");
-            }
-            sb.append("\n").append(describe(parent, p));
-            names[i] = sb.toString();
-        }
-        names[count] = parent.getString(R.string.network_preset_none);
-
-        String title = parent.getString(R.string.network_preset_picker_title, getNetworkName(parent, network));
-        if (rtt >= 0) {
-            title += " · " + parent.getString(R.string.network_preset_rtt, rtt);
-        }
-
         final Handler handler = new Handler(Looper.getMainLooper());
         final boolean[] started = {false};
+        final AlertDialog[] dialogRef = new AlertDialog[1];
+        final PresetLauncher launch = preset -> {
+            if (started[0]) return;
+            started[0] = true;
+            handler.removeCallbacksAndMessages(null);
+            if (dialogRef[0] != null && dialogRef[0].isShowing()) dialogRef[0].dismiss();
+            start(parent, computer, network, preset, callback);
+        };
 
+        int color = networkColor(parent, network);
         AlertDialog.Builder builder = new AlertDialog.Builder(parent)
-                .setTitle(title)
-                .setItems(names, (dialog, which) -> {
-                    if (started[0]) return;
-                    started[0] = true;
-                    handler.removeCallbacksAndMessages(null);
-                    start(parent, computer, network, which < count ? presets.get(which) : null, callback);
-                })
+                .setCustomTitle(buildHeader(parent, network, color, rtt))
+                .setView(buildList(parent, presets, def, recommended, target, color, launch))
                 .setNegativeButton(R.string.cancel, null);
         if (target != null) {
             builder.setPositiveButton(parent.getString(targetLabel, AUTO_SELECT_SECONDS),
-                    (dialog, which) -> {
-                        if (started[0]) return;
-                        started[0] = true;
-                        handler.removeCallbacksAndMessages(null);
-                        start(parent, computer, network, target, callback);
-                    });
+                    (dialog, which) -> launch.accept(target));
         }
 
         final AlertDialog dialog = builder.create();
+        dialogRef[0] = dialog;
         dialog.setOnDismissListener(d -> handler.removeCallbacksAndMessages(null));
         dialog.show();
+        Button positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (positiveButton != null) {
+            positiveButton.setTextColor(color);
+        }
 
         if (target != null) {
             final int[] remaining = {AUTO_SELECT_SECONDS};
@@ -233,9 +233,7 @@ public class NetworkPresetPicker {
                     remaining[0]--;
                     Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
                     if (remaining[0] <= 0) {
-                        started[0] = true;
-                        dialog.dismiss();
-                        start(parent, computer, network, target, callback);
+                        launch.accept(target);
                         return;
                     }
                     if (positive != null) {
@@ -245,6 +243,188 @@ public class NetworkPresetPicker {
                 }
             }, 1000);
         }
+    }
+
+    private static int dp(Context context, float value) {
+        return Math.round(value * context.getResources().getDisplayMetrics().density);
+    }
+
+    private static int networkColor(Context context, int network) {
+        int res;
+        switch (network) {
+            case NetworkProfileDetector.PROFILE_LOCAL: res = R.color.profileGroupLocal; break;
+            case NetworkProfileDetector.PROFILE_METERED: res = R.color.profileGroupMetered; break;
+            default: res = R.color.profileGroupRemote; break;
+        }
+        return androidx.core.content.ContextCompat.getColor(context, res);
+    }
+
+    private static int networkIcon(int network) {
+        switch (network) {
+            case NetworkProfileDetector.PROFILE_LOCAL: return R.drawable.ic_net_local;
+            case NetworkProfileDetector.PROFILE_METERED: return R.drawable.ic_net_metered;
+            default: return R.drawable.ic_net_remote;
+        }
+    }
+
+    private static int withAlpha(int color, int alpha) {
+        return (color & 0x00FFFFFF) | (alpha << 24);
+    }
+
+    /**
+     * Title with the icon and color of the network, and the measured response time.
+     */
+    private static View buildHeader(Context context, int network, int color, int rtt) {
+        LinearLayout header = new LinearLayout(context);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(context, 24), dp(context, 22), dp(context, 24), dp(context, 8));
+
+        ImageView icon = new ImageView(context);
+        icon.setImageResource(networkIcon(network));
+        icon.setColorFilter(color);
+        GradientDrawable iconBg = new GradientDrawable();
+        iconBg.setShape(GradientDrawable.OVAL);
+        iconBg.setColor(withAlpha(color, 40));
+        icon.setBackground(iconBg);
+        int pad = dp(context, 9);
+        icon.setPadding(pad, pad, pad, pad);
+        header.addView(icon, new LinearLayout.LayoutParams(dp(context, 42), dp(context, 42)));
+
+        LinearLayout texts = new LinearLayout(context);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(dp(context, 14), 0, 0, 0);
+        TextView title = new TextView(context);
+        title.setText(context.getString(R.string.network_preset_picker_title, getNetworkName(context, network)));
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextColor(primaryText(context));
+        texts.addView(title);
+        if (rtt >= 0) {
+            TextView sub = new TextView(context);
+            sub.setText(context.getString(R.string.network_preset_rtt, rtt));
+            sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            sub.setTextColor(withAlpha(primaryText(context), 0xB3));
+            texts.addView(sub);
+        }
+        header.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        return header;
+    }
+
+    private static int primaryText(Context context) {
+        android.content.res.TypedArray a = context.obtainStyledAttributes(new int[] {android.R.attr.textColorPrimary});
+        int color = a.getColor(0, 0xFFFFFFFF);
+        a.recycle();
+        return color;
+    }
+
+    /**
+     * The presets in one rounded card like the settings, the one connected automatically
+     * highlighted in the network color, then "no preset" on its own below.
+     */
+    private static View buildList(Context context, List<SettingsProfile> presets, SettingsProfile def,
+                                  SettingsProfile recommended, SettingsProfile target, int color,
+                                  PresetLauncher launch) {
+        int text = primaryText(context);
+        LinearLayout root = new LinearLayout(context);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(context, 20), dp(context, 8), dp(context, 20), dp(context, 4));
+
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setCornerRadius(dp(context, 16));
+        cardBg.setColor(withAlpha(text, 20));
+        card.setBackground(cardBg);
+        card.setClipToOutline(true);
+
+        for (int i = 0; i < presets.size(); i++) {
+            final SettingsProfile p = presets.get(i);
+            if (i > 0) {
+                View divider = new View(context);
+                divider.setBackgroundColor(withAlpha(text, 22));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        Math.max(1, dp(context, 0.5f)));
+                lp.setMargins(dp(context, 16), 0, dp(context, 16), 0);
+                card.addView(divider, lp);
+            }
+
+            LinearLayout row = new LinearLayout(context);
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setPadding(dp(context, 16), dp(context, 13), dp(context, 16), dp(context, 13));
+            row.setBackground(new RippleDrawable(ColorStateList.valueOf(withAlpha(color, 60)),
+                    p == target ? new ColorDrawable(withAlpha(color, 46)) : null,
+                    new ColorDrawable(0xFFFFFFFF)));
+            row.setOnClickListener(v -> launch.accept(p));
+
+            LinearLayout line = new LinearLayout(context);
+            line.setOrientation(LinearLayout.HORIZONTAL);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            TextView name = new TextView(context);
+            name.setText(p.getName());
+            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            name.setTextColor(text);
+            if (p == target) name.setTypeface(Typeface.DEFAULT_BOLD);
+            if (p == def) {
+                android.graphics.drawable.Drawable star = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.ic_star);
+                if (star != null) {
+                    star = star.mutate();
+                    star.setTint(androidx.core.content.ContextCompat.getColor(context, R.color.profileDefaultStar));
+                    int size = dp(context, 16);
+                    star.setBounds(0, 0, size, size);
+                    name.setCompoundDrawables(null, null, star, null);
+                    name.setCompoundDrawablePadding(dp(context, 6));
+                }
+            }
+            line.addView(name);
+            if (p == recommended && recommended != def) {
+                TextView chip = new TextView(context);
+                chip.setText(R.string.network_preset_recommended);
+                chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                chip.setTypeface(Typeface.DEFAULT_BOLD);
+                chip.setTextColor(color);
+                GradientDrawable chipBg = new GradientDrawable();
+                chipBg.setCornerRadius(dp(context, 10));
+                chipBg.setColor(withAlpha(color, 40));
+                chip.setBackground(chipBg);
+                chip.setPadding(dp(context, 8), dp(context, 2), dp(context, 8), dp(context, 2));
+                LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                chipLp.setMargins(dp(context, 8), 0, 0, 0);
+                line.addView(chip, chipLp);
+            }
+            row.addView(line);
+
+            TextView spec = new TextView(context);
+            spec.setText(describe(context, p));
+            spec.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            spec.setTextColor(withAlpha(text, 0xB3));
+            spec.setPadding(0, dp(context, 3), 0, 0);
+            row.addView(spec);
+
+            card.addView(row);
+        }
+        root.addView(card);
+
+        // Without a preset: the main settings, set apart below the card
+        TextView none = new TextView(context);
+        none.setText(R.string.network_preset_none);
+        none.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        none.setTextColor(withAlpha(text, 0xB3));
+        none.setPadding(dp(context, 16), dp(context, 14), dp(context, 16), dp(context, 14));
+        TypedValue ripple = new TypedValue();
+        if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)) {
+            none.setBackgroundResource(ripple.resourceId);
+        }
+        none.setOnClickListener(v -> launch.accept(null));
+        LinearLayout.LayoutParams noneLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        noneLp.setMargins(0, dp(context, 6), 0, 0);
+        root.addView(none, noneLp);
+
+        ScrollView scroll = new ScrollView(context);
+        scroll.addView(root);
+        return scroll;
     }
 
     private static SettingsProfile parseProfile(String id) {
