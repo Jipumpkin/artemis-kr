@@ -67,6 +67,7 @@
         <item>@string/network_tags_use_local</item>
         <item>@string/network_tags_use_remote</item>
         <item>@string/network_tags_use_metered</item>
+        <item>@string/network_tags_use_override</item>
     </string-array>
 
     <string-array name="video_scale_mode_names">

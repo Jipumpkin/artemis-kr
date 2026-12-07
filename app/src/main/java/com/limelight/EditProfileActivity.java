@@ -34,7 +34,7 @@ public class EditProfileActivity extends AppCompatActivity {
     private InMemorySharedPreferences inMemoryPrefs;
     private ProfilePreferenceFragment prefsFragment;
     private String pendingProfileName; // Holds new name for unsaved profiles
-    private int pendingNetworkMask;       // Per-network preset tags (applied on save)
+    private int pendingNetworkMask = -1;  // Category of the profile (applied on save): network bits, 0 = override, -1 = not chosen yet
     private int pendingDefaultNetworkMask;
 
     @Override
@@ -114,9 +114,6 @@ public class EditProfileActivity extends AppCompatActivity {
         } else if (id == R.id.action_rename) {
             showRenameDialog();
             return true;
-        } else if (id == R.id.action_network_tags) {
-            showNetworkTagsDialog();
-            return true;
         }
 
         return super.onOptionsItemSelected(item);
@@ -130,9 +127,18 @@ public class EditProfileActivity extends AppCompatActivity {
     }
 
     private void saveProfile() {
+        // Every profile belongs to one category
+        if (pendingNetworkMask < 0) {
+            Toast.makeText(this, R.string.network_tags_required, Toast.LENGTH_SHORT).show();
+            showNetworkTagsDialog();
+            return;
+        }
+
         // Only keep the options that differ from the main settings, so later changes to the
         // main settings still apply to everything the profile doesn't override
         Map<String, Object> profileOptions = diffFromMainSettings(inMemoryPrefs.getAll());
+        // The mobile data bitrate is a main setting only (used when there is no mobile data profile)
+        profileOptions.remove(PreferenceConfiguration.METERED_BITRATE_PREF_STRING);
 
         String displayName;
 
@@ -206,27 +212,46 @@ public class EditProfileActivity extends AppCompatActivity {
         return a.equals(b);
     }
 
-    private void showNetworkTagsDialog() {
-        // LAN / WAN / mobile data. The first profile of a network becomes its default; the
-        // default can be changed in the profile list.
-        final boolean[] checked = new boolean[3];
-        for (int i = 0; i < 3; i++) {
-            checked[i] = (pendingNetworkMask & (1 << i)) != 0;
-        }
+    static final String PROFILE_NETWORK_PREF = "pref_profile_network";
+    private static final int OVERRIDE_CHOICE = 3;
 
+    /**
+     * Index in network_tags_items: LAN / WAN / mobile data / override, or -1 if not chosen.
+     */
+    private int networkChoice() {
+        if (pendingNetworkMask < 0) return -1;
+        if (pendingNetworkMask == 0) return OVERRIDE_CHOICE;
+        return Integer.numberOfTrailingZeros(pendingNetworkMask);
+    }
+
+    void showNetworkTagsDialog() {
+        // LAN / WAN / mobile data / override, picked like the other list settings. The first
+        // profile of a network becomes its default; the default can be changed in the profile list.
         new AlertDialog.Builder(this)
                 .setTitle(R.string.network_tags_title)
-                .setMultiChoiceItems(R.array.network_tags_items, checked, (dialog, which, isChecked) -> checked[which] = isChecked)
-                .setPositiveButton("OK", (dialog, which) -> {
-                    pendingNetworkMask = 0;
-                    for (int i = 0; i < 3; i++) {
-                        if (checked[i]) pendingNetworkMask |= 1 << i;
-                    }
+                .setSingleChoiceItems(R.array.network_tags_items, networkChoice(), (dialog, which) -> {
+                    pendingNetworkMask = which == OVERRIDE_CHOICE ? 0 : 1 << which;
                     pendingDefaultNetworkMask &= pendingNetworkMask;
-                    Toast.makeText(this, R.string.network_tags_save_hint, Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                    bindNetworkPreference(prefsFragment.findPreference(PROFILE_NETWORK_PREF));
                 })
                 .setNegativeButton(getString(R.string.cancel), null)
                 .show();
+    }
+
+    /**
+     * Shows the chosen category under the setting, like the current value of the other settings.
+     */
+    void bindNetworkPreference(Preference pref) {
+        if (pref == null) return;
+        int choice = networkChoice();
+        pref.getExtras().putString("current_value", choice < 0
+                ? getString(R.string.network_tags_not_selected)
+                : getResources().getStringArray(R.array.network_tags_items)[choice]);
+        // Rebind the row
+        CharSequence summary = pref.getSummary();
+        pref.setSummary(null);
+        pref.setSummary(summary);
     }
 
     private void showRenameDialog() {
@@ -369,6 +394,20 @@ public class EditProfileActivity extends AppCompatActivity {
                 _pref.setVisible(false);
             }
 
+            // The category of the profile, picked like the other settings
+            _pref = findPreference("category_profile_network");
+            if (_pref != null) {
+                _pref.setVisible(true);
+            }
+            _pref = findPreference(PROFILE_NETWORK_PREF);
+            if (_pref != null) {
+                act.bindNetworkPreference(_pref);
+                _pref.setOnPreferenceClickListener(p -> {
+                    act.showNetworkTagsDialog();
+                    return true;
+                });
+            }
+
             // Network preset options are global, not per profile
             _pref = findPreference("category_network_preset_assign");
             if (_pref != null) {
@@ -379,6 +418,7 @@ public class EditProfileActivity extends AppCompatActivity {
                     PreferenceConfiguration.NETWORK_PRESET_PICKER_PREF_STRING,
                     com.limelight.utils.NetworkProfileDetector.HOME_WIFI_PREF_STRING,
                     "pref_add_current_wifi",
+                    PreferenceConfiguration.METERED_BITRATE_PREF_STRING,
                     com.limelight.Game.DATA_WARNING_PREF_STRING}) {
                 _pref = findPreference(key);
                 if (_pref != null) {

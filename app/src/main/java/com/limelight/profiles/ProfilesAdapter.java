@@ -415,8 +415,8 @@ public class ProfilesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 float bottom = child.getBottom() + child.getTranslationY();
                 float[] b = cards.get(info[0]);
                 if (b == null) {
-                    // top, bottom, first row seen, last row seen
-                    b = new float[] {top, bottom, 0, 0};
+                    // top, bottom, first row seen, last row seen, alpha of the rows
+                    b = new float[] {top, bottom, 0, 0, child.getAlpha()};
                     cards.put(info[0], b);
                 }
                 b[0] = Math.min(b[0], top);
@@ -432,6 +432,11 @@ public class ProfilesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 rect.set(left, top, right, bottom);
                 path.reset();
                 path.addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW);
+                // Groups not in use (while an override is used) get dimmer cards like their rows
+                int cardAlpha = cardPaint.getAlpha();
+                int dividerAlpha = dividerPaint.getAlpha();
+                cardPaint.setAlpha(Math.round(cardAlpha * b[4]));
+                dividerPaint.setAlpha(Math.round(dividerAlpha * b[4]));
                 c.drawPath(path, cardPaint);
 
                 for (int i = 0; i < parent.getChildCount(); i++) {
@@ -453,6 +458,8 @@ public class ProfilesAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                         c.drawLine(left + dividerInset, rowBottom, right - dividerInset, rowBottom, dividerPaint);
                     }
                 }
+                cardPaint.setAlpha(cardAlpha);
+                dividerPaint.setAlpha(dividerAlpha);
             }
         }
     }

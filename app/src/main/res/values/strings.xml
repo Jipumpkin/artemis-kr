@@ -194,7 +194,7 @@
     <string name="title_seekbar_bitrate">Video bitrate</string>
     <string name="summary_seekbar_bitrate">Increase for better image quality. Decrease to improve performance on slower connections.</string>
     <string name="title_seekbar_metered_bitrate">Video bitrate on metered networks</string>
-    <string name="summary_seekbar_metered_bitrate">Bitrate used on mobile data when there is no network preset for mobile data. Set 0 for ¼ of the above bitrate.</string>
+    <string name="summary_seekbar_metered_bitrate">Bitrate used on mobile data when there is no mobile data preset. Set 0 for ¼ of the above bitrate.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">Resolution Scale Factor</string>
     <string name="summary_resolution_scale_factor">Server side requested virtual screen resolution will be multiplied by this factor. Streaming resolution are not affected.\ne.g. 120% will make 2000x1000 become 2400x1200.\nSetting a higher scale factor will improve image quality for some games.\nRequires Apollo to take effect.</string>
@@ -758,7 +758,7 @@
     <string name="network_preset_resume_kept">Resuming with previous preset \'%1$s\'</string>
     <string name="network_preset_resume_warning">This app is still running. Choosing a preset with a different resolution may not change the host display as expected.</string>
     <string name="network_tags_menu">Assign networks</string>
-    <string name="network_tags_title">Networks for this profile</string>
+    <string name="network_tags_title">Profile category</string>
     <string name="network_tags_use_local">LAN</string>
     <string name="network_tags_use_remote">WAN</string>
     <string name="network_tags_use_metered">Mobile data</string>
@@ -899,4 +899,11 @@
     <string name="profiles_menu_edit">Edit</string>
     <string name="profiles_menu_delete">Delete</string>
     <string name="profiles_default_mark">Default</string>
+    <string name="network_tags_use_override">Override</string>
+    <string name="network_tags_not_selected">Not chosen</string>
+    <string name="network_tags_required">Choose a profile category to save</string>
+    <string name="category_profile_network">Profile</string>
+    <string name="title_profile_network">Profile category</string>
+    <string name="summary_profile_network">Choose the network this profile is for. An override profile is used on every network once it is selected in the profile list.</string>
+    <string name="summary_category_video_fallback">Network presets are on: networks without a preset use the values below.</string>
 </resources>

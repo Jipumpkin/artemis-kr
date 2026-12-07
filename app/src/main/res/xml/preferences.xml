@@ -4,6 +4,20 @@
     xmlns:seekbar="http://schemas.moonlight-stream.com/apk/res/seekbar"
     app:iconSpaceReserved="false">
 
+    <!-- Shown in the profile editor only -->
+    <com.limelight.preferences.CollapsiblePreferenceCategory
+        android:key="category_profile_network"
+        android:title="@string/category_profile_network"
+        app:isPreferenceVisible="false"
+        app:iconSpaceReserved="false">
+        <Preference
+            android:key="pref_profile_network"
+            android:persistent="false"
+            android:summary="@string/summary_profile_network"
+            android:title="@string/title_profile_network"
+            app:iconSpaceReserved="false" />
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
+
     <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_video_settings"
         android:title="@string/category_video_settings"
