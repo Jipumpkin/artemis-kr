@@ -1,8 +1,10 @@
 package com.limelight.preferences;
 
 import android.content.Context;
+import android.text.InputType;
 import android.util.AttributeSet;
 import android.view.Gravity;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -33,6 +35,8 @@ public class SeekBarPreference extends Preference
     private final int stepSize;
     private final int keyStepSize;
     private final int divisor;
+    // When > 0, tapping the value lets the user type a number up to this value (beyond the slider range)
+    private final int manualMax;
     private int currentValue;
 
     private final int seekbarMax;
@@ -66,6 +70,7 @@ public class SeekBarPreference extends Preference
         stepSize = attrs.getAttributeIntValue(SEEKBAR_SCHEMA_URL, "step", 1);
         divisor = attrs.getAttributeIntValue(SEEKBAR_SCHEMA_URL, "divisor", 1);
         keyStepSize = attrs.getAttributeIntValue(SEEKBAR_SCHEMA_URL, "keyStep", 0);
+        manualMax = attrs.getAttributeIntValue(SEEKBAR_SCHEMA_URL, "manualMax", 0);
         seekbarMax = maxValue - minValue;
     }
 
@@ -112,15 +117,7 @@ public class SeekBarPreference extends Preference
                     return;
                 }
 
-                String t;
-                if (divisor != 1) {
-                    float floatValue = roundedValue / (float)divisor;
-                    t = String.format((Locale)null, "%.1f", floatValue);
-                }
-                else {
-                    t = String.valueOf(value);
-                }
-                valueText.setText(suffix == null ? t : t.concat(suffix.length() > 1 ? " "+suffix : suffix));
+                valueText.setText(formatValue(roundedValue));
             }
 
             @Override
@@ -131,6 +128,16 @@ public class SeekBarPreference extends Preference
         });
 
         layout.addView(seekBar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        if (manualMax > 0) {
+            valueText.setOnClickListener(v -> showManualInputDialog());
+            TextView hint = new TextView(context);
+            hint.setGravity(Gravity.CENTER_HORIZONTAL);
+            hint.setPadding(30, 4, 30, 10);
+            hint.setText(R.string.seekbar_manual_input_hint);
+            hint.setOnClickListener(v -> showManualInputDialog());
+            layout.addView(hint, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        }
 
         if (shouldPersist()) {
             currentValue = getPersistedInt(defaultValue);
@@ -167,6 +174,68 @@ public class SeekBarPreference extends Preference
             seekBar.setKeyProgressIncrement(keyStepSize);
         }
         seekBar.setProgress(currentValue - minValue);
+        // A manually entered value may be outside the slider range
+        if (currentValue > maxValue) {
+            valueText.setText(formatValue(currentValue));
+        }
+    }
+
+    private String formatValue(int value) {
+        String t;
+        if (divisor != 1) {
+            t = String.format((Locale)null, "%.1f", value / (float)divisor);
+        }
+        else {
+            t = String.valueOf(value);
+        }
+        return suffix == null ? t : t.concat(suffix.length() > 1 ? " "+suffix : suffix);
+    }
+
+    private void showManualInputDialog() {
+        final EditText input = new EditText(context);
+        input.setInputType(divisor != 1 ?
+                InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL :
+                InputType.TYPE_CLASS_NUMBER);
+        int shown = seekBar != null && currentValue <= maxValue ? seekBar.getProgress() + minValue : currentValue;
+        String current = divisor != 1 ?
+                String.format((Locale)null, "%.1f", shown / (float)divisor) : String.valueOf(shown);
+        input.setText(current);
+        input.setSelectAllOnFocus(true);
+
+        String range = divisor != 1 ?
+                String.format((Locale)null, "%.1f ~ %.1f", minValue / (float)divisor, manualMax / (float)divisor) :
+                minValue + " ~ " + manualMax;
+        if (suffix != null) {
+            range += " " + suffix;
+        }
+
+        LinearLayout container = new LinearLayout(context);
+        container.setPadding(48, 16, 48, 0);
+        container.addView(input, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        new AlertDialog.Builder(context)
+                .setTitle(getTitle())
+                .setMessage(context.getString(R.string.seekbar_manual_input_range, range))
+                .setView(container)
+                .setPositiveButton("OK", (d, which) -> {
+                    int value;
+                    try {
+                        value = Math.round(Float.parseFloat(input.getText().toString().trim()) * divisor);
+                    } catch (NumberFormatException e) {
+                        return;
+                    }
+                    value = Math.max(minValue, Math.min(manualMax, value));
+                    currentValue = value;
+                    if (shouldPersist()) {
+                        persistInt(value);
+                    }
+                    callChangeListener(value);
+                    if (dialog != null) {
+                        dialog.dismiss();
+                    }
+                })
+                .setNegativeButton(context.getString(R.string.cancel), null)
+                .show();
     }
 
     @Override

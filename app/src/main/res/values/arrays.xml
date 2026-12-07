@@ -47,6 +47,22 @@
         <item>5000</item>
     </string-array>
 
+    <string-array name="device_fallback_vibration_names">
+        <item>@string/device_fallback_off</item>
+        <item>@string/device_vibration_fallback</item>
+        <item>@string/device_vibration_always</item>
+    </string-array>
+    <string-array name="device_fallback_motion_names">
+        <item>@string/device_fallback_off</item>
+        <item>@string/device_motion_fallback</item>
+        <item>@string/device_motion_always</item>
+    </string-array>
+    <string-array name="device_fallback_values" translatable="false">
+        <item>off</item>
+        <item>fallback</item>
+        <item>always</item>
+    </string-array>
+
     <string-array name="network_tags_items">
         <item>@string/network_tags_use_local</item>
         <item>@string/network_tags_use_remote</item>

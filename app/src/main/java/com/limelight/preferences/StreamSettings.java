@@ -406,13 +406,22 @@ public class StreamSettings extends AppCompatActivity {
                 category.removePreference(findPreference("checkbox_gamepad_motion_sensors"));
             }
 
+            // The device vibration / motion lists replaced pairs of checkboxes: start from the old choice
+            ListPreference deviceVibrationPref = findPreference(PreferenceConfiguration.DEVICE_VIBRATION_PREF_STRING);
+            if (deviceVibrationPref != null && deviceVibrationPref.getValue() == null) {
+                deviceVibrationPref.setValue(PreferenceConfiguration.getDeviceVibrationMode(getPrefs()));
+            }
+            ListPreference deviceMotionPref = findPreference(PreferenceConfiguration.DEVICE_MOTION_PREF_STRING);
+            if (deviceMotionPref != null && deviceMotionPref.getValue() == null) {
+                deviceMotionPref.setValue(PreferenceConfiguration.getDeviceMotionMode(getPrefs()));
+            }
+
             // Hide gamepad motion sensor fallback option if the device has no gyro or accelerometer
             if (!pm.hasSystemFeature(PackageManager.FEATURE_SENSOR_ACCELEROMETER) &&
                     !activity.getPackageManager().hasSystemFeature(PackageManager.FEATURE_SENSOR_GYROSCOPE)) {
                 PreferenceCategory category =
                         (PreferenceCategory) findPreference("category_gamepad_settings");
-                category.removePreference(findPreference("checkbox_force_device_motion"));
-                category.removePreference(findPreference("checkbox_gamepad_motion_fallback"));
+                category.removePreference(findPreference(PreferenceConfiguration.DEVICE_MOTION_PREF_STRING));
             }
 
             // Hide USB driver options on devices without USB host support
@@ -443,7 +452,7 @@ public class StreamSettings extends AppCompatActivity {
                     (PreferenceCategory) findPreference("category_gamepad_settings");
             // Remove the vibration options if the device can't vibrate
             if (!((Vibrator)getActivity().getSystemService(Context.VIBRATOR_SERVICE)).hasVibrator()) {
-                category_gamepad_settings.removePreference(findPreference("checkbox_vibrate_fallback"));
+                category_gamepad_settings.removePreference(findPreference(PreferenceConfiguration.DEVICE_VIBRATION_PREF_STRING));
                 category_gamepad_settings.removePreference(findPreference("seekbar_vibrate_fallback_strength"));
                 // The entire OSC category may have already been removed by the touchscreen check above
                 PreferenceCategory category = findPreference("category_onscreen_controls");
@@ -453,10 +462,6 @@ public class StreamSettings extends AppCompatActivity {
                 category = findPreference("category_special_key_layout");
                 if (category != null) {
                     category.removePreference(findPreference("checkbox_vibrate_keyboard"));
-                }
-                category = findPreference("category_gamepad_settings");
-                if (category != null) {
-                    category.removePreference(findPreference("checkbox_enable_device_rumble"));
                 }
             }
             else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
@@ -909,28 +914,6 @@ public class StreamSettings extends AppCompatActivity {
                         requireActivity().startActivity(intent);
                         return false;
                     }
-                });
-            }
-
-            EditTextPreference bitrateEditPref = findPreference(PreferenceConfiguration.CUSTOM_BITRATE_PREF_STRING);
-            if (bitrateEditPref != null) {
-                bitrateEditPref.setOnBindEditTextListener((EditText editText) -> {
-                    editText.setInputType(InputType.TYPE_NUMBER_FLAG_DECIMAL);
-                    editText.setFilters(new InputFilter[]{new InputFilter.LengthFilter(5)});
-                });
-
-                bitrateEditPref.setOnPreferenceChangeListener((preference, newValue) -> {
-                    String value = (String) newValue;
-                    if (TextUtils.isEmpty(value)) {
-                        Toast.makeText(getActivity(), getString(R.string.pref_enter_value_0_9999), Toast.LENGTH_SHORT).show();
-                        return false;
-                    }
-                    float bitrateValue = Float.parseFloat(value) * 1000;
-                    int bitrate = (int) bitrateValue;
-                    SharedPreferences prefs = getPrefs();
-                    prefs.edit().putInt(PreferenceConfiguration.BITRATE_PREF_STRING, bitrate).apply();
-                    Toast.makeText(getActivity(), getString(R.string.pref_set_success), Toast.LENGTH_SHORT).show();
-                    return true;
                 });
             }
 

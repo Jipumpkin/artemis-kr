@@ -81,6 +81,11 @@ public class PreferenceConfiguration {
     static final String UNLOCK_FPS_STRING = "checkbox_unlock_fps";
     private static final String VIBRATE_OSC_PREF_STRING = "checkbox_vibrate_osc";
     private static final String VIBRATE_FALLBACK_PREF_STRING = "checkbox_vibrate_fallback";
+    private static final String DEVICE_RUMBLE_PREF_STRING = "checkbox_enable_device_rumble";
+    // Replaces checkbox_vibrate_fallback + checkbox_enable_device_rumble: off / fallback / always
+    public static final String DEVICE_VIBRATION_PREF_STRING = "list_device_vibration";
+    // Replaces checkbox_gamepad_motion_fallback + checkbox_force_device_motion: off / fallback / always
+    public static final String DEVICE_MOTION_PREF_STRING = "list_device_motion";
     private static final String VIBRATE_FALLBACK_STRENGTH_PREF_STRING = "seekbar_vibrate_fallback_strength";
     private static final String FLIP_FACE_BUTTONS_PREF_STRING = "checkbox_flip_face_buttons";
 //    static final String TOUCHSCREEN_TRACKPAD_PREF_STRING = "checkbox_touchscreen_trackpad";
@@ -628,6 +633,35 @@ public class PreferenceConfiguration {
         }
     }
 
+    /**
+     * Device vibration mode: "off", "fallback" (when the controller can't rumble) or "always".
+     * Falls back to the older pair of checkboxes if the list hasn't been set yet.
+     */
+    public static String getDeviceVibrationMode(SharedPreferences prefs) {
+        String mode = prefs.getString(DEVICE_VIBRATION_PREF_STRING, null);
+        if (mode != null) {
+            return mode;
+        }
+        if (!prefs.getBoolean(VIBRATE_FALLBACK_PREF_STRING, DEFAULT_VIBRATE_FALLBACK)) {
+            return "off";
+        }
+        return prefs.getBoolean(DEVICE_RUMBLE_PREF_STRING, false) ? "always" : "fallback";
+    }
+
+    /**
+     * Device motion sensor mode: "off", "fallback" (when the controller has none) or "always".
+     */
+    public static String getDeviceMotionMode(SharedPreferences prefs) {
+        String mode = prefs.getString(DEVICE_MOTION_PREF_STRING, null);
+        if (mode != null) {
+            return mode;
+        }
+        if (!prefs.getBoolean(GAMEPAD_MOTION_FALLBACK_PREF_STRING, DEFAULT_GAMEPAD_MOTION_FALLBACK)) {
+            return "off";
+        }
+        return prefs.getBoolean(FORCE_MOTION_SENSORS_FALLBACK_PREF_STRING, DEFAULT_FORCE_MOTION_SENSORS_FALLBACK) ? "always" : "fallback";
+    }
+
     public static String getSelectedFramePacingName(Context context) {
         SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
         return prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING);
@@ -935,7 +969,8 @@ private static int getFramePacingValue(Context context) {
         config.rememberMouseMode = prefs.getBoolean(REMEMBER_MOUSE_MODE_PREF_STRING, DEFAULT_REMEMBER_MOUSE_MODE);
         config.unlockFps = prefs.getBoolean(UNLOCK_FPS_STRING, DEFAULT_UNLOCK_FPS);
         config.vibrateOsc = prefs.getBoolean(VIBRATE_OSC_PREF_STRING, DEFAULT_VIBRATE_OSC);
-        config.vibrateFallbackToDevice = prefs.getBoolean(VIBRATE_FALLBACK_PREF_STRING, DEFAULT_VIBRATE_FALLBACK);
+        String deviceVibration = getDeviceVibrationMode(prefs);
+        config.vibrateFallbackToDevice = !deviceVibration.equals("off");
         config.vibrateFallbackToDeviceStrength = prefs.getInt(VIBRATE_FALLBACK_STRENGTH_PREF_STRING, DEFAULT_VIBRATE_FALLBACK_STRENGTH);
         config.flipFaceButtons = prefs.getBoolean(FLIP_FACE_BUTTONS_PREF_STRING, DEFAULT_FLIP_FACE_BUTTONS);
 //        config.touchscreenTrackpad = prefs.getBoolean(TOUCHSCREEN_TRACKPAD_PREF_STRING, DEFAULT_TOUCHSCREEN_TRACKPAD);
@@ -991,7 +1026,8 @@ private static int getFramePacingValue(Context context) {
 
         config.disableDefaultExtraKeys =prefs.getBoolean("checkbox_enable_clear_default_special_button", false);
 
-        config.enableDeviceRumble=prefs.getBoolean("checkbox_enable_device_rumble", false);
+        config.enableDeviceRumble = deviceVibration.equals("always");
+        config.forceTightThresholds = prefs.getBoolean("checkbox_forceTightThresholds", false);
 
         config.enableCommitText = prefs.getBoolean(CHECKBOX_ENABLE_COMMIT_TEXT, DEFAULT_ENABLE_COMMIT_TEXT);
 
@@ -1023,8 +1059,9 @@ private static int getFramePacingValue(Context context) {
         config.fullRange = prefs.getBoolean(FULL_RANGE_PREF_STRING, DEFAULT_FULL_RANGE);
         config.gamepadTouchpadAsMouse = prefs.getBoolean(GAMEPAD_TOUCHPAD_AS_MOUSE_PREF_STRING, DEFAULT_GAMEPAD_TOUCHPAD_AS_MOUSE);
         config.gamepadMotionSensors = prefs.getBoolean(GAMEPAD_MOTION_SENSORS_PREF_STRING, DEFAULT_GAMEPAD_MOTION_SENSORS);
-        config.gamepadMotionSensorsFallbackToDevice = prefs.getBoolean(GAMEPAD_MOTION_FALLBACK_PREF_STRING, DEFAULT_GAMEPAD_MOTION_FALLBACK);
-        config.forceMotionSensorsFallbackToDevice = prefs.getBoolean(FORCE_MOTION_SENSORS_FALLBACK_PREF_STRING, DEFAULT_FORCE_MOTION_SENSORS_FALLBACK);
+        String deviceMotion = getDeviceMotionMode(prefs);
+        config.gamepadMotionSensorsFallbackToDevice = !deviceMotion.equals("off");
+        config.forceMotionSensorsFallbackToDevice = deviceMotion.equals("always");
         config.enableRumble = prefs.getBoolean(ENABLE_RUMBLE_PREF_STRING, DEFAULT_ENABLE_RUMBLE);
         config.preventPacketLoss = prefs.getBoolean(PREVENT_PACKET_LOSS_PREF_STRING, DEFAULT_PREVENT_PACKET_LOSS);
 
