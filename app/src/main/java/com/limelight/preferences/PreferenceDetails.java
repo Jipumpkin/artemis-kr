@@ -102,6 +102,8 @@ public class PreferenceDetails {
             public void onBindViewHolder(@NonNull PreferenceViewHolder holder, int position) {
                 super.onBindViewHolder(holder, position);
                 Preference preference = getItem(position);
+                // Lets the card background find the row's category even while it animates away
+                holder.itemView.setTag(R.id.settings_row_preference, preference);
                 bindInfoIcon(holder.itemView, preference);
                 bindCurrentValue(holder, preference);
                 bindCollapseToggle(holder, preference);

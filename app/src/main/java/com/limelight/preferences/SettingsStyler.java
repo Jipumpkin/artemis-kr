@@ -17,8 +17,14 @@ import androidx.annotation.NonNull;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceGroupAdapter;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
+
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Card style for the settings list: each category becomes a rounded card with its header above
@@ -37,6 +43,10 @@ public class SettingsStyler {
         fragment.setDividerHeight(0);
 
         list.addItemDecoration(new CardDecoration(context));
+        // Updating the header arrow or the show more / less text must not cross-fade two copies
+        if (list.getItemAnimator() instanceof SimpleItemAnimator) {
+            ((SimpleItemAnimator) list.getItemAnimator()).setSupportsChangeAnimations(false);
+        }
         list.setClipToPadding(false);
 
         final int minSide = dp(context, 12);
@@ -104,10 +114,6 @@ public class SettingsStyler {
             return p != null && !(p instanceof PreferenceCategory);
         }
 
-        private static boolean sameCard(Preference a, Preference b) {
-            return isCardItem(a) && isCardItem(b) && a.getParent() == b.getParent();
-        }
-
         @Override
         public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent,
                                    @NonNull RecyclerView.State state) {
@@ -125,32 +131,79 @@ public class SettingsStyler {
         public void onDraw(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
             float left = parent.getPaddingLeft();
             float right = parent.getWidth() - parent.getPaddingRight();
+
+            // One card per category, spanning the rows of that category currently on screen.
+            // Using the rows' animated positions (not adapter positions) keeps the card in step
+            // with rows sliding and fading while a category expands or collapses.
+            Map<PreferenceGroup, float[]> cards = new LinkedHashMap<>();
+            Map<PreferenceGroup, boolean[]> edges = new HashMap<>();
             for (int i = 0; i < parent.getChildCount(); i++) {
                 View child = parent.getChildAt(i);
-                int position = parent.getChildAdapterPosition(child);
-                if (position == RecyclerView.NO_POSITION) {
+                Preference p = rowPreference(child);
+                if (!isCardItem(p) || p.getParent() == null) {
                     continue;
                 }
-                Preference p = itemAt(parent, position);
-                if (!isCardItem(p)) {
-                    continue;
-                }
-                boolean first = !sameCard(itemAt(parent, position - 1), p);
-                boolean last = !sameCard(p, itemAt(parent, position + 1));
-
+                PreferenceGroup group = p.getParent();
                 float top = child.getTop() + child.getTranslationY();
                 float bottom = child.getBottom() + child.getTranslationY();
-                rect.set(left, top, right, bottom);
-                float t = first ? radius : 0;
-                float b = last ? radius : 0;
-                path.reset();
-                path.addRoundRect(rect, new float[] {t, t, t, t, b, b, b, b}, Path.Direction.CW);
-                c.drawPath(path, cardPaint);
-
-                if (!last) {
-                    c.drawLine(left + dividerInset, bottom, right - dividerInset, bottom, dividerPaint);
+                float[] bounds = cards.get(group);
+                if (bounds == null) {
+                    cards.put(group, new float[] {top, bottom});
+                    edges.put(group, new boolean[] {false, false});
                 }
+                else {
+                    bounds[0] = Math.min(bounds[0], top);
+                    bounds[1] = Math.max(bounds[1], bottom);
+                }
+                boolean[] edge = edges.get(group);
+                if (p == firstVisible(group)) edge[0] = true;
+                if (p == lastVisible(group)) edge[1] = true;
             }
+
+            for (Map.Entry<PreferenceGroup, float[]> card : cards.entrySet()) {
+                float[] bounds = card.getValue();
+                boolean[] edge = edges.get(card.getKey());
+                // A card continuing off screen keeps square edges there
+                float top = edge[0] ? bounds[0] : bounds[0] - radius;
+                float bottom = edge[1] ? bounds[1] : bounds[1] + radius;
+                rect.set(left, top, right, bottom);
+                path.reset();
+                path.addRoundRect(rect, radius, radius, Path.Direction.CW);
+                c.drawPath(path, cardPaint);
+            }
+
+            for (int i = 0; i < parent.getChildCount(); i++) {
+                View child = parent.getChildAt(i);
+                Preference p = rowPreference(child);
+                if (!isCardItem(p) || p.getParent() == null || p == lastVisible(p.getParent())) {
+                    continue;
+                }
+                float bottom = child.getBottom() + child.getTranslationY();
+                int alpha = dividerPaint.getAlpha();
+                dividerPaint.setAlpha(Math.round(alpha * child.getAlpha()));
+                c.drawLine(left + dividerInset, bottom, right - dividerInset, bottom, dividerPaint);
+                dividerPaint.setAlpha(alpha);
+            }
+        }
+
+        private static Preference rowPreference(View child) {
+            Object tag = child.getTag(com.limelight.R.id.settings_row_preference);
+            return tag instanceof Preference ? (Preference) tag : null;
+        }
+
+        private static Preference firstVisible(PreferenceGroup group) {
+            for (int i = 0; i < group.getPreferenceCount(); i++) {
+                if (group.getPreference(i).isVisible()) return group.getPreference(i);
+            }
+            return null;
+        }
+
+        private static Preference lastVisible(PreferenceGroup group) {
+            Preference last = null;
+            for (int i = 0; i < group.getPreferenceCount(); i++) {
+                if (group.getPreference(i).isVisible()) last = group.getPreference(i);
+            }
+            return last;
         }
     }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tag on settings rows: the preference shown in the row -->
+    <item name="settings_row_preference" type="id" />
+</resources>
