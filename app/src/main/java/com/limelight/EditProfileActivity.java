@@ -383,6 +383,10 @@ public class EditProfileActivity extends AppCompatActivity {
             }
 
             // Network preset options are global, not per profile
+            _pref = findPreference("category_network_preset_assign");
+            if (_pref != null) {
+                _pref.setVisible(false);
+            }
             for (String key : new String[] {
                     PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING,
                     PreferenceConfiguration.NETWORK_PRESET_PICKER_PREF_STRING,

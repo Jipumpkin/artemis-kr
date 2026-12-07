@@ -164,6 +164,42 @@ public class ProfilesManager {
         saveIfPossible();
     }
 
+    /**
+     * Moves a profile in the list (the order of the profile list and of the network preset
+     * picker). Not saved until saveOrder(), so a drag can move it step by step.
+     */
+    public void move(int from, int to) {
+        List<SettingsProfile> list = getProfiles();
+        if (from < 0 || from >= list.size() || to < 0 || to >= list.size()) {
+            return;
+        }
+        list.add(to, list.remove(from));
+        profiles.clear();
+        for (SettingsProfile p : list) {
+            profiles.put(p.getUuid(), p);
+        }
+    }
+
+    public void saveOrder(Context context) {
+        save(context);
+        notifyListeners();
+    }
+
+    /**
+     * Sets which profiles are the presets of a network, and its default preset (or null).
+     */
+    public void setPresetsForNetwork(int networkProfile, Set<UUID> presets, UUID defaultPreset) {
+        int bit = 1 << networkProfile;
+        for (SettingsProfile p : profiles.values()) {
+            boolean use = presets.contains(p.getUuid());
+            boolean def = use && p.getUuid().equals(defaultPreset);
+            p.setNetworkMask(use ? p.getNetworkMask() | bit : p.getNetworkMask() & ~bit);
+            p.setDefaultNetworkMask(def ? p.getDefaultNetworkMask() | bit : p.getDefaultNetworkMask() & ~bit);
+        }
+        notifyListeners();
+        saveIfPossible();
+    }
+
     public SettingsProfile getProfile(UUID uuid) {
         return uuid == null ? null : profiles.get(uuid);
     }

@@ -45,6 +45,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.RadioButton;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -358,6 +360,16 @@ public class StreamSettings extends AppCompatActivity {
                 return;
             }
             applyNetworkPresetLock(presets.isChecked());
+            for (int network = 0; network < 3; network++) {
+                Preference assign = findPreference(PreferenceConfiguration.NETWORK_PRESET_ASSIGN_PREFIX + network);
+                final int net = network;
+                if (assign != null) {
+                    assign.setOnPreferenceClickListener(p -> {
+                        showNetworkPresetDialog(net);
+                        return true;
+                    });
+                }
+            }
             presets.setOnPreferenceChangeListener((preference, newValue) -> {
                 applyNetworkPresetLock((Boolean) newValue);
                 return true;
@@ -373,12 +385,101 @@ public class StreamSettings extends AppCompatActivity {
                     pref.setEnabled(!(metered ? meteredPreset : presetsOn));
                 }
             }
-            // The text under the mobile data bitrate depends on the presets on and the preset names
-            Preference metered = findPreference(PreferenceConfiguration.METERED_BITRATE_PREF_STRING);
+            // The texts under the mobile data bitrate and the network presets show the preset names
             RecyclerView list = getListView();
-            if (metered != null && list != null && list.getAdapter() != null) {
+            if (list != null && list.getAdapter() != null) {
                 list.getAdapter().notifyDataSetChanged();
             }
+        }
+
+        /**
+         * Chooses the profiles used on one network, and which of them is the default.
+         */
+        private void showNetworkPresetDialog(int network) {
+            Context context = requireContext();
+            com.limelight.profiles.ProfilesManager mgr = com.limelight.profiles.ProfilesManager.getInstance();
+            List<com.limelight.profiles.SettingsProfile> profiles = mgr.getProfiles();
+            String networkName = com.limelight.utils.NetworkPresetPicker.getNetworkName(context, network);
+            AlertDialog.Builder builder = new AlertDialog.Builder(context)
+                    .setTitle(getString(R.string.network_preset_assign_title, networkName))
+                    .setNeutralButton(R.string.network_preset_assign_manage, (d, w) ->
+                            startActivity(new Intent(context, com.limelight.ProfilesActivity.class)));
+            if (profiles.isEmpty()) {
+                builder.setMessage(R.string.network_preset_assign_no_profiles)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+                return;
+            }
+
+            float density = getResources().getDisplayMetrics().density;
+            int pad = Math.round(24 * density);
+            LinearLayout root = new LinearLayout(context);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setPadding(pad, Math.round(8 * density), Math.round(16 * density), 0);
+            TextView message = new TextView(context);
+            message.setText(R.string.network_preset_assign_message);
+            message.setAlpha(0.8f);
+            message.setPadding(0, 0, Math.round(8 * density), Math.round(8 * density));
+            root.addView(message);
+
+            com.limelight.profiles.SettingsProfile currentDefault = mgr.getDefaultPresetForNetwork(network);
+            List<CheckBox> uses = new ArrayList<>();
+            List<RadioButton> defaults = new ArrayList<>();
+            for (com.limelight.profiles.SettingsProfile p : profiles) {
+                LinearLayout row = new LinearLayout(context);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                CheckBox use = new CheckBox(context);
+                android.text.SpannableStringBuilder label = new android.text.SpannableStringBuilder(p.getName());
+                int start = label.length();
+                label.append('\n').append(com.limelight.utils.NetworkPresetPicker.describe(context, p));
+                label.setSpan(new android.text.style.RelativeSizeSpan(0.85f), start, label.length(), 0);
+                label.setSpan(new android.text.style.ForegroundColorSpan((use.getCurrentTextColor() & 0x00FFFFFF) | 0xB3000000),
+                        start, label.length(), 0);
+                use.setText(label);
+                use.setChecked(p.isForNetwork(network));
+                use.setPadding(use.getPaddingLeft(), Math.round(6 * density), use.getPaddingRight(), Math.round(6 * density));
+                RadioButton def = new RadioButton(context);
+                def.setText(R.string.network_preset_assign_default);
+                def.setChecked(p == currentDefault);
+                row.addView(use, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+                row.addView(def);
+                root.addView(row);
+                uses.add(use);
+                defaults.add(def);
+            }
+            for (int i = 0; i < profiles.size(); i++) {
+                final int index = i;
+                // Only one default; a default must also be used on the network
+                defaults.get(i).setOnCheckedChangeListener((b, checked) -> {
+                    if (!checked) return;
+                    for (int j = 0; j < defaults.size(); j++) {
+                        if (j != index) defaults.get(j).setChecked(false);
+                    }
+                    uses.get(index).setChecked(true);
+                });
+                uses.get(i).setOnCheckedChangeListener((b, checked) -> {
+                    if (!checked) defaults.get(index).setChecked(false);
+                });
+            }
+
+            ScrollView scroll = new ScrollView(context);
+            scroll.addView(root);
+            builder.setView(scroll)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> {
+                        java.util.Set<java.util.UUID> chosen = new java.util.HashSet<>();
+                        java.util.UUID chosenDefault = null;
+                        for (int i = 0; i < profiles.size(); i++) {
+                            if (uses.get(i).isChecked()) chosen.add(profiles.get(i).getUuid());
+                            if (defaults.get(i).isChecked()) chosenDefault = profiles.get(i).getUuid();
+                        }
+                        mgr.setPresetsForNetwork(network, chosen, chosenDefault);
+                        mgr.save(context);
+                        CheckBoxPreference presets = findPreference(PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING);
+                        applyNetworkPresetLock(presets != null && presets.isChecked());
+                    })
+                    .show();
         }
 
         @Override

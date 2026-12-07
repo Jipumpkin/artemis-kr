@@ -160,6 +160,33 @@
     </com.limelight.preferences.CollapsiblePreferenceCategory>
 
     <com.limelight.preferences.CollapsiblePreferenceCategory
+        android:key="category_network_preset_assign"
+        android:title="@string/category_network_preset_assign"
+        app:iconSpaceReserved="false">
+        <Preference
+            android:dependency="checkbox_network_bitrate_presets"
+            android:key="pref_network_preset_0"
+            android:persistent="false"
+            android:summary="@string/summary_network_preset_local"
+            android:title="@string/title_network_preset_local"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:dependency="checkbox_network_bitrate_presets"
+            android:key="pref_network_preset_1"
+            android:persistent="false"
+            android:summary="@string/summary_network_preset_remote"
+            android:title="@string/title_network_preset_remote"
+            app:iconSpaceReserved="false" />
+        <Preference
+            android:dependency="checkbox_network_bitrate_presets"
+            android:key="pref_network_preset_2"
+            android:persistent="false"
+            android:summary="@string/summary_network_preset_metered"
+            android:title="@string/title_network_preset_metered"
+            app:iconSpaceReserved="false" />
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
+
+    <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_display_settings"
         android:title="@string/category_display_settings"
         app:initialExpandedChildrenCount="2"

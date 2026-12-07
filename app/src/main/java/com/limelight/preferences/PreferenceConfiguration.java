@@ -109,6 +109,22 @@ public class PreferenceConfiguration {
         return names;
     }
 
+    public static final String NETWORK_PRESET_ASSIGN_PREFIX = "pref_network_preset_";
+
+    /**
+     * The presets of a network for the settings list, such as "Quality (default), Data saver".
+     */
+    public static String describeNetworkPresets(android.content.Context context, int networkProfile) {
+        com.limelight.profiles.ProfilesManager mgr = com.limelight.profiles.ProfilesManager.getInstance();
+        com.limelight.profiles.SettingsProfile def = mgr.getDefaultPresetForNetwork(networkProfile);
+        StringBuilder text = new StringBuilder();
+        for (com.limelight.profiles.SettingsProfile p : mgr.getPresetsForNetwork(networkProfile)) {
+            if (text.length() > 0) text.append(", ");
+            text.append(p == def ? context.getString(com.limelight.R.string.network_preset_assign_default_name, p.getName()) : p.getName());
+        }
+        return text.length() > 0 ? text.toString() : context.getString(com.limelight.R.string.network_preset_assign_none);
+    }
+
     public static final String NETWORK_PRESET_PICKER_PREF_STRING = "checkbox_network_preset_picker";
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
     private static final String ENFORCE_DISPLAY_MODE_PREF_STRING = "checkbox_enforce_display_mode";

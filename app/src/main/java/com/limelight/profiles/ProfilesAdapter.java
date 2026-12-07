@@ -24,10 +24,18 @@ import java.util.UUID;
 public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.ProfileViewHolder> {
     private final Context context;
     private final ProfilesManager profilesManager;
+    private java.util.function.Consumer<RecyclerView.ViewHolder> dragStarter;
 
     public ProfilesAdapter(Context context) {
         this.context = context;
         this.profilesManager = ProfilesManager.getInstance();
+    }
+
+    /**
+     * Called when the drag handle of a row is touched.
+     */
+    public void setDragStarter(java.util.function.Consumer<RecyclerView.ViewHolder> dragStarter) {
+        this.dragStarter = dragStarter;
     }
 
     @NonNull
@@ -90,6 +98,13 @@ public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.Profil
                 .show();
         });
 
+        holder.dragHandle.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN && dragStarter != null) {
+                dragStarter.accept(holder);
+            }
+            return false;
+        });
+
         // Also make the whole row clickable to edit
         holder.itemView.setOnClickListener(v -> holder.editProfile.performClick());
     }
@@ -105,6 +120,7 @@ public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.Profil
         RadioButton profileActive;
         ImageButton editProfile;
         ImageButton deleteProfile;
+        View dragHandle;
 
         ProfileViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -113,6 +129,7 @@ public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.Profil
             profileActive = itemView.findViewById(R.id.profileActive);
             editProfile = itemView.findViewById(R.id.editProfile);
             deleteProfile = itemView.findViewById(R.id.deleteProfile);
+            dragHandle = itemView.findViewById(R.id.dragProfile);
         }
     }
 }

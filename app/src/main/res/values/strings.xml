@@ -711,7 +711,7 @@
     <string name="profile_manager_edit_profile_with">Edit Profile: %s</string>
     <string name="profile_manager_new_profile_with">New Profile: %s</string>
     <string name="profile_manager_no_profiles_yet">No profiles yet</string>
-    <string name="profile_manager_profiles_description">Profiles allow you to create and save different streaming configurations. Each profile stores its own settings which can be quickly switched between.</string>
+    <string name="profile_manager_profiles_description">Profiles allow you to create and save different streaming configurations. Each profile stores its own settings which can be quickly switched between. Drag the handle on the left, or long press a profile, to reorder.</string>
     <string name="profile_manager_tap_create_profile">Tap + to create your first profile</string>s
     <string name="profile_manager_choose_profile">Choose Profile</string>
     <string name="profile_manager_deactivated_profile">Deactivated profile</string>
@@ -745,8 +745,7 @@
     <string name="summary_checkbox_full_screen">Hide system bars with immersive mode</string>
     <!-- Per-network bitrate presets -->
     <string name="title_network_bitrate_presets">Per-network presets</string>
-    <string name="summary_network_bitrate_presets">Detect the network (LAN / WAN / mobile data) when connecting and use a settings profile for it.
-Assign networks to profiles in Profile manager → edit profile → menu → Assign networks.</string>
+    <string name="summary_network_bitrate_presets">Detect the network (LAN / WAN / mobile data) when connecting and use a settings profile for it.\nChoose the profiles for each network under Network presets below.</string>
     <string name="title_network_preset_picker">Choose preset when connecting</string>
     <string name="summary_network_preset_picker">If several presets match the network, ask which one to use (the default is chosen after 5 seconds). When off, the default preset is used right away.</string>
     <string name="network_profile_local">LAN</string>
@@ -863,4 +862,19 @@ Assign networks to profiles in Profile manager → edit profile → menu → Ass
     <string name="custom_resolution_duplicate">%1$s is already in the list</string>
     <string name="preference_value_metered_preset">Set by the mobile data preset (%1$s) · without a preset: %2$s</string>
     <string name="preference_value_metered_no_preset">No mobile data preset, so this value is used: %1$s</string>
+    <string name="category_network_preset_assign">Network presets</string>
+    <string name="title_network_preset_local">LAN presets</string>
+    <string name="title_network_preset_remote">WAN presets</string>
+    <string name="title_network_preset_metered">Mobile data presets</string>
+    <string name="summary_network_preset_local">Profiles used when connecting over the local network, such as home Wi-Fi.</string>
+    <string name="summary_network_preset_remote">Profiles used when connecting from outside (WAN, VPN).</string>
+    <string name="summary_network_preset_metered">Profiles used on mobile data or metered Wi-Fi.</string>
+    <string name="network_preset_assign_none">No profile (uses the main settings)</string>
+    <string name="network_preset_assign_default_name">%1$s (default)</string>
+    <string name="network_preset_assign_default">Default</string>
+    <string name="network_preset_assign_title">%1$s presets</string>
+    <string name="network_preset_assign_message">Checked profiles are used on this network. With several, you can choose one when connecting; the default one is selected first.</string>
+    <string name="network_preset_assign_no_profiles">There are no profiles yet. Create one in the profile manager first.</string>
+    <string name="network_preset_assign_manage">Profiles</string>
+    <string name="profile_manager_drag">Drag to reorder</string>
 </resources>

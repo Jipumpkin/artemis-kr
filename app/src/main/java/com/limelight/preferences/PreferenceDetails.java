@@ -176,6 +176,10 @@ public class PreferenceDetails {
                     ? preference.getSharedPreferences().getString(preference.getKey(), null) : null;
             value = text != null && !text.trim().isEmpty() ? text : null;
         }
+        else if (preference.getKey() != null && preference.getKey().startsWith(PreferenceConfiguration.NETWORK_PRESET_ASSIGN_PREFIX)) {
+            int network = preference.getKey().charAt(preference.getKey().length() - 1) - '0';
+            value = PreferenceConfiguration.describeNetworkPresets(preference.getContext(), network);
+        }
         else if (NETWORK_HOME_WIFI_KEY.equals(preference.getKey())) {
             String text = ((androidx.preference.EditTextPreference) preference).getText();
             value = text != null && !text.trim().isEmpty() ? text : null;
