@@ -37,6 +37,8 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
     private final List<Preference> hiddenByCollapse = new ArrayList<>();
     private Preference toggle;
     private boolean expanded;
+    // The category expanded or collapsed last, so the list animation can tell its rows apart
+    private static java.lang.ref.WeakReference<CollapsiblePreferenceCategory> lastToggled;
 
     public CollapsiblePreferenceCategory(@NonNull Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -93,7 +95,16 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
         return visible;
     }
 
+    /**
+     * Whether the row is one of the items just shown or hidden by expanding or collapsing.
+     */
+    static boolean isToggledItem(Preference p) {
+        CollapsiblePreferenceCategory category = lastToggled != null ? lastToggled.get() : null;
+        return category != null && p != null && p.getParent() == category && p != category.toggle;
+    }
+
     private void setExpanded(boolean expand) {
+        lastToggled = new java.lang.ref.WeakReference<>(this);
         if (expand) {
             expandedKeys.add(getKey());
         }
