@@ -106,7 +106,6 @@ public class PreferenceDetails {
                 holder.itemView.setTag(R.id.settings_row_preference, preference);
                 bindInfoIcon(holder.itemView, preference);
                 bindCurrentValue(holder, preference);
-                bindCollapseToggle(holder, preference);
                 dimSummary(holder, preference);
             }
         };
@@ -217,31 +216,6 @@ public class PreferenceDetails {
         summary.setTextColor(new android.content.res.ColorStateList(
                 new int[][] {new int[] {-android.R.attr.state_enabled}, new int[] {}},
                 new int[] {disabled, enabled}));
-    }
-
-    /**
-     * The "show more / show less" row of a collapsible category reads as a button.
-     */
-    private static void bindCollapseToggle(PreferenceViewHolder holder, Preference preference) {
-        View view = holder.findViewById(android.R.id.title);
-        if (!(view instanceof TextView) || preference == null) {
-            return;
-        }
-        TextView title = (TextView) view;
-        if (title.getTag() == null) {
-            // Remember the normal look before changing it, so a recycled row can be restored
-            title.setTag(new Object[] {title.getTextColors(), title.getTypeface()});
-        }
-        boolean isToggle = preference.getKey() != null && preference.getKey().startsWith("collapse_toggle_");
-        if (isToggle) {
-            title.setTextColor(SettingsStyler.getAccentColor(title.getContext()));
-            title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        }
-        else if (title.getTag() instanceof Object[]) {
-            Object[] normal = (Object[]) title.getTag();
-            title.setTextColor((android.content.res.ColorStateList) normal[0]);
-            title.setTypeface((android.graphics.Typeface) normal[1]);
-        }
     }
 
     private static int dp(Context context, int value) {

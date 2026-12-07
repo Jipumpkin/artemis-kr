@@ -67,7 +67,7 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
     }
 
     private Preference createToggle(String key, boolean expand) {
-        Preference row = new Preference(getContext());
+        Preference row = new ToggleRow(getContext(), expand);
         row.setKey(key);
         row.setPersistent(false);
         row.setIconSpaceReserved(false);
@@ -124,7 +124,6 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
         toggle.setVisible(!expand);
         collapseToggle.setVisible(expand);
         if (!expand) {
-            List<CharSequence> titles = new ArrayList<>();
             int seen = 0;
             for (int i = 0; i < getPreferenceCount(); i++) {
                 Preference p = getPreference(i);
@@ -134,19 +133,9 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
                 if (++seen > collapsedCount) {
                     p.setVisible(false);
                     hiddenByCollapse.add(p);
-                    if (p.getTitle() != null) {
-                        titles.add(p.getTitle());
-                    }
                 }
             }
             toggle.setTitle(getContext().getString(R.string.category_expand, hiddenByCollapse.size()));
-            StringBuilder summary = new StringBuilder();
-            for (int i = 0; i < titles.size() && i < 4; i++) {
-                if (i > 0) summary.append(", ");
-                summary.append(titles.get(i));
-            }
-            if (titles.size() > 4) summary.append(", …");
-            toggle.setSummary(summary.toString());
         }
         notifyChanged();
     }
@@ -199,5 +188,29 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
             itemView.setBackgroundResource(background.resourceId);
         }
         itemView.setOnClickListener(v -> setExpanded(!expanded));
+    }
+
+    /**
+     * The show / hide row at the bottom of a category: a full width bar with an icon, the text
+     * and an arrow, so it reads as a button and not as another setting. The card background
+     * draws the tinted bar behind it.
+     */
+    static class ToggleRow extends Preference {
+        private final boolean expands;
+
+        ToggleRow(Context context, boolean expands) {
+            super(context);
+            this.expands = expands;
+            setLayoutResource(R.layout.preference_collapse_toggle);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull PreferenceViewHolder holder) {
+            super.onBindViewHolder(holder);
+            View chevron = holder.findViewById(R.id.collapse_toggle_chevron);
+            if (chevron instanceof ImageView) {
+                ((ImageView) chevron).setImageResource(expands ? R.drawable.ic_category_expand : R.drawable.ic_category_collapse);
+            }
+        }
     }
 }

@@ -713,9 +713,9 @@
     <string name="category_network_presets">네트워크 및 데이터</string>
     <string name="category_display_settings">화면 표시</string>
     <string name="category_3d_settings">3D</string>
-    <string name="category_expand">%1$d개 더 보기</string>
-    <string name="category_expand_short">더 보기</string>
-    <string name="category_collapse">접기</string>
+    <string name="category_expand">고급 설정 %1$d개 표시</string>
+    <string name="category_expand_short">고급 설정 표시</string>
+    <string name="category_collapse">고급 설정 숨기기</string>
     <string name="preference_current_value">현재: %1$s</string>
     <string name="preference_info_description" formatted="false">자세한 설명</string>
     <string name="detail_resolution" formatted="false">PC(호스트)에 요청하는 스트리밍 영상의 해상도입니다.\n\n• 높을수록 선명하지만, PC의 인코딩 부담과 필요한 비트레이트, 이 기기의 디코딩 부담이 함께 커집니다.\n• 네이티브 항목은 이 기기 화면과 같은 해상도라 1:1로 가장 선명하게 표시됩니다.\n• 기기 화면과 비율이 다르면 화면 맞춤 방식에 따라 여백이 생기거나 잘리거나 늘어납니다.\n• 가상 디스플레이를 쓰면 PC가 이 해상도로 가상 모니터를 만들기 때문에, PC 모니터 해상도와 상관없이 이 해상도 그대로 스트리밍됩니다.\n\n목록에 없는 해상도는 바로 아래 사용자 지정 해상도에서 추가할 수 있습니다.</string>

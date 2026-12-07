@@ -92,6 +92,7 @@ public class SettingsStyler {
     private static class CardDecoration extends RecyclerView.ItemDecoration {
         private final Paint cardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint dividerPaint = new Paint();
+        private final Paint togglePaint = new Paint();
         private final float radius;
         private final int categoryGap;
         private final int dividerInset;
@@ -102,6 +103,9 @@ public class SettingsStyler {
             boolean dark = isDarkTheme(context);
             cardPaint.setColor(dark ? Color.argb(20, 255, 255, 255) : Color.argb(12, 0, 0, 0));
             dividerPaint.setColor(dark ? Color.argb(22, 255, 255, 255) : Color.argb(20, 0, 0, 0));
+            // Tinted bar behind "show / hide advanced settings" at the bottom of a card
+            int accent = getAccentColor(context);
+            togglePaint.setColor(Color.argb(dark ? 38 : 28, Color.red(accent), Color.green(accent), Color.blue(accent)));
             dividerPaint.setStrokeWidth(Math.max(1, dp(context, 1) / 2f));
             radius = dp(context, 16);
             categoryGap = dp(context, 20);
@@ -150,7 +154,10 @@ public class SettingsStyler {
                 View child = parent.getChildAt(i);
                 Preference p = rowPreference(child);
                 if (p instanceof PreferenceCategory) {
-                    nextCategoryTops.add(child.getTop() + child.getTranslationY() - categoryGap);
+                    // The header layout has its own top margin on top of the gap we add
+                    int margin = child.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams
+                            ? ((android.view.ViewGroup.MarginLayoutParams) child.getLayoutParams()).topMargin : 0;
+                    nextCategoryTops.add(child.getTop() + child.getTranslationY() - margin - categoryGap);
                     continue;
                 }
                 if (!isCardItem(p) || p.getParent() == null) {
@@ -202,6 +209,23 @@ public class SettingsStyler {
                 path.reset();
                 path.addRoundRect(rect, radius, radius, Path.Direction.CW);
                 c.drawPath(path, cardPaint);
+
+                // The bar follows the rounded bottom corners of the card
+                for (int i = 0; i < parent.getChildCount(); i++) {
+                    View child = parent.getChildAt(i);
+                    Preference p = rowPreference(child);
+                    if (!(p instanceof CollapsiblePreferenceCategory.ToggleRow) || p.getParent() != card.getKey()) {
+                        continue;
+                    }
+                    int alpha = togglePaint.getAlpha();
+                    togglePaint.setAlpha(Math.round(alpha * child.getAlpha()));
+                    c.save();
+                    c.clipPath(path);
+                    c.drawRect(left, child.getTop() + child.getTranslationY(), right,
+                            child.getBottom() + child.getTranslationY(), togglePaint);
+                    c.restore();
+                    togglePaint.setAlpha(alpha);
+                }
             }
 
             for (int i = 0; i < parent.getChildCount(); i++) {
