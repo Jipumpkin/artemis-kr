@@ -732,6 +732,11 @@
     <string name="title_data_warning">모바일 데이터 사용량 경고</string>
     <string name="summary_data_warning">모바일 데이터로 스트리밍할 때 이 양을 넘으면 알리고 낮은 프리셋을 제안합니다</string>
     <string name="data_warning_off">끄기</string>
+    <string name="runtime_bitrate_applied">\'%1$s\' 프리셋 적용: %2$.1f Mbps (재연결 없음)</string>
+    <string name="runtime_bitrate_lower_now">지금 비트레이트 낮추기 (%1$.1f → %2$.1f Mbps)</string>
+    <string name="runtime_bitrate_lowered">비트레이트를 %1$.1f Mbps로 낮췄습니다</string>
+    <string name="title_auto_bitrate">자동 비트레이트 조절</string>
+    <string name="summary_auto_bitrate">스트리밍 중 연결이 불안정하면 비트레이트를 낮추고, 안정되면 원래대로 올립니다. 스트리밍 중 비트레이트 변경을 지원하는 호스트(Vibepollo 등)가 필요합니다.</string>
     <string name="title_remote_fps">외부망 FPS</string>
     <string name="summary_remote_fps">집 밖의 Wi-Fi나 VPN으로 연결할 때 사용할 프레임 레이트입니다</string>
     <string name="title_metered_fps">모바일 데이터 FPS</string>

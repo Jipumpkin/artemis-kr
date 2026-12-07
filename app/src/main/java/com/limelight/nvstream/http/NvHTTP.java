@@ -919,6 +919,30 @@ public class NvHTTP {
         return true;
     }
 
+    /**
+     * Whether the host can change the bitrate of a running stream (Vibepollo / Foundation
+     * Sunshine "runtime_bitrate"). Hosts without the endpoint (e.g. Apollo) return false.
+     */
+    public boolean supportsRuntimeBitrate() {
+        try {
+            String resp = openHttpConnectionToString(httpClientLongConnectTimeout, getHttpsUrl(true), "api/abr/capabilities");
+            return resp != null && resp.contains("\"runtime_bitrate\"");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Changes the bitrate of this client's running stream without reconnecting.
+     *
+     * @return the bitrate (Kbps) the host actually applied (it may clamp the request)
+     */
+    public int setRuntimeBitrate(int bitrateKbps) throws IOException, XmlPullParserException {
+        String resp = openHttpConnectionToString(httpClientLongConnectTimeout, getHttpsUrl(true),
+                "bitrate", "bitrate=" + bitrateKbps);
+        return Integer.parseInt(getXmlString(resp, "bitrate", true).trim());
+    }
+
     public String getClipboard() throws IOException {
         // Add type for future-proof
         // Might return arbitrary type from host if not set

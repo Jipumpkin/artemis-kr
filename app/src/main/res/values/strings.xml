@@ -789,6 +789,11 @@ Assign networks to profiles in Profile manager → edit profile → menu → Ass
     <string name="title_data_warning">Mobile data usage warning</string>
     <string name="summary_data_warning">When streaming over mobile data, warn past this amount and suggest a lower preset</string>
     <string name="data_warning_off">Off</string>
+    <string name="runtime_bitrate_applied">Preset \'%1$s\' applied: %2$.1f Mbps (no reconnect)</string>
+    <string name="runtime_bitrate_lower_now">Lower bitrate now (%1$.1f → %2$.1f Mbps)</string>
+    <string name="runtime_bitrate_lowered">Bitrate lowered to %1$.1f Mbps</string>
+    <string name="title_auto_bitrate">Automatic bitrate adjustment</string>
+    <string name="summary_auto_bitrate">While streaming, lower the bitrate when the connection is poor and raise it back once it is stable. Requires a host that can change the bitrate during a stream (e.g. Vibepollo).</string>
     <string name="title_remote_fps">FPS on WAN</string>
     <string name="summary_remote_fps">Frame rate used when connecting from outside your home network over Wi-Fi or a VPN</string>
     <string name="title_metered_fps">FPS on mobile data</string>

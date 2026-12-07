@@ -261,6 +261,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public static final String EXTRA_NETWORK_PROFILE = "NetworkProfile";
     public static final String EXTRA_NETWORK_PRESET = "NetworkPreset";
     public static final String DATA_WARNING_PREF_STRING = "list_data_warning_mb";
+    public static final String AUTO_BITRATE_PREF_STRING = "checkbox_auto_bitrate";
     public static final String EXTRA_PORT = "Port";
     public static final String EXTRA_HTTPS_PORT = "HttpsPort";
     public static final String EXTRA_APP_NAME = "AppName";
@@ -312,6 +313,14 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     // Poor connection tracking (suggest a lower preset)
     private long poorSinceMs;
     private boolean poorSuggestionShown;
+    // Runtime bitrate changes without reconnecting (Vibepollo / Foundation Sunshine hosts)
+    private volatile boolean runtimeBitrateSupported;
+    private boolean runtimeBitratePending;
+    private boolean autoBitrate;
+    private int autoBitrateCeiling;
+    private boolean connectionPoor;
+    private long lastPoorMs;
+    private long lastAutoBitrateChangeMs;
     private boolean onExternelDisplay = false;
     private ImageButton floatingMenuButton;
     private ImageButton overlayToggleButton;
@@ -796,6 +805,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             chosenFrameRate *= prefConfig.framePacingWarpFactor;
         }
 
+        // Without a network preset, metered networks use the metered bitrate setting
+        if (isMetered && networkPreset == null) {
+            prefConfig.bitrate = prefConfig.meteredBitrate;
+        }
+
         StreamConfiguration config = new StreamConfiguration.Builder()
                 .setResolution(
                         displayWidth,
@@ -807,7 +821,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 .setResolutionScaleFactor(prefConfig.resolutionScaleFactor)
                 .setApp(app)
                 .setEnableUltraLowLatency(prefConfig.enableUltraLowLatency)
-                .setBitrate(isMetered && networkPreset == null ? prefConfig.meteredBitrate: prefConfig.bitrate)
+                .setBitrate(prefConfig.bitrate)
                 .setEnableSops(prefConfig.enableSops)
                 .enableLocalAudioPlayback(prefConfig.playHostAudio)
                 .setMaxPacketSize(1392)
@@ -3766,6 +3780,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void onPoorConnection() {
+        // Automatic bitrate control handles poor connections by itself
+        if (autoBitrate && runtimeBitrateSupported) {
+            return;
+        }
         if (poorSinceMs != 0 || poorSuggestionShown || networkProfile < 0) {
             return;
         }
@@ -3792,10 +3810,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     /**
-     * Offers presets of the current network with a lower bitrate than the current stream.
+     * Offers presets of the current network with a lower bitrate than the current stream and,
+     * if the host supports it, lowering the bitrate right away without reconnecting.
      */
     private void suggestLowerPreset(String message) {
-        java.util.List<SettingsProfile> candidates = new java.util.ArrayList<>();
+        final java.util.List<SettingsProfile> candidates = new java.util.ArrayList<>();
         if (canSwitchNetworkPreset()) {
             for (SettingsProfile p : ProfilesManager.getInstance().getPresetsForNetwork(networkProfile)) {
                 if (p != networkPreset && NetworkPresetPicker.readPresetConfig(this, p).bitrate < prefConfig.bitrate) {
@@ -3803,11 +3822,34 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 }
             }
         }
-        if (candidates.isEmpty()) {
+        final int lowered = Math.max(1000, (int) (prefConfig.bitrate * 0.6f) / 500 * 500);
+        final boolean canLowerNow = runtimeBitrateSupported && lowered < prefConfig.bitrate;
+        if (candidates.isEmpty() && !canLowerNow) {
             displayTransientMessage(message);
             return;
         }
-        showPresetDialog(message, candidates);
+
+        java.util.List<String> names = new java.util.ArrayList<>();
+        if (canLowerNow) {
+            names.add(getString(R.string.runtime_bitrate_lower_now, prefConfig.bitrate / 1000f, lowered / 1000f));
+        }
+        for (SettingsProfile p : candidates) {
+            names.add(p.getName() + "\n" + NetworkPresetPicker.describe(this, p));
+        }
+        new AlertDialog.Builder(getDialogContext())
+                .setTitle(message)
+                .setItems(names.toArray(new String[0]), (dialog, which) -> {
+                    if (canLowerNow && which == 0) {
+                        applyRuntimeBitrate(lowered, () -> Toast.makeText(Game.this,
+                                getString(R.string.runtime_bitrate_lowered, prefConfig.bitrate / 1000f),
+                                Toast.LENGTH_SHORT).show(), null);
+                    }
+                    else {
+                        switchToPreset(candidates.get(which - (canLowerNow ? 1 : 0)));
+                    }
+                })
+                .setNegativeButton(R.string.network_preset_keep, null)
+                .show();
     }
 
     public void showPresetSwitchDialog() {
@@ -3831,9 +3873,119 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         new AlertDialog.Builder(getDialogContext())
                 .setTitle(title)
-                .setItems(names, (dialog, which) -> restartWithPreset(presets.get(which)))
+                .setItems(names, (dialog, which) -> switchToPreset(presets.get(which)))
                 .setNegativeButton(R.string.network_preset_keep, null)
                 .show();
+    }
+
+    private void checkRuntimeBitrateSupport() {
+        autoBitrateCeiling = prefConfig.bitrate;
+        autoBitrate = ProfilesManager.getInstance().getOverlayingSharedPreferences(this)
+                .getBoolean(AUTO_BITRATE_PREF_STRING, false);
+        final NvHTTP http = httpConn;
+        if (http == null) {
+            return;
+        }
+        new Thread(() -> {
+            boolean supported = http.supportsRuntimeBitrate();
+            runOnUiThread(() -> {
+                runtimeBitrateSupported = supported;
+                LimeLog.info("Runtime bitrate supported by host: " + supported + ", auto bitrate: " + autoBitrate);
+                if (supported && autoBitrate) {
+                    startAutoBitrate();
+                }
+            });
+        }).start();
+    }
+
+    /**
+     * Changes the stream bitrate without reconnecting. Runs the request off the UI thread and
+     * calls onSuccess / onFailure on the UI thread.
+     */
+    private void applyRuntimeBitrate(final int bitrateKbps, final Runnable onSuccess, final Runnable onFailure) {
+        final NvHTTP http = httpConn;
+        if (http == null || !runtimeBitrateSupported || runtimeBitratePending) {
+            if (onFailure != null) onFailure.run();
+            return;
+        }
+        runtimeBitratePending = true;
+        new Thread(() -> {
+            int applied;
+            try {
+                applied = http.setRuntimeBitrate(bitrateKbps);
+            } catch (Exception e) {
+                LimeLog.warning("Runtime bitrate change failed: " + e);
+                applied = -1;
+            }
+            final int result = applied;
+            runOnUiThread(() -> {
+                runtimeBitratePending = false;
+                if (result > 0) {
+                    prefConfig.bitrate = result;
+                    LimeLog.info("Runtime bitrate set to " + result + " Kbps");
+                    if (onSuccess != null) onSuccess.run();
+                }
+                else if (onFailure != null) {
+                    onFailure.run();
+                }
+            });
+        }).start();
+    }
+
+    /**
+     * Switches to another preset. If only the bitrate differs and the host supports it, the
+     * bitrate is changed in place; otherwise the stream reconnects with the new preset.
+     */
+    private void switchToPreset(final SettingsProfile preset) {
+        final PreferenceConfiguration target = NetworkPresetPicker.readPresetConfig(this, preset);
+        boolean sameVideoMode = target.width == prefConfig.width && target.height == prefConfig.height &&
+                Math.round(target.fps) == Math.round(prefConfig.fps);
+        if (!runtimeBitrateSupported || !sameVideoMode) {
+            restartWithPreset(preset);
+            return;
+        }
+
+        applyRuntimeBitrate(target.bitrate, () -> {
+            networkPreset = preset;
+            autoBitrateCeiling = prefConfig.bitrate;
+            ProfilesManager.getInstance().setSessionProfile(preset.getUuid());
+            NetworkPresetPicker.saveLastPreset(this, getIntent().getStringExtra(EXTRA_PC_UUID), preset, networkProfile);
+            Toast.makeText(this, getString(R.string.runtime_bitrate_applied, preset.getName(),
+                    prefConfig.bitrate / 1000f), Toast.LENGTH_SHORT).show();
+        }, () -> restartWithPreset(preset));
+    }
+
+    /**
+     * Simple client-side adaptive bitrate: lower the bitrate while the connection is poor and
+     * slowly raise it back (up to the preset's bitrate) once it has been stable for a while.
+     */
+    private void startAutoBitrate() {
+        timerHandler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (!connected || !runtimeBitrateSupported) {
+                    return;
+                }
+                long now = android.os.SystemClock.uptimeMillis();
+                int current = prefConfig.bitrate;
+                int floor = Math.max(1000, autoBitrateCeiling / 4);
+
+                if (!runtimeBitratePending) {
+                    if (connectionPoor && now - lastAutoBitrateChangeMs >= 3000 && current > floor) {
+                        int target = Math.max(floor, (int) (current * 0.75f) / 500 * 500);
+                        lastAutoBitrateChangeMs = now;
+                        applyRuntimeBitrate(target, null, null);
+                    }
+                    else if (!connectionPoor && current < autoBitrateCeiling &&
+                            now - lastPoorMs >= 20000 && now - lastAutoBitrateChangeMs >= 20000) {
+                        int target = Math.min(autoBitrateCeiling, ((int) (current * 1.15f) + 499) / 500 * 500);
+                        lastAutoBitrateChangeMs = now;
+                        applyRuntimeBitrate(target, null, null);
+                    }
+                }
+                timerHandler.postDelayed(this, 1000);
+            }
+        }, 1000);
     }
 
     /**
@@ -3885,6 +4037,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                // Track the connection state for automatic bitrate control
+                connectionPoor = connectionStatus == MoonBridge.CONN_STATUS_POOR;
+                if (connectionPoor) {
+                    lastPoorMs = android.os.SystemClock.uptimeMillis();
+                }
+
                 if (prefConfig.disableWarnings) {
                     return;
                 }
@@ -3928,6 +4086,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 showNetworkBitratePresetMessage();
                 startDataUsageMonitor();
+                checkRuntimeBitrateSupport();
 
                 // Hide the mouse cursor now after a short delay.
                 // Doing it before dismissing the spinner seems to be undone
