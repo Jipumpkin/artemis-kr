@@ -406,6 +406,16 @@ public class StreamSettings extends AppCompatActivity {
                 category.removePreference(findPreference("checkbox_gamepad_motion_sensors"));
             }
 
+            // Frame pacing modes that are no longer offered fall back to balanced
+            ListPreference framePacingPref = findPreference("frame_pacing");
+            if (framePacingPref != null) {
+                String pacing = framePacingPref.getValue();
+                String normalized = PreferenceConfiguration.normalizeFramePacing(pacing);
+                if (!normalized.equals(pacing)) {
+                    framePacingPref.setValue(normalized);
+                }
+            }
+
             // The device vibration / motion lists replaced pairs of checkboxes: start from the old choice
             ListPreference deviceVibrationPref = findPreference(PreferenceConfiguration.DEVICE_VIBRATION_PREF_STRING);
             if (deviceVibrationPref != null && deviceVibrationPref.getValue() == null) {

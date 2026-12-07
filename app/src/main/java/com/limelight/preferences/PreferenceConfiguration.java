@@ -187,7 +187,9 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_TOUCHSCREEN_TRACKPAD = true;
     private static final String DEFAULT_AUDIO_CONFIG = "2"; // Stereo
     private static final boolean DEFAULT_LATENCY_TOAST = false;
-    private static final String DEFAULT_FRAME_PACING = "latency";
+    // The stream always renders in balanced mode (see Game), so only balanced and the
+    // warp modes (which request a higher FPS from the host) are offered.
+    private static final String DEFAULT_FRAME_PACING = "balanced";
     private static final boolean DEFAULT_ABSOLUTE_MOUSE_MODE = false;
     private static final boolean DEFAULT_ENABLE_AUDIO_FX = false;
     private static final boolean DEFAULT_REDUCE_REFRESH_RATE = false;
@@ -664,7 +666,17 @@ public class PreferenceConfiguration {
 
     public static String getSelectedFramePacingName(Context context) {
         SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
-        return prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING);
+        return normalizeFramePacing(prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING));
+    }
+
+    /**
+     * Maps frame pacing choices that are no longer offered (latency, cap-fps, smoothness) to balanced.
+     */
+    public static String normalizeFramePacing(String value) {
+        if ("warp".equals(value) || "warp2".equals(value)) {
+            return value;
+        }
+        return "balanced";
     }
 
     
@@ -678,30 +690,14 @@ private static int getFramePacingValue(Context context) {
 
         // Migrate legacy never drop frames option to the new location
         if (prefs.contains(LEGACY_DISABLE_FRAME_DROP_PREF_STRING)) {
-            boolean legacyNeverDropFrames = prefs.getBoolean(LEGACY_DISABLE_FRAME_DROP_PREF_STRING, false);
             prefs.edit()
                     .remove(LEGACY_DISABLE_FRAME_DROP_PREF_STRING)
-                    .putString(FRAME_PACING_PREF_STRING, legacyNeverDropFrames ? "balanced" : "latency")
+                    .putString(FRAME_PACING_PREF_STRING, "balanced")
                     .apply();
         }
 
-        String str = prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING);
-        if (str.equals("latency")) {
-            return FRAME_PACING_MIN_LATENCY;
-        }
-        else if (str.equals("balanced")) {
-            return FRAME_PACING_BALANCED;
-        }
-        else if (str.equals("cap-fps")) {
-            return FRAME_PACING_CAP_FPS;
-        }
-        else if (str.equals("smoothness")) {
-            return FRAME_PACING_MAX_SMOOTHNESS;
-        }
-        else {
-            // Should never get here
-            return FRAME_PACING_MIN_LATENCY;
-        }
+        // Other pacing modes are no longer offered: the stream always renders in balanced mode
+        return FRAME_PACING_BALANCED;
     }
 
     private static AnalogStickForScrolling getAnalogStickForScrollingValue(Context context) {
