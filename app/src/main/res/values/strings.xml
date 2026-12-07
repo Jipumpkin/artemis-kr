@@ -767,6 +767,13 @@ Assign networks to profiles in Profile manager → edit profile → menu → Ass
     <string name="network_tags_default_remote">Default preset on WAN</string>
     <string name="network_tags_default_metered">Default preset on mobile data</string>
     <string name="network_tags_save_hint">Save the profile to apply</string>
+    <string name="category_network_presets">Network &amp; data</string>
+    <string name="category_display_settings">Display</string>
+    <string name="category_3d_settings">3D</string>
+    <string name="category_expand">Show %1$d more</string>
+    <string name="category_expand_short">Show more</string>
+    <string name="category_collapse">Show less</string>
+    <string name="preference_current_value">Current: %1$s</string>
     <string name="preference_info_description" formatted="false">Details</string>
     <string name="detail_resolution" formatted="false">The resolution of the video stream requested from the PC (host).\n\n• Higher is sharper, but increases the PC\'s encoding load, the bitrate needed and this device\'s decoding load.\n• The Native entry matches this device\'s screen, so it is shown 1:1 at its sharpest.\n• If the aspect ratio differs from this screen, the video scale mode decides whether it is letterboxed, cropped or stretched.\n• With a virtual display the PC creates a virtual monitor at this resolution, so it is streamed as is regardless of the PC monitor.\n\nResolutions not in the list can be added with Custom resolution right below.</string>
     <string name="detail_custom_resolution" formatted="false">Adds a resolution that isn\'t in the list, in WIDTHxHEIGHT format. Example: 2560x1600\n\n• The resolution is added to the resolution list as a Custom entry. Select that entry in the resolution list to use it.\n• Useful for 16:10 tablets, or to fit a specific size around notches and rounded corners.\n• Unusual resolutions may not be supported by the PC\'s GPU encoder and can fail to connect. Multiples of 8 are the safest.</string>

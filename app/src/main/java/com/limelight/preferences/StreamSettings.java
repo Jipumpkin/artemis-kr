@@ -336,6 +336,8 @@ public class StreamSettings extends AppCompatActivity {
         @NonNull
         @Override
         protected RecyclerView.Adapter onCreateAdapter(@NonNull PreferenceScreen preferenceScreen) {
+            // Visibility of the settings is final here (also for the profile editor)
+            CollapsiblePreferenceCategory.setupAll(preferenceScreen);
             // Adds an info icon to settings that have a detailed explanation
             return PreferenceDetails.createAdapter(preferenceScreen);
         }

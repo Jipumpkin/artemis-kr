@@ -4,7 +4,7 @@
     xmlns:seekbar="http://schemas.moonlight-stream.com/apk/res/seekbar"
     app:iconSpaceReserved="false">
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_video_settings"
         android:title="@string/category_video_settings"
         app:initialExpandedChildrenCount="5"
@@ -56,6 +56,63 @@
             seekbar:step="500" />
         <CheckBoxPreference
             android:defaultValue="false"
+            android:key="checkbox_auto_bitrate"
+            android:summary="@string/summary_auto_bitrate"
+            android:title="@string/title_auto_bitrate"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_use_virtual_display"
+            android:summary="@string/summary_checkbox_use_virtual_display"
+            android:title="@string/title_checkbox_use_virtual_display"
+            app:iconSpaceReserved="false" />
+        <com.limelight.preferences.SeekBarPreference
+            android:defaultValue="100"
+            android:dialogMessage=""
+            android:key="seekbar_resolution_scale_factor"
+            android:max="200"
+            android:summary="@string/summary_resolution_scale_factor"
+            android:text="%"
+            android:title="@string/title_resolution_scale_factor"
+            app:iconSpaceReserved="false"
+            seekbar:divisor="1"
+            seekbar:keyStep="0"
+            seekbar:min="20"
+            seekbar:step="1" />
+        <ListPreference
+            android:defaultValue="balanced"
+            android:entries="@array/video_frame_pacing_names"
+            android:entryValues="@array/video_frame_pacing_values"
+            android:key="frame_pacing"
+            android:summary="@string/summary_frame_pacing"
+            android:title="@string/title_frame_pacing"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="pref_low_latency_frame_balance"
+            android:title="@string/title_low_latency_frame_balance"
+            android:summary="@string/summary_low_latency_frame_balance"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_ultra_low_latency"
+            android:summary="@string/summary_checkbox_ultra_low_latency"
+            android:title="@string/title_checkbox_ultra_low_latency"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_enable_hdr"
+            android:summary="@string/summary_enable_hdr"
+            android:title="@string/title_enable_hdr"
+            app:iconSpaceReserved="false" />
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
+
+    <com.limelight.preferences.CollapsiblePreferenceCategory
+        android:key="category_network_presets"
+        android:title="@string/category_network_presets"
+        app:iconSpaceReserved="false">
+        <CheckBoxPreference
+            android:defaultValue="false"
             android:key="checkbox_network_bitrate_presets"
             android:summary="@string/summary_network_bitrate_presets"
             android:title="@string/title_network_bitrate_presets"
@@ -102,77 +159,13 @@
             android:summary="@string/summary_data_warning"
             android:title="@string/title_data_warning"
             app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_auto_bitrate"
-            android:summary="@string/summary_auto_bitrate"
-            android:title="@string/title_auto_bitrate"
-            app:iconSpaceReserved="false" />
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-        <ListPreference
-            android:defaultValue="balanced"
-            android:entries="@array/video_frame_pacing_names"
-            android:entryValues="@array/video_frame_pacing_values"
-            android:key="frame_pacing"
-            android:summary="@string/summary_frame_pacing"
-            android:title="@string/title_frame_pacing"
-            app:iconSpaceReserved="false" />
-    <CheckBoxPreference
-        android:defaultValue="false"
-        android:key="pref_low_latency_frame_balance"
-        android:title="@string/title_low_latency_frame_balance"
-        android:summary="@string/summary_low_latency_frame_balance"
-        app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_ultra_low_latency"
-            android:summary="@string/summary_checkbox_ultra_low_latency"
-            android:title="@string/title_checkbox_ultra_low_latency"
-            app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_use_virtual_display"
-            android:summary="@string/summary_checkbox_use_virtual_display"
-            android:title="@string/title_checkbox_use_virtual_display"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_auto_orientation"
-            android:summary="@string/summary_auto_orientation"
-            android:title="@string/title_auto_orientation"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:defaultValue="true"
-            android:dependency="checkbox_auto_orientation"
-            android:key="checkbox_auto_invert_video_resolution"
-            android:summary="@string/summary_checkbox_auto_invert_video_resolution"
-            android:title="@string/title_checkbox_auto_invert_video_resolution"
-            app:iconSpaceReserved="false" />
-
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_enable_view_top_center"
-            android:summary="@string/summary_top_center_display"
-            android:title="@string/title_top_center_display"
-            app:iconSpaceReserved="false" />
-
-        <com.limelight.preferences.SeekBarPreference
-            android:defaultValue="100"
-            android:dialogMessage=""
-            android:key="seekbar_resolution_scale_factor"
-            android:max="200"
-            android:summary="@string/summary_resolution_scale_factor"
-            android:text="%"
-            android:title="@string/title_resolution_scale_factor"
-            app:iconSpaceReserved="false"
-            seekbar:divisor="1"
-            seekbar:keyStep="0"
-            seekbar:min="20"
-            seekbar:step="1" />
-
+    <com.limelight.preferences.CollapsiblePreferenceCategory
+        android:key="category_display_settings"
+        android:title="@string/category_display_settings"
+        app:initialExpandedChildrenCount="2"
+        app:iconSpaceReserved="false">
         <ListPreference
             android:defaultValue="fit"
             android:entries="@array/video_scale_mode_names"
@@ -181,13 +174,44 @@
             android:summary="@string/summary_video_scale_mode"
             android:title="@string/title_video_scale_mode"
             app:iconSpaceReserved="false" />
-
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_auto_orientation"
+            android:summary="@string/summary_auto_orientation"
+            android:title="@string/title_auto_orientation"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="checkbox_auto_orientation"
+            android:key="checkbox_auto_invert_video_resolution"
+            android:summary="@string/summary_checkbox_auto_invert_video_resolution"
+            android:title="@string/title_checkbox_auto_invert_video_resolution"
+            app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_enable_view_top_center"
+            android:summary="@string/summary_top_center_display"
+            android:title="@string/title_top_center_display"
+            app:iconSpaceReserved="false" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:key="checkbox_enforce_display_mode"
             android:summary="@string/summary_checkbox_enforce_display_mode"
             android:title="@string/title_checkbox_enforce_display_mode"
             app:iconSpaceReserved="false" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_enable_fullexdisplay"
+            android:summary="@string/summary_fullexdisplay_mode"
+            android:title="@string/title_fullexdisplay_mode"
+            app:iconSpaceReserved="false" />
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
+
+    <com.limelight.preferences.CollapsiblePreferenceCategory
+        android:key="category_3d_settings"
+        android:title="@string/category_3d_settings"
+        app:initialExpandedChildrenCount="1"
+        app:iconSpaceReserved="false">
         <ListPreference
             android:defaultValue="0"
             android:entries="@array/render_mode_names"
@@ -229,22 +253,10 @@
             seekbar:min="-0"
             seekbar:step="1"
             app:iconSpaceReserved="false" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_enable_hdr"
-            android:summary="@string/summary_enable_hdr"
-            android:title="@string/title_enable_hdr"
-            app:iconSpaceReserved="false" />
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="checkbox_enable_fullexdisplay"
-            android:summary="@string/summary_fullexdisplay_mode"
-            android:title="@string/title_fullexdisplay_mode"
-            app:iconSpaceReserved="false" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
+        android:key="category_audio_settings"
         android:title="@string/category_audio_settings"
         app:iconSpaceReserved="false">
         <ListPreference
@@ -261,9 +273,9 @@
             android:summary="@string/summary_checkbox_enable_audiofx"
             android:title="@string/title_checkbox_enable_audiofx"
             app:iconSpaceReserved="false" />
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_gamepad_settings"
         android:title="@string/category_gamepad_settings"
         app:initialExpandedChildrenCount="1"
@@ -371,9 +383,9 @@
             android:text="@string/suffix_seekbar_vibrate_fallback_strength"
             android:title="@string/title_seekbar_vibrate_fallback_strength"
             app:iconSpaceReserved="false" />
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_input_settings"
         android:title="@string/category_input_settings"
         app:initialExpandedChildrenCount="1"
@@ -499,9 +511,10 @@
             android:summary="@string/summary_enable_commit_text"
             android:title="@string/title_enable_commit_text"
             app:iconSpaceReserved="false" />
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
+        android:key="category_host_settings"
         android:title="@string/category_host_settings"
         app:iconSpaceReserved="false">
         <CheckBoxPreference
@@ -516,9 +529,10 @@
             android:summary="@string/summary_checkbox_host_audio"
             android:title="@string/title_checkbox_host_audio"
             app:iconSpaceReserved="false" />
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
+        android:key="category_general_settings"
         android:title="@string/category_general_settings"
         app:initialExpandedChildrenCount="1"
         app:iconSpaceReserved="false">
@@ -541,9 +555,9 @@
             android:summary="@string/summary_hide_clipboard_content"
             android:title="@string/title_hide_clipboard_content"
             app:iconSpaceReserved="false" />
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_ui_settings"
         android:title="@string/category_ui_settings"
         app:initialExpandedChildrenCount="3"
@@ -662,9 +676,9 @@
             android:summary="@string/summary_checkbox_enable_pip"
             android:title="@string/title_checkbox_enable_pip"
             app:iconSpaceReserved="false" />
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_onscreen_controls"
         android:title="@string/category_on_screen_controls_settings"
         app:initialExpandedChildrenCount="1"
@@ -752,9 +766,9 @@
             android:summary="@string/summary_reset_osc"
             android:title="@string/title_reset_osc"
             app:iconSpaceReserved="false" />
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_special_key_layout"
         android:title="@string/title_special_key_layout"
         app:initialExpandedChildrenCount="1"
@@ -822,9 +836,9 @@
             android:title="@string/title_export_keyboard_layout"
             app:iconSpaceReserved="false" />
 
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_virtual_trackpad_settings"
         android:title="@string/title_virtual_trackpad_settings"
         app:initialExpandedChildrenCount="1"
@@ -899,9 +913,9 @@
             seekbar:min="10"
             seekbar:step="10" />
 
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_perf_monitor_settings"
         android:title="@string/category_perf_monitor_settings"
         app:initialExpandedChildrenCount="1"
@@ -953,9 +967,9 @@
             android:summary="@string/summary_performance_link"
             android:title="@string/title_performance_link"
             app:iconSpaceReserved="false" />
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_advanced_settings"
         android:title="@string/category_advanced_settings"
         app:initialExpandedChildrenCount="1"
@@ -992,9 +1006,9 @@
             android:summary="@string/summary_prevent_packet_loss"
             android:title="@string/title_prevent_packet_loss"
             app:iconSpaceReserved="false" />
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 
-    <PreferenceCategory
+    <com.limelight.preferences.CollapsiblePreferenceCategory
         android:key="category_settings_misc"
         android:title="@string/title_settings_misc"
         app:initialExpandedChildrenCount="1"
@@ -1041,5 +1055,5 @@
             android:summary="@string/summary_follow_update"
             android:title="@string/title_follow_update"
             app:iconSpaceReserved="false" />
-    </PreferenceCategory>
+    </com.limelight.preferences.CollapsiblePreferenceCategory>
 </PreferenceScreen>

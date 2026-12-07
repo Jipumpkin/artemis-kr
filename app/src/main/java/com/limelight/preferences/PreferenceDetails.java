@@ -8,9 +8,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceGroup;
@@ -99,7 +101,9 @@ public class PreferenceDetails {
             @Override
             public void onBindViewHolder(@NonNull PreferenceViewHolder holder, int position) {
                 super.onBindViewHolder(holder, position);
-                bindInfoIcon(holder.itemView, getItem(position));
+                Preference preference = getItem(position);
+                bindInfoIcon(holder.itemView, preference);
+                bindCurrentValue(holder, preference);
             }
         };
     }
@@ -147,6 +151,41 @@ public class PreferenceDetails {
         final Preference target = preference;
         icon.setOnClickListener(v -> showDetail(v.getContext(), target));
     }
+
+    /**
+     * Shows the current value of list and slider settings under their summary.
+     */
+    private static void bindCurrentValue(PreferenceViewHolder holder, Preference preference) {
+        if (preference == null) {
+            return;
+        }
+        CharSequence value = null;
+        if (preference instanceof ListPreference) {
+            value = ((ListPreference) preference).getEntry();
+        }
+        else if (preference instanceof SeekBarPreference) {
+            value = ((SeekBarPreference) preference).getDisplayValue();
+        }
+        else if (NETWORK_HOME_WIFI_KEY.equals(preference.getKey())) {
+            String text = ((androidx.preference.EditTextPreference) preference).getText();
+            value = text != null && !text.trim().isEmpty() ? text : null;
+        }
+        if (value == null) {
+            return;
+        }
+        View view = holder.findViewById(android.R.id.summary);
+        if (!(view instanceof TextView)) {
+            return;
+        }
+        TextView summary = (TextView) view;
+        String line = summary.getContext().getString(R.string.preference_current_value, value);
+        CharSequence current = summary.getText();
+        summary.setText(current == null || current.length() == 0 ? line : current + "\n" + line);
+        summary.setVisibility(View.VISIBLE);
+        summary.setMaxLines(Integer.MAX_VALUE);
+    }
+
+    private static final String NETWORK_HOME_WIFI_KEY = "edit_home_wifi_ssids";
 
     private static int dp(Context context, int value) {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value,

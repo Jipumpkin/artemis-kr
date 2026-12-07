@@ -158,6 +158,7 @@ public class SeekBarPreference extends Preference
                 currentValue = seekBar.getProgress() + minValue;
                 persistInt(currentValue);
                 callChangeListener(currentValue);
+                notifyChanged();
             }
 
             dialog.dismiss();
@@ -178,6 +179,13 @@ public class SeekBarPreference extends Preference
         if (currentValue > maxValue) {
             valueText.setText(formatValue(currentValue));
         }
+    }
+
+    /**
+     * The current value as shown in the dialog, e.g. "20.0 Mbps".
+     */
+    public String getDisplayValue() {
+        return formatValue(shouldPersist() ? getPersistedInt(currentValue) : currentValue);
     }
 
     private String formatValue(int value) {
@@ -230,6 +238,7 @@ public class SeekBarPreference extends Preference
                         persistInt(value);
                     }
                     callChangeListener(value);
+                    notifyChanged();
                     if (dialog != null) {
                         dialog.dismiss();
                     }
