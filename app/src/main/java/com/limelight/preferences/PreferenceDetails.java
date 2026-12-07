@@ -168,6 +168,15 @@ public class PreferenceDetails {
         }
         else if (preference instanceof SeekBarPreference) {
             value = ((SeekBarPreference) preference).getDisplayValue();
+            // 0 means a quarter of the main bitrate: show the bitrate actually used
+            if (PreferenceConfiguration.METERED_BITRATE_PREF_STRING.equals(preference.getKey())
+                    && preference.getSharedPreferences() != null
+                    && preference.getSharedPreferences().getInt(preference.getKey(), 0) == 0) {
+                int kbps = PreferenceConfiguration.readPreferences(preference.getContext(),
+                        preference.getSharedPreferences()).meteredBitrate;
+                value = preference.getContext().getString(R.string.metered_bitrate_quarter,
+                        String.format(java.util.Locale.US, "%.1f Mbps", kbps / 1000f));
+            }
         }
         else if (PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING.equals(preference.getKey())) {
             String text = preference.getPreferenceDataStore() != null
@@ -175,6 +184,11 @@ public class PreferenceDetails {
                     : preference.getSharedPreferences() != null
                     ? preference.getSharedPreferences().getString(preference.getKey(), null) : null;
             value = text != null && !text.trim().isEmpty() ? text : null;
+        }
+        else if (preference.getKey() != null && preference.getKey().startsWith(PreferenceConfiguration.NETWORK_PRESET_ASSIGN_PREFIX)
+                && com.limelight.profiles.ProfilesManager.getInstance().getForced() != null) {
+            value = preference.getContext().getString(R.string.network_preset_assign_forced,
+                    com.limelight.profiles.ProfilesManager.getInstance().getForced().getName());
         }
         else if (preference.getKey() != null && preference.getKey().startsWith(PreferenceConfiguration.NETWORK_PRESET_ASSIGN_PREFIX)) {
             int network = preference.getKey().charAt(preference.getKey().length() - 1) - '0';
@@ -198,8 +212,20 @@ public class PreferenceDetails {
         Context context = summary.getContext();
         String line = context.getString(
                 presetControlled ? R.string.preference_value_preset_override : R.string.preference_current_value, value);
+        com.limelight.profiles.SettingsProfile forced = com.limelight.profiles.ProfilesManager.getInstance().getForced();
+        boolean forcedLine = false;
+        if (forced != null && preference.getPreferenceDataStore() == null
+                && PreferenceConfiguration.METERED_BITRATE_PREF_STRING.equals(preference.getKey())) {
+            line = context.getString(R.string.preference_value_metered_forced, forced.getName(), value);
+            forcedLine = true;
+        }
+        else if (forced != null && preference.getKey() != null
+                && preference.getKey().startsWith(PreferenceConfiguration.NETWORK_PRESET_ASSIGN_PREFIX)) {
+            line = value.toString();
+            forcedLine = true;
+        }
         // Mobile data bitrate with network presets on (main settings only, not the profile editor)
-        if (PreferenceConfiguration.METERED_BITRATE_PREF_STRING.equals(preference.getKey())
+        else if (PreferenceConfiguration.METERED_BITRATE_PREF_STRING.equals(preference.getKey())
                 && preference.getPreferenceDataStore() == null && preference.getSharedPreferences() != null
                 && preference.getSharedPreferences().getBoolean(PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING, false)) {
             java.util.List<String> names = PreferenceConfiguration.getMeteredPresetNames();
@@ -215,7 +241,7 @@ public class PreferenceDetails {
         int start = text.length();
         text.append(line);
         // The current value stands out in the accent color (not when the setting doesn't apply)
-        if (!presetControlled) text.setSpan(new android.text.style.ForegroundColorSpan(SettingsStyler.getAccentColor(summary.getContext())),
+        if (!presetControlled && !forcedLine) text.setSpan(new android.text.style.ForegroundColorSpan(SettingsStyler.getAccentColor(summary.getContext())),
                 start, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
                 start, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

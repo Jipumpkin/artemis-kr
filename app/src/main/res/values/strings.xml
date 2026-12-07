@@ -711,7 +711,7 @@
     <string name="profile_manager_edit_profile_with">Edit Profile: %s</string>
     <string name="profile_manager_new_profile_with">New Profile: %s</string>
     <string name="profile_manager_no_profiles_yet">No profiles yet</string>
-    <string name="profile_manager_profiles_description">Profiles allow you to create and save different streaming configurations. Each profile stores its own settings which can be quickly switched between. Drag the handle on the left, or long press a profile, to reorder.</string>
+    <string name="profile_manager_profiles_description">Each profile stores its own streaming settings.\n• LAN, WAN, mobile data: profiles used when connecting over that network. The starred one is the default; with several, you can choose when connecting. Without a profile, the resolution, FPS and bitrate of the settings (the default preset) are used.\n• Override: the profile chosen here is always used, whatever the network.\nDrag the handle, or long press, to reorder within a group.</string>
     <string name="profile_manager_tap_create_profile">Tap + to create your first profile</string>s
     <string name="profile_manager_choose_profile">Choose Profile</string>
     <string name="profile_manager_deactivated_profile">Deactivated profile</string>
@@ -758,7 +758,7 @@
     <string name="network_preset_resume_kept">Resuming with previous preset \'%1$s\'</string>
     <string name="network_preset_resume_warning">This app is still running. Choosing a preset with a different resolution may not change the host display as expected.</string>
     <string name="network_tags_menu">Assign networks</string>
-    <string name="network_tags_title">Use this profile as a preset on</string>
+    <string name="network_tags_title">Networks for this profile</string>
     <string name="network_tags_use_local">LAN</string>
     <string name="network_tags_use_remote">WAN</string>
     <string name="network_tags_use_metered">Mobile data</string>
@@ -869,7 +869,7 @@
     <string name="summary_network_preset_local">Profiles used when connecting over the local network, such as home Wi-Fi.</string>
     <string name="summary_network_preset_remote">Profiles used when connecting from outside (WAN, VPN).</string>
     <string name="summary_network_preset_metered">Profiles used on mobile data or metered Wi-Fi.</string>
-    <string name="network_preset_assign_none">No profile (uses the main settings)</string>
+    <string name="network_preset_assign_none">No profile · the default preset is used</string>
     <string name="network_preset_assign_default_name">%1$s (default)</string>
     <string name="network_preset_assign_default">Default</string>
     <string name="network_preset_assign_title">%1$s presets</string>
@@ -877,4 +877,26 @@
     <string name="network_preset_assign_no_profiles">There are no profiles yet. Create one in the profile manager first.</string>
     <string name="network_preset_assign_manage">Profiles</string>
     <string name="profile_manager_drag">Drag to reorder</string>
+    <string name="metered_bitrate_quarter">¼ of the bitrate above (%1$s)</string>
+    <string name="network_preset_assign_forced">Not used: %1$s is used as the override</string>
+    <string name="preference_value_metered_forced">The override profile %1$s is used · without it: %2$s</string>
+    <string name="profiles_section_unassigned">Override</string>
+    <string name="profiles_section_network_hint">Used when connecting over this network. The selected profile is the default; with several, you can choose when connecting.</string>
+    <string name="profiles_section_presets_off">Used once network presets are turned on in the settings.</string>
+    <string name="profiles_section_forced">Not used while a forced profile is selected.</string>
+    <string name="profiles_section_unassigned_hint">The selected profile is always used, whatever the network. Without one, the network presets or the default preset are used.</string>
+    <string name="profiles_section_empty_network">The default preset is used.</string>
+    <string name="profiles_section_empty_unassigned">No unassigned profiles.</string>
+    <string name="profiles_default_set">%1$s default profile: %2$s</string>
+    <string name="profiles_forced_set">%1$s is now used on every network</string>
+    <string name="profiles_forced_cleared">Override cleared</string>
+    <string name="profiles_status_override">Override on: %1$s is used on every network. The network groups are not used.</string>
+    <string name="profiles_status_presets_off">Network presets are off, so the LAN, WAN and mobile data groups are not used. Turn them on in the settings.</string>
+    <string name="profile_manager_more">More options</string>
+    <string name="profiles_menu_set_default">Set as default</string>
+    <string name="profiles_menu_override">Use as override</string>
+    <string name="profiles_menu_override_off">Stop overriding</string>
+    <string name="profiles_menu_edit">Edit</string>
+    <string name="profiles_menu_delete">Delete</string>
+    <string name="profiles_default_mark">Default</string>
 </resources>

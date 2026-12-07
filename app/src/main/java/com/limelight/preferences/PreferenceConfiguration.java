@@ -94,8 +94,9 @@ public class PreferenceConfiguration {
         return sizes;
     }
 
-    public static final String[] NETWORK_PRESET_CONTROLLED_PREFS = {
-            "list_resolution", "list_fps", "seekbar_bitrate_kbps", "seekbar_metered_bitrate_kbps"};
+    // Resolution, FPS and bitrate stay editable with presets on: they are the settings used
+    // when a network has no preset. Only the mobile data bitrate is replaced by a preset.
+    public static final String[] NETWORK_PRESET_CONTROLLED_PREFS = {"seekbar_metered_bitrate_kbps"};
     /**
      * Names of the presets used on mobile data (empty if none): with one, the metered bitrate
      * setting is not used.

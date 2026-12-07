@@ -87,6 +87,7 @@ public class ProfilesManager {
                         profiles.put(p.getUuid(), p);
                     }
                     activeProfileId = data.activeProfileId;
+                    normalize();
                 }
             } catch (IOException e) {
                 LimeLog.warning("ArtemisProfile: Failed to load profiles from file:" + e);
@@ -139,12 +140,14 @@ public class ProfilesManager {
 
     public void add(SettingsProfile profile) {
         profiles.put(profile.getUuid(), profile);
+        normalize();
         notifyListeners();
         saveIfPossible();
     }
 
     public void update(SettingsProfile profile) {
         profiles.put(profile.getUuid(), profile);
+        normalize();
         notifyListeners();
         saveIfPossible();
     }
@@ -154,6 +157,7 @@ public class ProfilesManager {
         if (uuid.equals(activeProfileId)) {
             activeProfileId = null;
         }
+        normalize();
         notifyListeners();
         saveIfPossible();
     }
@@ -196,6 +200,7 @@ public class ProfilesManager {
             p.setNetworkMask(use ? p.getNetworkMask() | bit : p.getNetworkMask() & ~bit);
             p.setDefaultNetworkMask(def ? p.getDefaultNetworkMask() | bit : p.getDefaultNetworkMask() & ~bit);
         }
+        normalize();
         notifyListeners();
         saveIfPossible();
     }
@@ -239,6 +244,63 @@ public class ProfilesManager {
         }
         profile.setNetworkMask(networkMask);
         profile.setDefaultNetworkMask(defaultMask);
+        normalize();
+    }
+
+    /**
+     * Makes the given profile the default preset of a network.
+     */
+    public void setDefaultForNetwork(int networkProfile, UUID uuid) {
+        int bit = 1 << networkProfile;
+        for (SettingsProfile p : profiles.values()) {
+            boolean def = p.getUuid().equals(uuid) && p.isForNetwork(networkProfile);
+            p.setDefaultNetworkMask(def ? p.getDefaultNetworkMask() | bit : p.getDefaultNetworkMask() & ~bit);
+        }
+        normalize();
+        notifyListeners();
+        saveIfPossible();
+    }
+
+    /**
+     * The profile used whatever the network ("not assigned" profile chosen in the profile list),
+     * or null. Network presets are not used while there is one.
+     */
+    public SettingsProfile getForced() {
+        SettingsProfile active = getActive();
+        return active != null && active.getNetworkMask() == 0 ? active : null;
+    }
+
+    /**
+     * Keeps the rules of the profile list: every network that has profiles has exactly one
+     * default (the first one in the list if none was chosen), and only a profile that is not
+     * assigned to a network can be the forced profile.
+     */
+    private void normalize() {
+        for (int network = 0; network < 3; network++) {
+            int bit = 1 << network;
+            SettingsProfile first = null;
+            boolean hasDefault = false;
+            for (SettingsProfile p : profiles.values()) {
+                if (!p.isForNetwork(network)) {
+                    p.setDefaultNetworkMask(p.getDefaultNetworkMask() & ~bit);
+                    continue;
+                }
+                if (first == null) first = p;
+                if (p.isDefaultForNetwork(network)) {
+                    if (hasDefault) {
+                        p.setDefaultNetworkMask(p.getDefaultNetworkMask() & ~bit);
+                    }
+                    hasDefault = true;
+                }
+            }
+            if (!hasDefault && first != null) {
+                first.setDefaultNetworkMask(first.getDefaultNetworkMask() | bit);
+            }
+        }
+        SettingsProfile active = getActive();
+        if (active != null && active.getNetworkMask() != 0) {
+            activeProfileId = null;
+        }
     }
 
     /**

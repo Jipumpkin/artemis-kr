@@ -6,4 +6,10 @@
     <!-- Show / hide advanced settings bar -->
     <color name="settingsToggleText">#DDD6FE</color>
     <color name="settingsToggleIcon">#C4B5FD</color>
+    <!-- Profile list groups -->
+    <color name="profileGroupLocal">#34D399</color>
+    <color name="profileGroupRemote">#60A5FA</color>
+    <color name="profileGroupMetered">#FBBF24</color>
+    <color name="profileGroupOverride">#F472B6</color>
+    <color name="profileDefaultStar">#FACC15</color>
 </resources>

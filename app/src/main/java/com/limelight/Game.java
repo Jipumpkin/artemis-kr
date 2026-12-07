@@ -805,8 +805,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             chosenFrameRate *= prefConfig.framePacingWarpFactor;
         }
 
-        // Without a network preset, metered networks use the metered bitrate setting
-        if (isMetered && networkPreset == null) {
+        // Without a network preset (and no forced profile), metered networks use the metered bitrate setting
+        if (isMetered && networkPreset == null && ProfilesManager.getInstance().getForced() == null) {
             prefConfig.bitrate = prefConfig.meteredBitrate;
         }
 

@@ -42,8 +42,10 @@ public class NetworkPresetPicker {
     }
 
     public static boolean isEnabled(Context context) {
+        // A forced profile is used on every network instead of the presets
         return PreferenceManager.getDefaultSharedPreferences(context)
-                .getBoolean(PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING, false);
+                .getBoolean(PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING, false)
+                && ProfilesManager.getInstance().getForced() == null;
     }
 
     private static boolean isPickerEnabled(Context context) {

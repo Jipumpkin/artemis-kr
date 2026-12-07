@@ -39,11 +39,23 @@ public class ProfilesActivity extends AppCompatActivity implements ProfilesManag
             private boolean moved;
 
             @Override
+            public int getMovementFlags(@androidx.annotation.NonNull RecyclerView rv,
+                                        @androidx.annotation.NonNull RecyclerView.ViewHolder holder) {
+                // Only profile rows move (not the group titles)
+                return adapter.isProfile(holder.getBindingAdapterPosition())
+                        ? super.getMovementFlags(rv, holder) : 0;
+            }
+
+            @Override
             public boolean onMove(@androidx.annotation.NonNull RecyclerView rv,
                                   @androidx.annotation.NonNull RecyclerView.ViewHolder from,
                                   @androidx.annotation.NonNull RecyclerView.ViewHolder to) {
-                ProfilesManager.getInstance().move(from.getBindingAdapterPosition(), to.getBindingAdapterPosition());
-                adapter.notifyItemMoved(from.getBindingAdapterPosition(), to.getBindingAdapterPosition());
+                int fromPos = from.getBindingAdapterPosition();
+                int toPos = to.getBindingAdapterPosition();
+                if (!adapter.canMove(fromPos, toPos)) {
+                    return false;
+                }
+                adapter.moveItem(fromPos, toPos);
                 moved = true;
                 return true;
             }
@@ -56,7 +68,9 @@ public class ProfilesActivity extends AppCompatActivity implements ProfilesManag
             public void onSelectedChanged(RecyclerView.ViewHolder viewHolder, int actionState) {
                 super.onSelectedChanged(viewHolder, actionState);
                 if (actionState == ItemTouchHelper.ACTION_STATE_DRAG && viewHolder != null) {
-                    viewHolder.itemView.setBackgroundColor(0x26FFFFFF);
+                    // Lift the dragged card
+                    viewHolder.itemView.setScaleX(1.02f);
+                    viewHolder.itemView.setScaleY(1.02f);
                 }
             }
 
@@ -64,10 +78,8 @@ public class ProfilesActivity extends AppCompatActivity implements ProfilesManag
             public void clearView(@androidx.annotation.NonNull RecyclerView rv,
                                   @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder) {
                 super.clearView(rv, viewHolder);
-                android.util.TypedValue background = new android.util.TypedValue();
-                if (getTheme().resolveAttribute(android.R.attr.selectableItemBackground, background, true)) {
-                    viewHolder.itemView.setBackgroundResource(background.resourceId);
-                }
+                viewHolder.itemView.setScaleX(1f);
+                viewHolder.itemView.setScaleY(1f);
                 if (moved) {
                     moved = false;
                     ProfilesManager.getInstance().saveOrder(ProfilesActivity.this);
@@ -115,6 +127,30 @@ public class ProfilesActivity extends AppCompatActivity implements ProfilesManag
             recyclerView.setVisibility(View.VISIBLE);
             emptyState.setVisibility(View.GONE);
         }
-        adapter.notifyDataSetChanged();
+        adapter.rebuild();
+
+        // What applies right now: an override, or network groups that are off
+        android.widget.TextView status = findViewById(R.id.profilesStatus);
+        com.limelight.profiles.SettingsProfile forced = ProfilesManager.getInstance().getForced();
+        boolean presetsOn = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean(com.limelight.preferences.PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING, false);
+        if (forced != null) {
+            status.setText(getString(R.string.profiles_status_override, forced.getName()));
+            status.setVisibility(View.VISIBLE);
+        }
+        else if (!presetsOn) {
+            status.setText(R.string.profiles_status_presets_off);
+            status.setVisibility(View.VISIBLE);
+        }
+        else {
+            status.setVisibility(View.GONE);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // The network presets setting may have changed meanwhile
+        adapter.rebuild();
     }
 }

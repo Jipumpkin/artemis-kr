@@ -350,9 +350,9 @@ public class StreamSettings extends AppCompatActivity {
         }
 
         /**
-         * With network presets on, resolution, FPS and bitrate come from the preset of the
-         * network, so the main values are shown disabled. The mobile data bitrate is only
-         * disabled when there is a preset for mobile data; without one it is still used.
+         * The mobile data bitrate is disabled when a preset for mobile data replaces it, or a
+         * forced profile is used. Resolution, FPS and bitrate stay editable: they are used on
+         * networks without a preset.
          */
         private void setupNetworkPresetLock() {
             CheckBoxPreference presets = findPreference(PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING);
@@ -377,12 +377,17 @@ public class StreamSettings extends AppCompatActivity {
         }
 
         private void applyNetworkPresetLock(boolean presetsOn) {
+            boolean forced = com.limelight.profiles.ProfilesManager.getInstance().getForced() != null;
             boolean meteredPreset = presetsOn && !PreferenceConfiguration.getMeteredPresetNames().isEmpty();
-            for (String key : PreferenceConfiguration.NETWORK_PRESET_CONTROLLED_PREFS) {
-                Preference pref = findPreference(key);
-                if (pref != null) {
-                    boolean metered = PreferenceConfiguration.METERED_BITRATE_PREF_STRING.equals(key);
-                    pref.setEnabled(!(metered ? meteredPreset : presetsOn));
+            Preference meteredPref = findPreference(PreferenceConfiguration.METERED_BITRATE_PREF_STRING);
+            if (meteredPref != null) {
+                meteredPref.setEnabled(!meteredPreset && !forced);
+            }
+            // A forced profile is used on every network, so the network presets are not used
+            for (int network = 0; network < 3; network++) {
+                Preference assign = findPreference(PreferenceConfiguration.NETWORK_PRESET_ASSIGN_PREFIX + network);
+                if (assign != null) {
+                    assign.setEnabled(!forced);
                 }
             }
             // The texts under the mobile data bitrate and the network presets show the preset names

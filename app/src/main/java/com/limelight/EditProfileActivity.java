@@ -207,35 +207,22 @@ public class EditProfileActivity extends AppCompatActivity {
     }
 
     private void showNetworkTagsDialog() {
-        // Items 0-2: use on LAN / WAN / mobile data, items 3-5: default preset for that network
-        final boolean[] checked = new boolean[6];
+        // LAN / WAN / mobile data. The first profile of a network becomes its default; the
+        // default can be changed in the profile list.
+        final boolean[] checked = new boolean[3];
         for (int i = 0; i < 3; i++) {
             checked[i] = (pendingNetworkMask & (1 << i)) != 0;
-            checked[i + 3] = (pendingDefaultNetworkMask & (1 << i)) != 0;
         }
 
         new AlertDialog.Builder(this)
                 .setTitle(R.string.network_tags_title)
-                .setMultiChoiceItems(R.array.network_tags_items, checked, (dialog, which, isChecked) -> {
-                    checked[which] = isChecked;
-                    AlertDialog d = (AlertDialog) dialog;
-                    if (which >= 3 && isChecked && !checked[which - 3]) {
-                        // A default preset must also be used on that network
-                        checked[which - 3] = true;
-                        d.getListView().setItemChecked(which - 3, true);
-                    }
-                    else if (which < 3 && !isChecked && checked[which + 3]) {
-                        checked[which + 3] = false;
-                        d.getListView().setItemChecked(which + 3, false);
-                    }
-                })
+                .setMultiChoiceItems(R.array.network_tags_items, checked, (dialog, which, isChecked) -> checked[which] = isChecked)
                 .setPositiveButton("OK", (dialog, which) -> {
                     pendingNetworkMask = 0;
-                    pendingDefaultNetworkMask = 0;
                     for (int i = 0; i < 3; i++) {
                         if (checked[i]) pendingNetworkMask |= 1 << i;
-                        if (checked[i + 3]) pendingDefaultNetworkMask |= 1 << i;
                     }
+                    pendingDefaultNetworkMask &= pendingNetworkMask;
                     Toast.makeText(this, R.string.network_tags_save_hint, Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(getString(R.string.cancel), null)
