@@ -32,6 +32,30 @@
         <item>120</item>
     </string-array>
 
+    <string-array name="data_warning_names">
+        <item>@string/data_warning_off</item>
+        <item>500 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>5 GB</item>
+    </string-array>
+    <string-array name="data_warning_values" translatable="false">
+        <item>0</item>
+        <item>500</item>
+        <item>1000</item>
+        <item>2000</item>
+        <item>5000</item>
+    </string-array>
+
+    <string-array name="network_tags_items">
+        <item>@string/network_tags_use_local</item>
+        <item>@string/network_tags_use_remote</item>
+        <item>@string/network_tags_use_metered</item>
+        <item>@string/network_tags_default_local</item>
+        <item>@string/network_tags_default_remote</item>
+        <item>@string/network_tags_default_metered</item>
+    </string-array>
+
     <string-array name="video_scale_mode_names">
         <item>@string/video_scale_mode_fit</item>
         <item>@string/video_scale_mode_fill</item>

@@ -1,5 +1,12 @@
 apply plugin: 'com.android.application'
 
+// Signing for the "kr" build type (Artemis KR). keystore.properties is git-ignored.
+def krKeystorePropsFile = rootProject.file('keystore.properties')
+def krKeystoreProps = new Properties()
+if (krKeystorePropsFile.exists()) {
+    krKeystorePropsFile.withInputStream { krKeystoreProps.load(it) }
+}
+
 android {
     ndkVersion "27.0.12077973"
 
@@ -93,6 +100,17 @@ android {
         }
     }
 
+    signingConfigs {
+        if (krKeystorePropsFile.exists()) {
+            kr {
+                storeFile file(krKeystoreProps['storeFile'])
+                storePassword krKeystoreProps['storePassword']
+                keyAlias krKeystoreProps['keyAlias']
+                keyPassword krKeystoreProps['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ".noirdebug"
@@ -141,6 +159,19 @@ android {
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        // Personal build with per-network bitrate presets and Korean translations.
+        // Installs side by side with the official Artemis (different application ID).
+        kr {
+            initWith release
+            applicationIdSuffix ".noirkr"
+            resValue "string", "app_label", "Artemis KR"
+            resValue "string", "app_label_root", "Artemis KR (Root)"
+            resValue "string", "app_label_game", "Artemis KR (Game)"
+            matchingFallbacks = ['release']
+            if (krKeystorePropsFile.exists()) {
+                signingConfig signingConfigs.kr
+            }
         }
     }
 

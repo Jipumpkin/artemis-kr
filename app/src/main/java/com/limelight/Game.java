@@ -40,15 +40,19 @@ import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.GlPreferences;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.profiles.ProfilesManager;
+import com.limelight.profiles.SettingsProfile;
 import com.limelight.ui.ExternalControllerView;
 import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamContainer;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ExternalDisplayControlActivity;
 import com.limelight.utils.MouseModeOption;
+import com.limelight.utils.NetworkPresetPicker;
+import com.limelight.utils.NetworkProfileDetector;
 import com.limelight.utils.PanZoomHandler;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
+import com.limelight.utils.TrafficStatsHelper;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.UiHelper;
@@ -254,6 +258,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     };
 
     public static final String EXTRA_HOST = "Host";
+    public static final String EXTRA_NETWORK_PROFILE = "NetworkProfile";
+    public static final String EXTRA_NETWORK_PRESET = "NetworkPreset";
+    public static final String DATA_WARNING_PREF_STRING = "list_data_warning_mb";
     public static final String EXTRA_PORT = "Port";
     public static final String EXTRA_HTTPS_PORT = "HttpsPort";
     public static final String EXTRA_APP_NAME = "AppName";
@@ -296,6 +303,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     public boolean isInputOnly = true;
     public boolean allowChangeMouseMode = true;
+    private int networkProfile = -1; // -1 = per-network presets disabled
+    private SettingsProfile networkPreset; // preset used for this stream, if any
+    // Mobile data usage tracking
+    private long dataStartBytes = -1;
+    private long dataWarnBytes;
+    private boolean dataWarned;
+    // Poor connection tracking (suggest a lower preset)
+    private long poorSinceMs;
+    private boolean poorSuggestionShown;
     private boolean onExternelDisplay = false;
     private ImageButton floatingMenuButton;
     private ImageButton overlayToggleButton;
@@ -349,6 +365,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         // We don't want a title bar
         requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        // Per-network presets (LAN / WAN / mobile data): use the chosen settings profile
+        // for this stream. This must happen before any preferences are read.
+        selectNetworkPreset();
 
         // Read the stream preferences
         prefConfig = PreferenceConfiguration.readPreferences(this);
@@ -787,7 +807,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 .setResolutionScaleFactor(prefConfig.resolutionScaleFactor)
                 .setApp(app)
                 .setEnableUltraLowLatency(prefConfig.enableUltraLowLatency)
-                .setBitrate(isMetered ? prefConfig.meteredBitrate: prefConfig.bitrate)
+                .setBitrate(isMetered && networkPreset == null ? prefConfig.meteredBitrate: prefConfig.bitrate)
                 .setEnableSops(prefConfig.enableSops)
                 .enableLocalAudioPlayback(prefConfig.playHostAudio)
                 .setMaxPacketSize(1392)
@@ -1704,6 +1724,19 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         instance = null;
         timerHandler.removeCallbacksAndMessages(null);
+
+        if (networkPreset != null) {
+            ProfilesManager.getInstance().clearSessionProfile(networkPreset.getUuid());
+        }
+
+        if (dataStartBytes >= 0) {
+            long used = getAppTrafficBytes() - dataStartBytes;
+            if (used > 0) {
+                Toast.makeText(getApplicationContext(), getString(R.string.data_usage_session,
+                        formatDataSize(used)), Toast.LENGTH_LONG).show();
+            }
+            dataStartBytes = -1;
+        }
 
         if (prefConfig.enableFullExDisplay) handleDisplayRemoved();
 
@@ -3643,6 +3676,210 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         });
     }
 
+    private void selectNetworkPreset() {
+        if (!NetworkPresetPicker.isEnabled(this)) {
+            return;
+        }
+
+        networkProfile = getIntent().getIntExtra(EXTRA_NETWORK_PROFILE, -1);
+        String presetId = getIntent().getStringExtra(EXTRA_NETWORK_PRESET);
+        if (networkProfile < 0) {
+            // Started without the picker (e.g. from a shortcut): use the default preset
+            networkProfile = NetworkProfileDetector.detect(this, getIntent().getStringExtra(EXTRA_HOST));
+            SettingsProfile def = ProfilesManager.getInstance().getDefaultPresetForNetwork(networkProfile);
+            presetId = def != null ? def.getUuid().toString() : null;
+        }
+
+        if (presetId != null) {
+            try {
+                networkPreset = ProfilesManager.getInstance().getProfile(java.util.UUID.fromString(presetId));
+            } catch (IllegalArgumentException ignored) {}
+        }
+        if (networkPreset != null) {
+            ProfilesManager.getInstance().setSessionProfile(networkPreset.getUuid());
+        }
+        LimeLog.info("Network preset: network " + networkProfile + " -> " +
+                (networkPreset != null ? networkPreset.getName() : "(none)"));
+    }
+
+    private static long getAppTrafficBytes() {
+        long rx = TrafficStatsHelper.getPackageRxBytes(android.os.Process.myUid());
+        long tx = TrafficStatsHelper.getPackageTxBytes(android.os.Process.myUid());
+        if (rx == android.net.TrafficStats.UNSUPPORTED || tx == android.net.TrafficStats.UNSUPPORTED) {
+            return -1;
+        }
+        return rx + tx;
+    }
+
+    private static String formatDataSize(long bytes) {
+        if (bytes >= 1000L * 1000 * 1000) {
+            return String.format(java.util.Locale.ROOT, "%.2f GB", bytes / 1e9);
+        }
+        return String.format(java.util.Locale.ROOT, "%.0f MB", bytes / 1e6);
+    }
+
+    private boolean isOnMeteredNetwork() {
+        if (networkProfile == NetworkProfileDetector.PROFILE_METERED) {
+            return true;
+        }
+        ConnectivityManager connMgr = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        return connMgr.isActiveNetworkMetered();
+    }
+
+    /**
+     * Tracks how much data this stream uses on mobile data and warns past the configured limit.
+     */
+    private void startDataUsageMonitor() {
+        if (dataStartBytes >= 0 || !isOnMeteredNetwork()) {
+            return;
+        }
+        long start = getAppTrafficBytes();
+        if (start < 0) {
+            return;
+        }
+        dataStartBytes = start;
+        try {
+            dataWarnBytes = Long.parseLong(androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                    .getString(DATA_WARNING_PREF_STRING, "1000")) * 1000L * 1000L;
+        } catch (NumberFormatException e) {
+            dataWarnBytes = 0;
+        }
+        if (dataWarnBytes <= 0) {
+            return;
+        }
+
+        timerHandler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (!connected || dataStartBytes < 0 || dataWarned) {
+                    return;
+                }
+                long used = getAppTrafficBytes() - dataStartBytes;
+                if (used >= dataWarnBytes) {
+                    dataWarned = true;
+                    suggestLowerPreset(getString(R.string.data_usage_warning, formatDataSize(used)));
+                    return;
+                }
+                timerHandler.postDelayed(this, 15000);
+            }
+        }, 15000);
+    }
+
+    private void onPoorConnection() {
+        if (poorSinceMs != 0 || poorSuggestionShown || networkProfile < 0) {
+            return;
+        }
+        poorSinceMs = android.os.SystemClock.uptimeMillis();
+        // Only suggest a lower preset if the connection stays poor for a while
+        timerHandler.postDelayed(() -> {
+            if (connected && !poorSuggestionShown && poorSinceMs != 0 &&
+                    android.os.SystemClock.uptimeMillis() - poorSinceMs >= 10000) {
+                poorSuggestionShown = true;
+                suggestLowerPreset(getString(R.string.poor_connection_suggest));
+            }
+        }, 10000);
+    }
+
+    public boolean canSwitchNetworkPreset() {
+        return networkProfile >= 0 && !onExternelDisplay;
+    }
+
+    private Context getDialogContext() {
+        if (isOnExternalDisplay() && ExternalDisplayControlActivity.instance != null) {
+            return ExternalDisplayControlActivity.instance;
+        }
+        return this;
+    }
+
+    /**
+     * Offers presets of the current network with a lower bitrate than the current stream.
+     */
+    private void suggestLowerPreset(String message) {
+        java.util.List<SettingsProfile> candidates = new java.util.ArrayList<>();
+        if (canSwitchNetworkPreset()) {
+            for (SettingsProfile p : ProfilesManager.getInstance().getPresetsForNetwork(networkProfile)) {
+                if (p != networkPreset && NetworkPresetPicker.readPresetConfig(this, p).bitrate < prefConfig.bitrate) {
+                    candidates.add(p);
+                }
+            }
+        }
+        if (candidates.isEmpty()) {
+            displayTransientMessage(message);
+            return;
+        }
+        showPresetDialog(message, candidates);
+    }
+
+    public void showPresetSwitchDialog() {
+        java.util.List<SettingsProfile> candidates = new java.util.ArrayList<>();
+        for (SettingsProfile p : ProfilesManager.getInstance().getPresetsForNetwork(networkProfile)) {
+            if (p != networkPreset) {
+                candidates.add(p);
+            }
+        }
+        if (candidates.isEmpty()) {
+            Toast.makeText(this, R.string.network_preset_no_other, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        showPresetDialog(getString(R.string.game_menu_switch_preset), candidates);
+    }
+
+    private void showPresetDialog(String title, final java.util.List<SettingsProfile> presets) {
+        String[] names = new String[presets.size()];
+        for (int i = 0; i < presets.size(); i++) {
+            names[i] = presets.get(i).getName() + "\n" + NetworkPresetPicker.describe(this, presets.get(i));
+        }
+        new AlertDialog.Builder(getDialogContext())
+                .setTitle(title)
+                .setItems(names, (dialog, which) -> restartWithPreset(presets.get(which)))
+                .setNegativeButton(R.string.network_preset_keep, null)
+                .show();
+    }
+
+    /**
+     * Reconnects to the same app with another preset. The app keeps running on the host.
+     */
+    private void restartWithPreset(SettingsProfile preset) {
+        final Intent intent = new Intent(getIntent());
+        intent.putExtra(EXTRA_NETWORK_PROFILE, networkProfile);
+        intent.putExtra(EXTRA_NETWORK_PRESET, preset.getUuid().toString());
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        NetworkPresetPicker.saveLastPreset(this, getIntent().getStringExtra(EXTRA_PC_UUID), preset, networkProfile);
+
+        final Context appContext = getApplicationContext();
+        Toast.makeText(appContext, getString(R.string.network_preset_switching, preset.getName()), Toast.LENGTH_SHORT).show();
+        finish();
+        // Give the old connection a moment to shut down before reconnecting
+        new Handler(Looper.getMainLooper()).postDelayed(() -> appContext.startActivity(intent), 1500);
+    }
+
+    private void showNetworkBitratePresetMessage() {
+        if (networkPreset == null) {
+            return;
+        }
+
+        int profileNameRes;
+        switch (networkProfile) {
+            case NetworkProfileDetector.PROFILE_LOCAL:
+                profileNameRes = R.string.network_profile_local;
+                break;
+            case NetworkProfileDetector.PROFILE_REMOTE:
+                profileNameRes = R.string.network_profile_remote;
+                break;
+            case NetworkProfileDetector.PROFILE_METERED:
+                profileNameRes = R.string.network_profile_metered;
+                break;
+            default:
+                // Presets disabled
+                return;
+        }
+
+        Toast.makeText(this, getString(R.string.network_bitrate_preset_applied,
+                getString(profileNameRes), networkPreset.getName(),
+                prefConfig.bitrate / 1000f, prefConfig.height, Math.round(prefConfig.fps)),
+                Toast.LENGTH_SHORT).show();
+    }
+
     @Override
     public void connectionStatusUpdate(final int connectionStatus) {
         runOnUiThread(new Runnable() {
@@ -3653,6 +3890,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 }
 
                 if (connectionStatus == MoonBridge.CONN_STATUS_POOR) {
+                    onPoorConnection();
                     if (prefConfig.bitrate > 5000) {
                         notificationOverlayView.setText(getResources().getString(R.string.slow_connection_msg));
                     }
@@ -3663,6 +3901,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     requestedNotificationOverlayVisibility = View.VISIBLE;
                 }
                 else if (connectionStatus == MoonBridge.CONN_STATUS_OKAY) {
+                    poorSinceMs = 0;
                     requestedNotificationOverlayVisibility = View.GONE;
                 }
 
@@ -3686,6 +3925,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 connected = true;
                 connecting = false;
                 updatePipAutoEnter();
+
+                showNetworkBitratePresetMessage();
+                startDataUsageMonitor();
 
                 // Hide the mouse cursor now after a short delay.
                 // Doing it before dismissing the spinner seems to be undone

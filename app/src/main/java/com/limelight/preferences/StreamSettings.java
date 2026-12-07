@@ -332,6 +332,44 @@ public class StreamSettings extends AppCompatActivity {
             initializePreferences();
         }
 
+        private static final int WIFI_PERMISSION_REQUEST_CODE = 0x5717;
+
+        @Override
+        public void onRequestPermissionsResult(int requestCode, @androidx.annotation.NonNull String[] permissions,
+                                               @androidx.annotation.NonNull int[] grantResults) {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+            if (requestCode == WIFI_PERMISSION_REQUEST_CODE) {
+                if (grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    addCurrentWifiAsHome();
+                }
+                else {
+                    Toast.makeText(requireContext(), R.string.home_wifi_permission_denied, Toast.LENGTH_LONG).show();
+                }
+            }
+        }
+
+        private void addCurrentWifiAsHome() {
+            String ssid = com.limelight.utils.NetworkProfileDetector.getCurrentSsid(requireContext());
+            if (ssid == null) {
+                Toast.makeText(requireContext(), R.string.home_wifi_unknown, Toast.LENGTH_LONG).show();
+                return;
+            }
+            androidx.preference.EditTextPreference listPref =
+                    findPreference(com.limelight.utils.NetworkProfileDetector.HOME_WIFI_PREF_STRING);
+            if (listPref == null) {
+                return;
+            }
+            String list = listPref.getText() != null ? listPref.getText().trim() : "";
+            for (String entry : list.split("[,\n]")) {
+                if (entry.trim().equals(ssid)) {
+                    Toast.makeText(requireContext(), getString(R.string.home_wifi_already, ssid), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
+            listPref.setText(list.isEmpty() ? ssid : list + ", " + ssid);
+            Toast.makeText(requireContext(), getString(R.string.home_wifi_added, ssid), Toast.LENGTH_SHORT).show();
+        }
+
         public void initializePreferences() {
             addPreferencesFromResource(R.xml.preferences);
             PreferenceScreen screen = getPreferenceScreen();
@@ -740,6 +778,22 @@ public class StreamSettings extends AppCompatActivity {
             });
 
             Preference _pref;
+            _pref = findPreference("pref_add_current_wifi");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M &&
+                            requireContext().checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[] {android.Manifest.permission.ACCESS_FINE_LOCATION},
+                                WIFI_PERMISSION_REQUEST_CODE);
+                    }
+                    else {
+                        addCurrentWifiAsHome();
+                    }
+                    return true;
+                });
+            }
+
             _pref = findPreference("import_keyboard_file");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {

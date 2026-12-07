@@ -1,3 +1,38 @@
+# Artemis KR (unofficial fork)
+
+> **This is an unofficial, community-modified fork of [Artemis Android](https://github.com/ClassicOldSong/moonlight-android) by ClassicOldSong.**
+> It is not affiliated with or endorsed by the Artemis, Apollo or Moonlight projects. Please report issues with these modifications here, not upstream.
+>
+> **Artemis Android의 비공식 수정판입니다.** 원작 프로젝트(Artemis / Apollo / Moonlight)와 무관하며, 이 수정판의 문제는 원작이 아닌 이 저장소에 알려 주세요.
+
+## Changes in this fork / 변경 사항 (modified 2026-12-07)
+
+- **Per-network presets (네트워크별 프리셋)**: Detects LAN / WAN / mobile data when connecting and lets you pick a settings profile (resolution, FPS, bitrate…) tagged for that network. Default preset per network, 5-second auto-select, resume keeps the previous preset.
+  연결할 때 내부망/외부망/모바일 데이터를 감지하고, 해당 네트워크로 지정한 설정 프로필(해상도·FPS·비트레이트 등)을 골라 연결합니다.
+- **Home Wi-Fi detection (집 Wi-Fi 판별)**: Registered Wi-Fi networks count as LAN even with a VPN on (needs location permission to read the Wi-Fi name).
+- **Latency-based recommendation (응답 시간 기반 추천)**: On WAN / mobile data, measures the round-trip time to the host and recommends the lowest-bitrate preset on slow connections.
+- **In-stream preset switching (스트리밍 중 프리셋 변경)**: Game menu → "Change network preset"; suggests a lower preset when the connection stays poor.
+- **Mobile data usage warning (데이터 사용량 경고)**: Warns past a configurable amount and shows the data used per stream.
+- **Profiles store only changed options (프로필 변경값만 저장)**: Profiles no longer snapshot every setting, so changes to the main settings still apply.
+- **Korean translation (한국어 번역)**: Translated the remaining untranslated settings and messages.
+- **`kr` build type**: Builds as "Artemis KR" (`com.limelight.noirkr`), installable side by side with the official app.
+
+### Building / 빌드
+
+```
+gradlew assembleNonRoot_gameKr
+```
+
+To sign the `kr` build with your own key, create a git-ignored `keystore.properties` in the project root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Never commit your keystore or its passwords.
+직접 서명하려면 프로젝트 루트에 `keystore.properties`를 만드세요 (git에서 제외됨). 서명 키와 비밀번호는 절대 커밋하지 마세요.
+
+### License / 라이선스
+
+Like the original project, this fork is licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)). All credit for the original work goes to ClassicOldSong, the Moonlight project and their contributors.
+원작과 동일하게 GPL-3.0 라이선스를 따릅니다. 원작의 저작권은 원작자와 기여자들에게 있습니다.
+
+---
+
 # Artemis Android
 
 Previously named Moonlight Noir

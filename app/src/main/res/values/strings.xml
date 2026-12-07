@@ -743,4 +743,55 @@
 
     <string name="title_checkbox_full_screen">Enable Full Screen</string>
     <string name="summary_checkbox_full_screen">Hide system bars with immersive mode</string>
+    <!-- Per-network bitrate presets -->
+    <string name="title_network_bitrate_presets">Per-network presets</string>
+    <string name="summary_network_bitrate_presets">Detect the network (LAN / WAN / mobile data) when connecting and use a settings profile for it.
+Assign networks to profiles in Profile manager → edit profile → menu → Assign networks.</string>
+    <string name="title_network_preset_picker">Choose preset when connecting</string>
+    <string name="summary_network_preset_picker">If several presets match the network, ask which one to use (the default is chosen after 5 seconds). When off, the default preset is used right away.</string>
+    <string name="network_profile_local">LAN</string>
+    <string name="network_profile_remote">WAN</string>
+    <string name="network_profile_metered">Mobile data</string>
+    <string name="network_bitrate_preset_applied">%1$s · %2$s: %3$.1f Mbps, %4$dp, %5$d FPS</string>
+    <string name="network_preset_picker_title">%1$s preset</string>
+    <string name="network_preset_none">Connect without preset (current settings)</string>
+    <string name="network_preset_connect_default">Default (%1$d)</string>
+    <string name="network_preset_resume_kept">Resuming with previous preset \'%1$s\'</string>
+    <string name="network_preset_resume_warning">This app is still running. Choosing a preset with a different resolution may not change the host display as expected.</string>
+    <string name="network_tags_menu">Assign networks</string>
+    <string name="network_tags_title">Use this profile as a preset on</string>
+    <string name="network_tags_use_local">LAN</string>
+    <string name="network_tags_use_remote">WAN</string>
+    <string name="network_tags_use_metered">Mobile data</string>
+    <string name="network_tags_default_local">Default preset on LAN</string>
+    <string name="network_tags_default_remote">Default preset on WAN</string>
+    <string name="network_tags_default_metered">Default preset on mobile data</string>
+    <string name="network_tags_save_hint">Save the profile to apply</string>
+    <string name="network_preset_description">%1$.1f Mbps · %2$dp · %3$d FPS</string>
+    <string name="network_preset_connect_recommended">Recommended (%1$d)</string>
+    <string name="network_preset_recommended">recommended</string>
+    <string name="network_preset_rtt">%1$d ms</string>
+    <string name="network_preset_no_other">No other presets for this network</string>
+    <string name="network_preset_keep">Keep current</string>
+    <string name="network_preset_switching">Reconnecting with preset \'%1$s\'</string>
+    <string name="game_menu_switch_preset">Change network preset</string>
+    <string name="poor_connection_suggest">The connection has been poor for a while. Reconnect with a lower preset?</string>
+    <string name="data_usage_warning">%1$s of mobile data used</string>
+    <string name="data_usage_session">Data used by this stream: %1$s</string>
+    <string name="title_home_wifi">Home Wi-Fi names</string>
+    <string name="summary_home_wifi">While connected to one of these Wi-Fi networks, the network is treated as LAN even with a VPN on. Separate multiple names with commas.</string>
+    <string name="title_add_current_wifi">Register current Wi-Fi as home</string>
+    <string name="summary_add_current_wifi">Requires the location permission to read the Wi-Fi name</string>
+    <string name="home_wifi_permission_denied">Without the location permission the Wi-Fi name can\'t be read</string>
+    <string name="home_wifi_unknown">Couldn\'t read the Wi-Fi name. Check that Wi-Fi and location services are on.</string>
+    <string name="home_wifi_already">\'%1$s\' is already registered</string>
+    <string name="home_wifi_added">Registered \'%1$s\' as home Wi-Fi</string>
+    <string name="title_data_warning">Mobile data usage warning</string>
+    <string name="summary_data_warning">When streaming over mobile data, warn past this amount and suggest a lower preset</string>
+    <string name="data_warning_off">Off</string>
+    <string name="title_remote_fps">FPS on WAN</string>
+    <string name="summary_remote_fps">Frame rate used when connecting from outside your home network over Wi-Fi or a VPN</string>
+    <string name="title_metered_fps">FPS on mobile data</string>
+    <string name="summary_metered_fps">Frame rate used on mobile data (metered networks)</string>
+    <string name="network_fps_same">Same as main FPS</string>
 </resources>

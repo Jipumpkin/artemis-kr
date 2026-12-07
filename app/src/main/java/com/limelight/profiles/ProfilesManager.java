@@ -34,6 +34,9 @@ public class ProfilesManager {
 
     private final Map<UUID, SettingsProfile> profiles = new LinkedHashMap<>();
     private UUID activeProfileId;
+    // Per-stream override of the active profile (network presets). Not persisted.
+    private boolean sessionOverride;
+    private UUID sessionProfileId;
     private final List<ProfileChangeListener> listeners = new ArrayList<>();
     private Context appContext; // Application context for auto-save
 
@@ -161,6 +164,62 @@ public class ProfilesManager {
         saveIfPossible();
     }
 
+    public SettingsProfile getProfile(UUID uuid) {
+        return uuid == null ? null : profiles.get(uuid);
+    }
+
+    /**
+     * Profiles tagged for the given network, in list order.
+     */
+    public List<SettingsProfile> getPresetsForNetwork(int networkProfile) {
+        List<SettingsProfile> result = new ArrayList<>();
+        for (SettingsProfile p : profiles.values()) {
+            if (p.isForNetwork(networkProfile)) {
+                result.add(p);
+            }
+        }
+        return result;
+    }
+
+    public SettingsProfile getDefaultPresetForNetwork(int networkProfile) {
+        for (SettingsProfile p : profiles.values()) {
+            if (p.isForNetwork(networkProfile) && p.isDefaultForNetwork(networkProfile)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Updates the network tags of a profile. A network can only have one default preset,
+     * so the default bits are removed from every other profile.
+     */
+    public void setNetworkTags(SettingsProfile profile, int networkMask, int defaultMask) {
+        defaultMask &= networkMask;
+        for (SettingsProfile p : profiles.values()) {
+            if (!p.getUuid().equals(profile.getUuid())) {
+                p.setDefaultNetworkMask(p.getDefaultNetworkMask() & ~defaultMask);
+            }
+        }
+        profile.setNetworkMask(networkMask);
+        profile.setDefaultNetworkMask(defaultMask);
+    }
+
+    /**
+     * Use the given profile for the current stream instead of the active profile.
+     */
+    public void setSessionProfile(UUID uuid) {
+        sessionOverride = true;
+        sessionProfileId = uuid;
+    }
+
+    public void clearSessionProfile(UUID uuid) {
+        if (sessionOverride && (uuid == null ? sessionProfileId == null : uuid.equals(sessionProfileId))) {
+            sessionOverride = false;
+            sessionProfileId = null;
+        }
+    }
+
     public SettingsProfile getActive() {
         return activeProfileId == null ? null : profiles.get(activeProfileId);
     }
@@ -199,11 +258,22 @@ public class ProfilesManager {
      */
     public SharedPreferences getOverlayingSharedPreferences(Context context) {
         SharedPreferences base = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
-        SettingsProfile active = getActive();
+        SettingsProfile active = sessionOverride ? profiles.get(sessionProfileId) : getActive();
         if (active == null || active.getOptions() == null) {
             return base;
         }
         return new OverlaySharedPreferences(base, active.getOptions());
+    }
+
+    /**
+     * Returns a SharedPreferences that overlays the given profile's options on top of the real prefs.
+     */
+    public SharedPreferences getOverlayingSharedPreferences(Context context, SettingsProfile profile) {
+        SharedPreferences base = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
+        if (profile == null || profile.getOptions() == null) {
+            return base;
+        }
+        return new OverlaySharedPreferences(base, profile.getOptions());
     }
 
     /**

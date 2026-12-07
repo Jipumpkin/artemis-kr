@@ -44,8 +44,17 @@ public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.Profil
         SettingsProfile activeProfile = profilesManager.getActive();
 
         holder.profileName.setText(profile.getName());
-        holder.profileTimestamp.setText(DateUtils.getRelativeTimeSpanString(
-            profile.getModifiedUtc(), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS));
+        CharSequence timestamp = DateUtils.getRelativeTimeSpanString(
+            profile.getModifiedUtc(), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);
+        StringBuilder tags = new StringBuilder();
+        for (int net = 0; net < 3; net++) {
+            if (profile.isForNetwork(net)) {
+                if (tags.length() > 0) tags.append(", ");
+                tags.append(com.limelight.utils.NetworkPresetPicker.getNetworkName(context, net));
+                if (profile.isDefaultForNetwork(net)) tags.append(" \u2B50");
+            }
+        }
+        holder.profileTimestamp.setText(tags.length() > 0 ? timestamp + " \u00B7 " + tags : timestamp);
 
         boolean isActive = activeProfile != null && activeProfile.getUuid().equals(profile.getUuid());
         holder.profileActive.setChecked(isActive);

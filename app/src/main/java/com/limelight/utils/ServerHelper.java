@@ -93,6 +93,12 @@ public class ServerHelper {
     public static Intent createStartIntent(Activity parent, NvApp app, ComputerDetails computer,
                                            ComputerManagerService.ComputerManagerBinder managerBinder,
                                            boolean withVDisplay) {
+        return createStartIntent(parent, app, computer, managerBinder, withVDisplay, null);
+    }
+
+    public static Intent createStartIntent(Activity parent, NvApp app, ComputerDetails computer,
+                                           ComputerManagerService.ComputerManagerBinder managerBinder,
+                                           boolean withVDisplay, android.os.Bundle extraGameExtras) {
         Intent gameIntent = null;
         PreferenceConfiguration prefConfig = PreferenceConfiguration.readPreferences(parent);
         // Try to add secondary DisplayContext if supported and connected
@@ -114,6 +120,9 @@ public class ServerHelper {
         gameIntent.putExtra(Game.EXTRA_PC_NAME, computer.name);
         gameIntent.putExtra(Game.EXTRA_VDISPLAY, withVDisplay);
         gameIntent.putExtra(Game.EXTRA_SERVER_COMMANDS, (ArrayList<String>) computer.serverCommands);
+        if (extraGameExtras != null) {
+            gameIntent.putExtras(extraGameExtras);
+        }
 
         try {
             if (computer.serverCert != null) {
@@ -147,6 +156,15 @@ public class ServerHelper {
     ) {
         if (computer.state == ComputerDetails.State.OFFLINE || computer.activeAddress == null) {
             Toast.makeText(parent, parent.getString(R.string.pair_pc_offline), Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (NetworkPresetPicker.isEnabled(parent)) {
+            // Pick a per-network preset (LAN / WAN / mobile data) before starting the stream
+            NetworkPresetPicker.pick(parent, app, computer, extras -> {
+                Intent intent = createStartIntent(parent, app, computer, managerBinder, withVDisplay, extras);
+                parent.startActivity(intent);
+            });
             return;
         }
 

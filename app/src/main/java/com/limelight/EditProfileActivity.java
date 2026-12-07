@@ -34,6 +34,8 @@ public class EditProfileActivity extends AppCompatActivity {
     private InMemorySharedPreferences inMemoryPrefs;
     private ProfilePreferenceFragment prefsFragment;
     private String pendingProfileName; // Holds new name for unsaved profiles
+    private int pendingNetworkMask;       // Per-network preset tags (applied on save)
+    private int pendingDefaultNetworkMask;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,7 +64,15 @@ public class EditProfileActivity extends AppCompatActivity {
 
             if (currentProfile != null) {
                 setTitle(getString(R.string.profile_manager_edit_profile) + currentProfile.getName());
-                inMemoryPrefs = new InMemorySharedPreferences(currentProfile.getOptions());
+                pendingNetworkMask = currentProfile.getNetworkMask();
+                pendingDefaultNetworkMask = currentProfile.getDefaultNetworkMask();
+                // Profiles only store the options that differ from the main settings,
+                // so show the main settings with the profile's changes applied on top
+                Map<String, Object> merged = new HashMap<>(PreferenceManager.getDefaultSharedPreferences(this).getAll());
+                if (currentProfile.getOptions() != null) {
+                    merged.putAll(currentProfile.getOptions());
+                }
+                inMemoryPrefs = new InMemorySharedPreferences(merged);
             } else {
                 Toast.makeText(this, R.string.profile_manager_profile_not_found, Toast.LENGTH_SHORT).show();
                 finish();
@@ -104,6 +114,9 @@ public class EditProfileActivity extends AppCompatActivity {
         } else if (id == R.id.action_rename) {
             showRenameDialog();
             return true;
+        } else if (id == R.id.action_network_tags) {
+            showNetworkTagsDialog();
+            return true;
         }
 
         return super.onOptionsItemSelected(item);
@@ -117,8 +130,9 @@ public class EditProfileActivity extends AppCompatActivity {
     }
 
     private void saveProfile() {
-        // Get the profile options from our in-memory prefs
-        Map<String, Object> profileOptions = new HashMap<>(inMemoryPrefs.getAll());
+        // Only keep the options that differ from the main settings, so later changes to the
+        // main settings still apply to everything the profile doesn't override
+        Map<String, Object> profileOptions = diffFromMainSettings(inMemoryPrefs.getAll());
 
         String displayName;
 
@@ -127,6 +141,7 @@ public class EditProfileActivity extends AppCompatActivity {
             currentProfile.setOptions(profileOptions);
             currentProfile.setModifiedUtc(System.currentTimeMillis());
             displayName = currentProfile.getName();
+            ProfilesManager.getInstance().setNetworkTags(currentProfile, pendingNetworkMask, pendingDefaultNetworkMask);
             ProfilesManager.getInstance().update(currentProfile);
         } else {
             // Create new profile
@@ -143,6 +158,7 @@ public class EditProfileActivity extends AppCompatActivity {
                 profileOptions
             );
             displayName = profileName;
+            ProfilesManager.getInstance().setNetworkTags(newProfile, pendingNetworkMask, pendingDefaultNetworkMask);
             ProfilesManager.getInstance().add(newProfile);
         }
 
@@ -156,6 +172,74 @@ public class EditProfileActivity extends AppCompatActivity {
         }
 
         finish();
+    }
+
+    private Map<String, Object> diffFromMainSettings(Map<String, ?> options) {
+        Map<String, ?> base = PreferenceManager.getDefaultSharedPreferences(this).getAll();
+        Map<String, Object> patch = new HashMap<>();
+        for (Map.Entry<String, ?> entry : options.entrySet()) {
+            Object value = entry.getValue();
+            if (value == null) {
+                continue;
+            }
+            Object baseValue = base.get(entry.getKey());
+            if (!sameValue(baseValue, value)) {
+                patch.put(entry.getKey(), value);
+            }
+        }
+        return patch;
+    }
+
+    private static boolean sameValue(Object a, Object b) {
+        if (a == null || b == null) {
+            return a == b;
+        }
+        // Profiles loaded from JSON store numbers as Double
+        if (a instanceof Number && b instanceof Number) {
+            return ((Number) a).doubleValue() == ((Number) b).doubleValue();
+        }
+        // ...and string sets as lists
+        if (a instanceof java.util.Collection && b instanceof java.util.Collection) {
+            return new java.util.HashSet<Object>((java.util.Collection<?>) a)
+                    .equals(new java.util.HashSet<Object>((java.util.Collection<?>) b));
+        }
+        return a.equals(b);
+    }
+
+    private void showNetworkTagsDialog() {
+        // Items 0-2: use on LAN / WAN / mobile data, items 3-5: default preset for that network
+        final boolean[] checked = new boolean[6];
+        for (int i = 0; i < 3; i++) {
+            checked[i] = (pendingNetworkMask & (1 << i)) != 0;
+            checked[i + 3] = (pendingDefaultNetworkMask & (1 << i)) != 0;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.network_tags_title)
+                .setMultiChoiceItems(R.array.network_tags_items, checked, (dialog, which, isChecked) -> {
+                    checked[which] = isChecked;
+                    AlertDialog d = (AlertDialog) dialog;
+                    if (which >= 3 && isChecked && !checked[which - 3]) {
+                        // A default preset must also be used on that network
+                        checked[which - 3] = true;
+                        d.getListView().setItemChecked(which - 3, true);
+                    }
+                    else if (which < 3 && !isChecked && checked[which + 3]) {
+                        checked[which + 3] = false;
+                        d.getListView().setItemChecked(which + 3, false);
+                    }
+                })
+                .setPositiveButton("OK", (dialog, which) -> {
+                    pendingNetworkMask = 0;
+                    pendingDefaultNetworkMask = 0;
+                    for (int i = 0; i < 3; i++) {
+                        if (checked[i]) pendingNetworkMask |= 1 << i;
+                        if (checked[i + 3]) pendingDefaultNetworkMask |= 1 << i;
+                    }
+                    Toast.makeText(this, R.string.network_tags_save_hint, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
     }
 
     private void showRenameDialog() {
@@ -296,6 +380,19 @@ public class EditProfileActivity extends AppCompatActivity {
             _pref = findPreference("option_help_custom_keys");
             if (_pref != null) {
                 _pref.setVisible(false);
+            }
+
+            // Network preset options are global, not per profile
+            for (String key : new String[] {
+                    PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING,
+                    PreferenceConfiguration.NETWORK_PRESET_PICKER_PREF_STRING,
+                    com.limelight.utils.NetworkProfileDetector.HOME_WIFI_PREF_STRING,
+                    "pref_add_current_wifi",
+                    com.limelight.Game.DATA_WARNING_PREF_STRING}) {
+                _pref = findPreference(key);
+                if (_pref != null) {
+                    _pref.setVisible(false);
+                }
             }
 
             // Highlight changed preferences

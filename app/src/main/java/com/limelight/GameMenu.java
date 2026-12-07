@@ -292,6 +292,10 @@ public class GameMenu implements Game.GameMenuCallbacks {
 
         options.add(new MenuOption(getString(R.string.game_menu_quit_session), game::quit));
 
+        if (game.canSwitchNetworkPreset()) {
+            options.add(new MenuOption(getString(R.string.game_menu_switch_preset), game::showPresetSwitchDialog));
+        }
+
         options.add(new MenuOption(getString(R.string.game_menu_upload_clipboard), true,
                 () -> game.sendClipboard(true)));
 

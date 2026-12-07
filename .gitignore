@@ -47,3 +47,7 @@ app/.externalNativeBuild/
 
 # agent files
 AGENTS.md
+# Artemis KR signing
+keystore.properties
+*.jks
+*.keystore
