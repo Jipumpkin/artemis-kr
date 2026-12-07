@@ -169,6 +169,10 @@ public class PreferenceDetails {
         else if (preference instanceof SeekBarPreference) {
             value = ((SeekBarPreference) preference).getDisplayValue();
         }
+        else if (PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING.equals(preference.getKey())) {
+            String text = ((androidx.preference.EditTextPreference) preference).getText();
+            value = text != null && !text.trim().isEmpty() ? text : null;
+        }
         else if (NETWORK_HOME_WIFI_KEY.equals(preference.getKey())) {
             String text = ((androidx.preference.EditTextPreference) preference).getText();
             value = text != null && !text.trim().isEmpty() ? text : null;
@@ -181,7 +185,11 @@ public class PreferenceDetails {
             return;
         }
         TextView summary = (TextView) view;
-        String line = summary.getContext().getString(R.string.preference_current_value, value);
+        // Taken over by the network presets: say so, and show the value as the fallback only
+        boolean presetControlled = !preference.isEnabled()
+                && java.util.Arrays.asList(PreferenceConfiguration.NETWORK_PRESET_CONTROLLED_PREFS).contains(preference.getKey());
+        String line = summary.getContext().getString(
+                presetControlled ? R.string.preference_value_preset_override : R.string.preference_current_value, value);
         CharSequence current = summary.getText();
         android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder();
         if (current != null && current.length() > 0) {
@@ -189,8 +197,8 @@ public class PreferenceDetails {
         }
         int start = text.length();
         text.append(line);
-        // The current value stands out in the accent color
-        text.setSpan(new android.text.style.ForegroundColorSpan(SettingsStyler.getAccentColor(summary.getContext())),
+        // The current value stands out in the accent color (not when the setting doesn't apply)
+        if (!presetControlled) text.setSpan(new android.text.style.ForegroundColorSpan(SettingsStyler.getAccentColor(summary.getContext())),
                 start, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
                 start, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

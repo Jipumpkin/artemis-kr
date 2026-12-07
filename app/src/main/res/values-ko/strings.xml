@@ -423,8 +423,8 @@
     <string name="summary_quit_dialog">켜면 스트리밍 화면에서 물리 뒤로 버튼을 눌렀을 때 관련 옵션을 표시합니다!\n소프트 키보드, 성능 정보, 터치 모드 전환, 특수 키 보내기</string>
     <string name="title_floating_button">플로팅 버튼</string>
     <string name="summary_floating_button">플로팅 버튼을 사용합니다</string>
-    <string name="dialog_custom_resolution">해상도를 설정한 뒤 설정 화면을 나가야 적용됩니다!</string>
-    <string name="summary_custom_resolution">x로 구분해 사용자 지정 해상도를 추가합니다. 특이한 해상도는 동작하지 않을 수 있습니다.\n예: 1920x1080\n기기 기본 해상도가 아니면 노치 영역까지 채우지 않을 수 있습니다. 화면비가 같다면 화면 맞춤 방식을 늘이기로 바꿔 전체 화면을 채울 수 있습니다</string>
+    <string name="dialog_custom_resolution">가로x세로 형식으로 입력합니다. 여러 개는 쉼표로 구분합니다.\n예: 1920x1080, 2560x1600</string>
+    <string name="summary_custom_resolution">해상도 목록에 해상도를 추가합니다. 여러 개는 쉼표로 구분합니다. 예: 1920x1080, 2560x1600\n특이한 해상도는 동작하지 않을 수 있습니다.</string>
     <string name="title_custom_resolution">사용자 지정 해상도</string>
     <string name="title_auto_orientation">자동 방향</string>
     <string name="summary_auto_orientation">스트리밍을 시작할 때의 기기 방향에 맞춰 스트리밍 화면을 표시합니다.</string>
@@ -717,9 +717,11 @@
     <string name="category_expand_short">고급 설정 표시</string>
     <string name="category_collapse">고급 설정 숨기기</string>
     <string name="preference_current_value">현재: %1$s</string>
+    <string name="preference_value_preset_override">네트워크별 프리셋이 정합니다 · 프리셋이 없을 때: %1$s</string>
+    <string name="custom_resolution_invalid">%1$s: 올바른 해상도가 아닙니다. 1920x1080처럼 가로x세로로 입력하세요.</string>
     <string name="preference_info_description" formatted="false">자세한 설명</string>
     <string name="detail_resolution" formatted="false">PC(호스트)에 요청하는 스트리밍 영상의 해상도입니다.\n\n• 높을수록 선명하지만, PC의 인코딩 부담과 필요한 비트레이트, 이 기기의 디코딩 부담이 함께 커집니다.\n• 네이티브 항목은 이 기기 화면과 같은 해상도라 1:1로 가장 선명하게 표시됩니다.\n• 기기 화면과 비율이 다르면 화면 맞춤 방식에 따라 여백이 생기거나 잘리거나 늘어납니다.\n• 가상 디스플레이를 쓰면 PC가 이 해상도로 가상 모니터를 만들기 때문에, PC 모니터 해상도와 상관없이 이 해상도 그대로 스트리밍됩니다.\n\n목록에 없는 해상도는 바로 아래 사용자 지정 해상도에서 추가할 수 있습니다.</string>
-    <string name="detail_custom_resolution" formatted="false">목록에 없는 해상도를 가로x세로 형식으로 추가합니다. 예: 2560x1600\n\n• 입력한 해상도는 해상도 목록에 사용자 지정 항목으로 추가됩니다. 실제로 쓰려면 해상도 목록에서 그 항목을 골라야 합니다.\n• 태블릿처럼 16:10 화면이거나, 노치나 둥근 모서리를 피해 원하는 크기로 맞추고 싶을 때 유용합니다.\n• 너무 특이한 해상도는 PC의 GPU 인코더가 지원하지 않아 연결에 실패할 수 있습니다. 가로세로를 8의 배수로 맞추면 안전합니다.</string>
+    <string name="detail_custom_resolution" formatted="false">목록에 없는 해상도를 가로x세로 형식으로 추가합니다. 여러 개는 쉼표로 구분합니다. 예: 1920x1080, 2560x1600\n\n• 입력한 해상도는 각각 해상도 목록에 사용자 지정 항목으로 추가됩니다. 실제로 쓰려면 해상도 목록에서 그 항목을 골라야 합니다.\n• 태블릿처럼 16:10 화면이거나, 노치나 둥근 모서리를 피해 원하는 크기로 맞추고 싶을 때 유용합니다.\n• 너무 특이한 해상도는 PC의 GPU 인코더가 지원하지 않아 연결에 실패할 수 있습니다. 가로세로를 8의 배수로 맞추면 안전합니다.</string>
     <string name="detail_fps" formatted="false">PC가 1초에 보내는 영상 프레임 수입니다.\n\n• 높을수록 움직임이 부드럽고 입력 반응도 빨라지지만, 비트레이트와 PC 부하, 기기 디코딩 부담이 늘어납니다.\n• 이 기기 화면 주사율보다 높은 값은 기본적으로 숨겨집니다. 고급 설정의 모든 프레임 속도 잠금 해제를 켜면 표시됩니다.\n• 기기 화면의 주사율은 앱이 이 FPS에 맞춰 자동으로 고릅니다.\n\nFPS 설정과 주사율 직접 지정의 차이\n• FPS 설정: 30, 60, 90, 120처럼 정해진 값 중에서 스트리밍 FPS를 고릅니다.\n• 주사율 직접 지정: 59.94나 72처럼 목록에 없는 값을 이 FPS 목록에 추가하는 기능입니다. 추가한 뒤 이 목록에서 골라야 적용됩니다.\n둘 다 스트리밍 FPS를 정하는 설정이고, 이 기기 화면의 주사율을 직접 바꾸는 설정은 아닙니다.</string>
     <string name="detail_custom_refresh_rate" formatted="false">FPS 목록에 없는 프레임 레이트를 직접 추가합니다. 예: 59.94, 72, 144\n\n• 입력한 값은 FPS 설정 목록에 사용자 지정 항목으로 추가됩니다. 실제로 쓰려면 FPS 목록에서 그 항목을 골라야 합니다.\n• 주 용도는 TV나 모니터가 59.94Hz처럼 소수점 주사율을 쓸 때, PC의 가상 디스플레이를 같은 주사율로 만들어 미세한 끊김(저더)을 줄이는 것입니다.\n• 소수점 값은 Apollo 계열 호스트(Apollo, Vibepollo)만 제대로 처리합니다. Sunshine 등 다른 호스트에서는 정수 값을 쓰세요.\n• 이 기기 화면의 주사율을 바꾸는 설정이 아닙니다.</string>
     <string name="detail_bitrate" formatted="false">1초에 보내는 영상 데이터 양(Mbps)입니다.\n\n• 높을수록 화질이 좋아지지만, 네트워크가 감당하지 못하면 끊김, 지연, 화면 깨짐이 생깁니다.\n• 대략적인 참고 값(60FPS): 720p 10~15, 1080p 20~30, 1440p 40~60, 4K 80~150Mbps\n• HEVC와 AV1은 H.264보다 같은 화질을 더 낮은 비트레이트로 낼 수 있습니다.\n• 설정 창에서 숫자를 누르면 직접 입력할 수 있습니다(최대 1000Mbps).\n• 네트워크별 프리셋이 적용되면 프리셋의 비트레이트가 우선합니다.</string>

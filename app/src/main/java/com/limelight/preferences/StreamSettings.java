@@ -331,6 +331,35 @@ public class StreamSettings extends AppCompatActivity {
         @Override
         public void onCreatePreferences(Bundle bundle, String s) {
             initializePreferences();
+            // Only the main settings: a profile is itself a preset and keeps its own values
+            if (getClass() == SettingsFragment.class) {
+                setupNetworkPresetLock();
+            }
+        }
+
+        /**
+         * With network presets on, resolution, FPS and bitrate come from the preset of the
+         * network, so the main values are shown disabled.
+         */
+        private void setupNetworkPresetLock() {
+            CheckBoxPreference presets = findPreference(PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING);
+            if (presets == null) {
+                return;
+            }
+            applyNetworkPresetLock(presets.isChecked());
+            presets.setOnPreferenceChangeListener((preference, newValue) -> {
+                applyNetworkPresetLock((Boolean) newValue);
+                return true;
+            });
+        }
+
+        private void applyNetworkPresetLock(boolean presetsOn) {
+            for (String key : PreferenceConfiguration.NETWORK_PRESET_CONTROLLED_PREFS) {
+                Preference pref = findPreference(key);
+                if (pref != null) {
+                    pref.setEnabled(!presetsOn);
+                }
+            }
         }
 
         @Override
@@ -500,17 +529,9 @@ public class StreamSettings extends AppCompatActivity {
                 category_gamepad_settings.removePreference(findPreference("seekbar_vibrate_fallback_strength"));
             }
 
-            // Check custom resolution
-            String customResStr = prevPrefConfig.customResolution;
-            if(customResStr != null && !customResStr.isEmpty()){
-                String[] resolutionSegments = customResStr.split("x");
-                if(resolutionSegments.length == 2){
-                    try {
-                        addNativeResolutionEntries(Integer.parseInt(resolutionSegments[0]), Integer.parseInt(resolutionSegments[1]), false, true);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                }
+            // Custom resolutions (several can be given, separated by commas)
+            for (int[] size : PreferenceConfiguration.parseCustomResolutions(prevPrefConfig.customResolution)) {
+                addNativeResolutionEntries(size[0], size[1], false, true);
             }
             
             // Check custom refresh rate
@@ -951,40 +972,32 @@ public class StreamSettings extends AppCompatActivity {
             if (resolutionEditPref != null) {
                 resolutionEditPref.setOnBindEditTextListener((EditText editText) -> {
                     editText.setInputType(InputType.TYPE_CLASS_TEXT);
-                    editText.setFilters(new InputFilter[]{new InputFilter.LengthFilter(11)});
+                    editText.setFilters(new InputFilter[]{new InputFilter.LengthFilter(200)});
+                    editText.setHint("1920x1080, 2560x1600");
                 });
 
                 resolutionEditPref.setOnPreferenceChangeListener((preference, newValue) -> {
-                    String value = (String) newValue;
-                    if (TextUtils.isEmpty(value)) {
-                        Toast.makeText(getActivity(), getString(R.string.pref_enter_value_0_9999), Toast.LENGTH_SHORT).show();
-                        return false;
-                    }
-
-                    // Verify format: [width]x[height]
-                    String[] resolutionSegments = value.split("x");
-                    if (resolutionSegments.length != 2) {
-                        Toast.makeText(getActivity(), getString(R.string.pref_error_occurred), Toast.LENGTH_SHORT).show();
-                        return false;
-                    }
-
-                    try {
-                        int width = Integer.parseInt(resolutionSegments[0]);
-                        int height = Integer.parseInt(resolutionSegments[1]);
-                        
-                        if (width <= 0 || height <= 0) {
-                            Toast.makeText(getActivity(), getString(R.string.pref_error_occurred), Toast.LENGTH_SHORT).show();
-                            return false;
+                    String value = ((String) newValue).trim();
+                    // Empty removes all custom resolutions
+                    if (!value.isEmpty()) {
+                        // Every entry must be [width]x[height]
+                        for (String entry : PreferenceConfiguration.splitCustomResolutions(value)) {
+                            if (PreferenceConfiguration.parseCustomResolution(entry) == null) {
+                                Toast.makeText(getActivity(), getString(R.string.custom_resolution_invalid, entry), Toast.LENGTH_LONG).show();
+                                return false;
+                            }
                         }
-
-                        // Save the value and reload settings
-                        editAndReload(PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING, value);
-
-                        return true;
-                    } catch (NumberFormatException e) {
-                        Toast.makeText(getActivity(), getString(R.string.pref_error_occurred), Toast.LENGTH_SHORT).show();
-                        return false;
+                        StringBuilder normalized = new StringBuilder();
+                        for (int[] size : PreferenceConfiguration.parseCustomResolutions(value)) {
+                            if (normalized.length() > 0) normalized.append(", ");
+                            normalized.append(size[0]).append('x').append(size[1]);
+                        }
+                        value = normalized.toString();
                     }
+
+                    // Save the value and reload settings so the resolution list gets the new entries
+                    editAndReload(PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING, value);
+                    return false;
                 });
             }
 

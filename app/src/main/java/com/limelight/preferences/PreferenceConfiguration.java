@@ -45,6 +45,57 @@ public class PreferenceConfiguration {
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
     private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
     public static final String NETWORK_PRESETS_PREF_STRING = "checkbox_network_bitrate_presets";
+    // Main settings that the network presets take over
+    /**
+     * The entries of the custom resolution setting, e.g. "1920x1080, 2560x1600".
+     */
+    public static java.util.List<String> splitCustomResolutions(String value) {
+        java.util.List<String> entries = new java.util.ArrayList<>();
+        if (value == null) {
+            return entries;
+        }
+        for (String entry : value.split("[,;\\n]")) {
+            if (!entry.trim().isEmpty()) {
+                entries.add(entry.trim());
+            }
+        }
+        return entries;
+    }
+
+    /**
+     * Width and height of one entry such as "2560x1600", or null if it isn't valid.
+     */
+    public static int[] parseCustomResolution(String entry) {
+        String[] parts = entry.replace(" ", "").toLowerCase(java.util.Locale.ROOT).replace('\u00d7', 'x').split("x");
+        if (parts.length != 2) {
+            return null;
+        }
+        try {
+            int width = Integer.parseInt(parts[0]);
+            int height = Integer.parseInt(parts[1]);
+            return width > 0 && height > 0 && width <= 16384 && height <= 16384 ? new int[] {width, height} : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
+     * All valid custom resolutions, without duplicates.
+     */
+    public static java.util.List<int[]> parseCustomResolutions(String value) {
+        java.util.List<int[]> sizes = new java.util.ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String entry : splitCustomResolutions(value)) {
+            int[] size = parseCustomResolution(entry);
+            if (size != null && seen.add(size[0] + "x" + size[1])) {
+                sizes.add(size);
+            }
+        }
+        return sizes;
+    }
+
+    public static final String[] NETWORK_PRESET_CONTROLLED_PREFS = {
+            "list_resolution", "list_fps", "seekbar_bitrate_kbps", "seekbar_metered_bitrate_kbps"};
     public static final String NETWORK_PRESET_PICKER_PREF_STRING = "checkbox_network_preset_picker";
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
     private static final String ENFORCE_DISPLAY_MODE_PREF_STRING = "checkbox_enforce_display_mode";
