@@ -111,9 +111,6 @@ public class EditProfileActivity extends AppCompatActivity {
         } else if (id == R.id.action_save) {
             saveProfile();
             return true;
-        } else if (id == R.id.action_rename) {
-            showRenameDialog();
-            return true;
         }
 
         return super.onOptionsItemSelected(item);
@@ -254,7 +251,30 @@ public class EditProfileActivity extends AppCompatActivity {
         pref.setSummary(summary);
     }
 
-    private void showRenameDialog() {
+    static final String PROFILE_NAME_PREF = "pref_profile_name";
+
+    /**
+     * Name used when saving: the current name, the typed one, or a numbered default.
+     */
+    private String effectiveName() {
+        if (currentProfile != null) return currentProfile.getName();
+        String name = pendingProfileName != null ? pendingProfileName.trim() : "";
+        return !name.isEmpty() ? name
+                : getString(R.string.profile_manager_profile) + (ProfilesManager.getInstance().getProfiles().size() + 1);
+    }
+
+    /**
+     * Shows the name under the setting, like the current value of the other settings.
+     */
+    void bindNamePreference(Preference pref) {
+        if (pref == null) return;
+        pref.getExtras().putString("current_value", effectiveName());
+        CharSequence summary = pref.getSummary();
+        pref.setSummary("");
+        pref.setSummary(summary);
+    }
+
+    void showRenameDialog() {
         final android.widget.EditText input = new android.widget.EditText(this);
         String initial = currentProfile != null ? currentProfile.getName() : (pendingProfileName != null ? pendingProfileName : "");
         input.setText(initial);
@@ -279,6 +299,7 @@ public class EditProfileActivity extends AppCompatActivity {
                         pendingProfileName = newName;
                         setTitle(getString(R.string.profile_manager_new_profile_with, newName));
                     }
+                    bindNamePreference(prefsFragment.findPreference(PROFILE_NAME_PREF));
                 })
                 .setNegativeButton(getString(R.string.cancel), null)
                 .show();
@@ -398,6 +419,14 @@ public class EditProfileActivity extends AppCompatActivity {
             _pref = findPreference("category_profile_network");
             if (_pref != null) {
                 _pref.setVisible(true);
+            }
+            _pref = findPreference(PROFILE_NAME_PREF);
+            if (_pref != null) {
+                act.bindNamePreference(_pref);
+                _pref.setOnPreferenceClickListener(p -> {
+                    act.showRenameDialog();
+                    return true;
+                });
             }
             _pref = findPreference(PROFILE_NETWORK_PREF);
             if (_pref != null) {

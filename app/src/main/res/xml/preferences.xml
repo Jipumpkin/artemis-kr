@@ -11,6 +11,11 @@
         app:isPreferenceVisible="false"
         app:iconSpaceReserved="false">
         <Preference
+            android:key="pref_profile_name"
+            android:persistent="false"
+            android:title="@string/title_profile_name"
+            app:iconSpaceReserved="false" />
+        <Preference
             android:key="pref_profile_network"
             android:persistent="false"
             android:summary="@string/summary_profile_network"

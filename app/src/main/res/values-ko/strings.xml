@@ -851,4 +851,5 @@
     <string name="title_profile_network">프로필 카테고리</string>
     <string name="summary_profile_network">이 프로필을 쓸 네트워크를 고릅니다.\n강제 적용으로 만든 프로필은 프로필 목록에서 선택하면 네트워크와 관계없이 쓰입니다.</string>
     <string name="summary_category_video_fallback">네트워크별 프리셋 사용 중: 연결한 네트워크에 프리셋이 없으면 아래 값이 쓰입니다.</string>
+    <string name="title_profile_name">프로필 이름</string>
 </resources>
