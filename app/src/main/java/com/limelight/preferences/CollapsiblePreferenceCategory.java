@@ -35,10 +35,12 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
 
     private final int collapsedCount;
     private final List<Preference> hiddenByCollapse = new ArrayList<>();
+    // "Show N more" and "Show less" are two rows, so switching between them is part of the same
+    // list update as the rows shown or hidden (changing one row's text would be a separate update
+    // that interrupts the animation)
     private Preference toggle;
+    private Preference collapseToggle;
     private boolean expanded;
-    // The category expanded or collapsed last, so the list animation can tell its rows apart
-    private static java.lang.ref.WeakReference<CollapsiblePreferenceCategory> lastToggled;
 
     public CollapsiblePreferenceCategory(@NonNull Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -58,17 +60,24 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
         if (countVisibleItems() <= collapsedCount) {
             return;
         }
-        toggle = new Preference(getContext());
-        toggle.setKey("collapse_toggle_" + getKey());
-        toggle.setPersistent(false);
-        toggle.setIconSpaceReserved(false);
-        toggle.setOrder(Integer.MAX_VALUE);
-        toggle.setOnPreferenceClickListener(p -> {
-            setExpanded(!expanded);
+        toggle = createToggle("collapse_toggle_" + getKey(), true);
+        collapseToggle = createToggle("collapse_toggle_" + getKey() + "_less", false);
+        collapseToggle.setTitle(R.string.category_collapse);
+        applyState(expandedKeys.contains(getKey()));
+    }
+
+    private Preference createToggle(String key, boolean expand) {
+        Preference row = new Preference(getContext());
+        row.setKey(key);
+        row.setPersistent(false);
+        row.setIconSpaceReserved(false);
+        row.setOrder(Integer.MAX_VALUE);
+        row.setOnPreferenceClickListener(p -> {
+            setExpanded(expand);
             return true;
         });
-        addPreference(toggle);
-        applyState(expandedKeys.contains(getKey()));
+        addPreference(row);
+        return row;
     }
 
     public static void setupAll(PreferenceGroup group) {
@@ -88,23 +97,14 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
         int visible = 0;
         for (int i = 0; i < getPreferenceCount(); i++) {
             Preference p = getPreference(i);
-            if (p != toggle && p.isVisible()) {
+            if (p != toggle && p != collapseToggle && p.isVisible()) {
                 visible++;
             }
         }
         return visible;
     }
 
-    /**
-     * Whether the row is one of the items just shown or hidden by expanding or collapsing.
-     */
-    static boolean isToggledItem(Preference p) {
-        CollapsiblePreferenceCategory category = lastToggled != null ? lastToggled.get() : null;
-        return category != null && p != null && p.getParent() == category && p != category.toggle;
-    }
-
     private void setExpanded(boolean expand) {
-        lastToggled = new java.lang.ref.WeakReference<>(this);
         if (expand) {
             expandedKeys.add(getKey());
         }
@@ -121,16 +121,14 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
         }
         hiddenByCollapse.clear();
 
-        if (expand) {
-            toggle.setTitle(R.string.category_collapse);
-            toggle.setSummary(null);
-        }
-        else {
+        toggle.setVisible(!expand);
+        collapseToggle.setVisible(expand);
+        if (!expand) {
             List<CharSequence> titles = new ArrayList<>();
             int seen = 0;
             for (int i = 0; i < getPreferenceCount(); i++) {
                 Preference p = getPreference(i);
-                if (p == toggle || !p.isVisible()) {
+                if (p == toggle || p == collapseToggle || !p.isVisible()) {
                     continue;
                 }
                 if (++seen > collapsedCount) {

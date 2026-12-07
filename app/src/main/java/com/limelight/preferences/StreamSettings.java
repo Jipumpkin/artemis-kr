@@ -344,6 +344,10 @@ public class StreamSettings extends AppCompatActivity {
         protected RecyclerView.Adapter onCreateAdapter(@NonNull PreferenceScreen preferenceScreen) {
             // Visibility of the settings is final here (also for the profile editor)
             CollapsiblePreferenceCategory.setupAll(preferenceScreen);
+            // Without this the list is refreshed as a whole when rows are shown or hidden, and the
+            // rows pushed off screen by an expanding category cannot slide away
+            getPreferenceManager().setPreferenceComparisonCallback(
+                    new androidx.preference.PreferenceManager.SimplePreferenceComparisonCallback());
             // Adds an info icon to settings that have a detailed explanation
             return PreferenceDetails.createAdapter(preferenceScreen);
         }

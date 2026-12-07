@@ -19,8 +19,8 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceGroupAdapter;
-import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,7 +45,10 @@ public class SettingsStyler {
         fragment.setDividerHeight(0);
 
         list.addItemDecoration(new CardDecoration(context));
-        list.setItemAnimator(new SettingsItemAnimator(list));
+        // Updating the header arrow or the show more / less text must not cross-fade two copies
+        if (list.getItemAnimator() instanceof SimpleItemAnimator) {
+            ((SimpleItemAnimator) list.getItemAnimator()).setSupportsChangeAnimations(false);
+        }
         list.setClipToPadding(false);
 
         final int minSide = dp(context, 12);
@@ -79,170 +82,6 @@ public class SettingsStyler {
     static int dp(Context context, float value) {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value,
                 context.getResources().getDisplayMetrics()));
-    }
-
-    /**
-     * Expanding a category pushes the rows below it off the bottom of the screen. RecyclerView
-     * does not know where those rows go and fades them out in place, so the new rows fade in on
-     * top of them. Here they slide down out of the screen instead (and slide up from the bottom
-     * when a category collapses), and only the rows really shown or hidden fade.
-     */
-    private static class SettingsItemAnimator extends DefaultItemAnimator {
-        private final RecyclerView list;
-        private final List<RecyclerView.ViewHolder> slideOut = new ArrayList<>();
-        private final List<ItemHolderInfo> slideOutFrom = new ArrayList<>();
-        private final List<RecyclerView.ViewHolder> slideIn = new ArrayList<>();
-        private final List<ItemHolderInfo> slideInTo = new ArrayList<>();
-        // New rows fade in only after the rows below made room for them
-        private final List<RecyclerView.ViewHolder> pendingAdds = new ArrayList<>();
-        private final List<RecyclerView.ViewHolder> runningAdds = new ArrayList<>();
-        private boolean movedThisPass;
-
-        SettingsItemAnimator(RecyclerView list) {
-            this.list = list;
-            // Updating the header arrow or the show more / less text must not cross-fade two copies
-            setSupportsChangeAnimations(false);
-        }
-
-        @Override
-        public boolean animateDisappearance(@NonNull RecyclerView.ViewHolder holder, @NonNull ItemHolderInfo pre,
-                                            ItemHolderInfo post) {
-            Preference p = rowPreference(holder.itemView);
-            if (post == null && p != null && p.isVisible()) {
-                // Still shown in the list, only moved below the screen
-                slideOut.add(holder);
-                slideOutFrom.add(pre);
-                return true;
-            }
-            return super.animateDisappearance(holder, pre, post);
-        }
-
-        @Override
-        public boolean animateAppearance(@NonNull RecyclerView.ViewHolder holder, ItemHolderInfo pre,
-                                         @NonNull ItemHolderInfo post) {
-            if (pre == null && !CollapsiblePreferenceCategory.isToggledItem(rowPreference(holder.itemView))) {
-                // Was in the list already, only below the screen
-                slideIn.add(holder);
-                slideInTo.add(post);
-                return true;
-            }
-            return super.animateAppearance(holder, pre, post);
-        }
-
-        private void queueSlides() {
-            if (slideOut.isEmpty() && slideIn.isEmpty()) {
-                return;
-            }
-            // Take the lists first: animateMove can call endAnimation, which comes back here
-            List<RecyclerView.ViewHolder> slideOut = new ArrayList<>(this.slideOut);
-            List<ItemHolderInfo> slideOutFrom = new ArrayList<>(this.slideOutFrom);
-            List<RecyclerView.ViewHolder> slideIn = new ArrayList<>(this.slideIn);
-            List<ItemHolderInfo> slideInTo = new ArrayList<>(this.slideInTo);
-            this.slideOut.clear();
-            this.slideOutFrom.clear();
-            this.slideIn.clear();
-            this.slideInTo.clear();
-
-            int height = list.getHeight() + list.getPaddingBottom();
-            if (!slideOut.isEmpty()) {
-                int minTop = Integer.MAX_VALUE;
-                for (ItemHolderInfo info : slideOutFrom) minTop = Math.min(minTop, info.top);
-                // The same distance for all rows keeps them together while they leave
-                int offset = Math.max(1, height - minTop);
-                for (int i = 0; i < slideOut.size(); i++) {
-                    RecyclerView.ViewHolder holder = slideOut.get(i);
-                    ItemHolderInfo from = slideOutFrom.get(i);
-                    View v = holder.itemView;
-                    v.layout(from.left, from.top + offset, from.left + v.getWidth(), from.top + offset + v.getHeight());
-                    animateMove(holder, from.left, from.top, from.left, from.top + offset);
-                }
-            }
-            if (!slideIn.isEmpty()) {
-                int minTop = Integer.MAX_VALUE;
-                for (ItemHolderInfo info : slideInTo) minTop = Math.min(minTop, info.top);
-                int offset = Math.max(1, height - minTop);
-                for (int i = 0; i < slideIn.size(); i++) {
-                    ItemHolderInfo to = slideInTo.get(i);
-                    animateMove(slideIn.get(i), to.left, to.top + offset, to.left, to.top);
-                }
-            }
-        }
-
-        @Override
-        public boolean animateMove(RecyclerView.ViewHolder holder, int fromX, int fromY, int toX, int toY) {
-            boolean moves = super.animateMove(holder, fromX, fromY, toX, toY);
-            movedThisPass |= moves;
-            return moves;
-        }
-
-        @Override
-        public boolean animateAdd(RecyclerView.ViewHolder holder) {
-            endAnimation(holder);
-            holder.itemView.setAlpha(0);
-            pendingAdds.add(holder);
-            return true;
-        }
-
-        @Override
-        public void runPendingAnimations() {
-            queueSlides();
-            boolean waitForMoves = movedThisPass;
-            movedThisPass = false;
-            super.runPendingAnimations();
-
-            List<RecyclerView.ViewHolder> adds = new ArrayList<>(pendingAdds);
-            pendingAdds.clear();
-            for (RecyclerView.ViewHolder holder : adds) {
-                runningAdds.add(holder);
-                holder.itemView.animate()
-                        .alpha(1)
-                        .setDuration(getAddDuration())
-                        .setStartDelay(waitForMoves ? getMoveDuration() : 0)
-                        .withStartAction(() -> dispatchAddStarting(holder))
-                        .withEndAction(() -> finishAdd(holder));
-            }
-        }
-
-        private void finishAdd(RecyclerView.ViewHolder holder) {
-            if (!runningAdds.remove(holder) && !pendingAdds.remove(holder)) {
-                return;
-            }
-            holder.itemView.animate().setListener(null).setStartDelay(0);
-            holder.itemView.setAlpha(1);
-            dispatchAddFinished(holder);
-            if (!isRunning()) {
-                dispatchAnimationsFinished();
-            }
-        }
-
-        @Override
-        public void endAnimation(@NonNull RecyclerView.ViewHolder item) {
-            queueSlides();
-            if (runningAdds.contains(item) || pendingAdds.contains(item)) {
-                item.itemView.animate().cancel();
-                finishAdd(item);
-            }
-            super.endAnimation(item);
-        }
-
-        @Override
-        public void endAnimations() {
-            queueSlides();
-            for (RecyclerView.ViewHolder holder : new ArrayList<>(pendingAdds)) {
-                finishAdd(holder);
-            }
-            for (RecyclerView.ViewHolder holder : new ArrayList<>(runningAdds)) {
-                holder.itemView.animate().cancel();
-                finishAdd(holder);
-            }
-            super.endAnimations();
-        }
-
-        @Override
-        public boolean isRunning() {
-            return !slideOut.isEmpty() || !slideIn.isEmpty() || !pendingAdds.isEmpty() || !runningAdds.isEmpty()
-                    || super.isRunning();
-        }
     }
 
     private static Preference rowPreference(View child) {
@@ -300,27 +139,33 @@ public class SettingsStyler {
             float left = parent.getPaddingLeft();
             float right = parent.getWidth() - parent.getPaddingRight();
 
-            // One card per category, spanning the rows of that category currently on screen.
-            // Using the rows' animated positions (not adapter positions) keeps the card in step
-            // with rows sliding and fading while a category expands or collapses.
-            // Rows fading in or out (alpha < 1) do not size the card: when a category expands, the
-            // new rows are already laid out at their final place but still invisible, and the card
-            // must grow together with the rows below sliding down instead of covering them at once.
+            // One card per category, spanning the rows of that category currently on screen, at
+            // their animated positions. While a category expands or collapses, the card ends where
+            // the next category begins, so it grows and shrinks together with the rows below
+            // sliding away, instead of following rows that are only fading in or out.
             Map<PreferenceGroup, float[]> cards = new LinkedHashMap<>();
-            Map<PreferenceGroup, float[]> opaqueCards = new HashMap<>();
             Map<PreferenceGroup, boolean[]> edges = new HashMap<>();
+            List<Float> nextCategoryTops = new ArrayList<>();
             for (int i = 0; i < parent.getChildCount(); i++) {
                 View child = parent.getChildAt(i);
                 Preference p = rowPreference(child);
+                if (p instanceof PreferenceCategory) {
+                    nextCategoryTops.add(child.getTop() + child.getTranslationY() - categoryGap);
+                    continue;
+                }
                 if (!isCardItem(p) || p.getParent() == null) {
                     continue;
                 }
                 PreferenceGroup group = p.getParent();
                 float top = child.getTop() + child.getTranslationY();
                 float bottom = child.getBottom() + child.getTranslationY();
-                union(cards, group, top, bottom);
-                if (child.getAlpha() >= 0.99f) {
-                    union(opaqueCards, group, top, bottom);
+                float[] bounds = cards.get(group);
+                if (bounds == null) {
+                    cards.put(group, new float[] {top, bottom});
+                }
+                else {
+                    bounds[0] = Math.min(bounds[0], top);
+                    bounds[1] = Math.max(bounds[1], bottom);
                 }
                 boolean[] edge = edges.get(group);
                 if (edge == null) {
@@ -332,12 +177,27 @@ public class SettingsStyler {
             }
 
             for (Map.Entry<PreferenceGroup, float[]> card : cards.entrySet()) {
-                float[] opaque = opaqueCards.get(card.getKey());
-                float[] bounds = opaque != null ? opaque : card.getValue();
+                float[] bounds = card.getValue();
                 boolean[] edge = edges.get(card.getKey());
-                // A card continuing off screen keeps square edges there
-                float top = edge[0] ? bounds[0] : bounds[0] - radius;
-                float bottom = edge[1] ? bounds[1] : bounds[1] + radius;
+                // A card whose first row is not on screen continues past the top of the list
+                float top = edge[0] ? bounds[0] : Math.min(bounds[0], 0) - radius;
+                Float nextCategory = null;
+                for (Float y : nextCategoryTops) {
+                    if (y > bounds[0] && (nextCategory == null || y < nextCategory)) {
+                        nextCategory = y;
+                    }
+                }
+                float bottom;
+                if (nextCategory != null) {
+                    bottom = nextCategory;
+                }
+                else if (edge[1]) {
+                    bottom = bounds[1];
+                }
+                else {
+                    // Continues past the bottom of the list
+                    bottom = Math.max(bounds[1], parent.getHeight()) + radius;
+                }
                 rect.set(left, top, right, bottom);
                 path.reset();
                 path.addRoundRect(rect, radius, radius, Path.Direction.CW);
@@ -355,17 +215,6 @@ public class SettingsStyler {
                 dividerPaint.setAlpha(Math.round(alpha * child.getAlpha()));
                 c.drawLine(left + dividerInset, bottom, right - dividerInset, bottom, dividerPaint);
                 dividerPaint.setAlpha(alpha);
-            }
-        }
-
-        private static void union(Map<PreferenceGroup, float[]> cards, PreferenceGroup group, float top, float bottom) {
-            float[] bounds = cards.get(group);
-            if (bounds == null) {
-                cards.put(group, new float[] {top, bottom});
-            }
-            else {
-                bounds[0] = Math.min(bounds[0], top);
-                bounds[1] = Math.max(bounds[1], bottom);
             }
         }
 
