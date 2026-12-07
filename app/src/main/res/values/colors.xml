@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="profileAccent">#FF4081</color>
+    <!-- Settings screen: category titles, current values, show more / less -->
+    <color name="settingsAccent">#A78BFA</color>
 </resources>

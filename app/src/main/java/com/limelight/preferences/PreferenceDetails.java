@@ -104,6 +104,8 @@ public class PreferenceDetails {
                 Preference preference = getItem(position);
                 bindInfoIcon(holder.itemView, preference);
                 bindCurrentValue(holder, preference);
+                bindCollapseToggle(holder, preference);
+                dimSummary(holder, preference);
             }
         };
     }
@@ -180,12 +182,65 @@ public class PreferenceDetails {
         TextView summary = (TextView) view;
         String line = summary.getContext().getString(R.string.preference_current_value, value);
         CharSequence current = summary.getText();
-        summary.setText(current == null || current.length() == 0 ? line : current + "\n" + line);
+        android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder();
+        if (current != null && current.length() > 0) {
+            text.append(current).append('\n');
+        }
+        int start = text.length();
+        text.append(line);
+        // The current value stands out in the accent color
+        text.setSpan(new android.text.style.ForegroundColorSpan(SettingsStyler.getAccentColor(summary.getContext())),
+                start, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                start, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        summary.setText(text);
         summary.setVisibility(View.VISIBLE);
         summary.setMaxLines(Integer.MAX_VALUE);
     }
 
     private static final String NETWORK_HOME_WIFI_KEY = "edit_home_wifi_ssids";
+
+    /**
+     * Summaries a bit dimmer than titles, keeping the disabled look of dependent settings.
+     */
+    private static void dimSummary(PreferenceViewHolder holder, Preference preference) {
+        View view = holder.findViewById(android.R.id.summary);
+        if (!(view instanceof TextView) || preference == null || preference instanceof PreferenceCategory) {
+            return;
+        }
+        TextView summary = (TextView) view;
+        int base = summary.getTextColors().getDefaultColor();
+        int enabled = (base & 0x00FFFFFF) | 0xB3000000;
+        int disabled = (base & 0x00FFFFFF) | 0x61000000;
+        summary.setTextColor(new android.content.res.ColorStateList(
+                new int[][] {new int[] {-android.R.attr.state_enabled}, new int[] {}},
+                new int[] {disabled, enabled}));
+    }
+
+    /**
+     * The "show more / show less" row of a collapsible category reads as a button.
+     */
+    private static void bindCollapseToggle(PreferenceViewHolder holder, Preference preference) {
+        View view = holder.findViewById(android.R.id.title);
+        if (!(view instanceof TextView) || preference == null) {
+            return;
+        }
+        TextView title = (TextView) view;
+        if (title.getTag() == null) {
+            // Remember the normal look before changing it, so a recycled row can be restored
+            title.setTag(new Object[] {title.getTextColors(), title.getTypeface()});
+        }
+        boolean isToggle = preference.getKey() != null && preference.getKey().startsWith("collapse_toggle_");
+        if (isToggle) {
+            title.setTextColor(SettingsStyler.getAccentColor(title.getContext()));
+            title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        }
+        else if (title.getTag() instanceof Object[]) {
+            Object[] normal = (Object[]) title.getTag();
+            title.setTextColor((android.content.res.ColorStateList) normal[0]);
+            title.setTypeface((android.graphics.Typeface) normal[1]);
+        }
+    }
 
     private static int dp(Context context, int value) {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value,

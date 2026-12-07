@@ -333,6 +333,12 @@ public class StreamSettings extends AppCompatActivity {
             initializePreferences();
         }
 
+        @Override
+        public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+            SettingsStyler.apply(this);
+        }
+
         @NonNull
         @Override
         protected RecyclerView.Adapter onCreateAdapter(@NonNull PreferenceScreen preferenceScreen) {

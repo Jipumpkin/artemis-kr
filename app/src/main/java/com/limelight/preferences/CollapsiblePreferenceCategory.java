@@ -1,12 +1,14 @@
 package com.limelight.preferences;
 
 import android.content.Context;
+import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
@@ -144,6 +146,15 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
     public void onBindViewHolder(@NonNull PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
         View itemView = holder.itemView;
+
+        // Category title: accent color, a bit larger and bold so sections are easy to spot
+        View titleView = holder.findViewById(android.R.id.title);
+        if (titleView instanceof TextView) {
+            TextView title = (TextView) titleView;
+            title.setTextColor(SettingsStyler.getAccentColor(itemView.getContext()));
+            title.setTypeface(Typeface.DEFAULT_BOLD);
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        }
         ImageView chevron = itemView.findViewWithTag(CHEVRON_TAG);
 
         if (!isCollapsible()) {

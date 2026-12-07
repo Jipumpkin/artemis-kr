@@ -185,7 +185,7 @@ public class SeekBarPreference extends Preference
      * The current value as shown in the dialog, e.g. "20.0 Mbps".
      */
     public String getDisplayValue() {
-        return formatValue(shouldPersist() ? getPersistedInt(currentValue) : currentValue);
+        return formatValue(shouldPersist() ? getPersistedInt(defaultValue) : currentValue);
     }
 
     private String formatValue(int value) {
