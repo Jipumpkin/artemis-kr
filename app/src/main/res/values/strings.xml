@@ -194,7 +194,7 @@
     <string name="title_seekbar_bitrate">Video bitrate</string>
     <string name="summary_seekbar_bitrate">Increase for better image quality. Decrease to improve performance on slower connections.</string>
     <string name="title_seekbar_metered_bitrate">Video bitrate on metered networks</string>
-    <string name="summary_seekbar_metered_bitrate">Bitrate used on mobile data when network presets aren\'t in use. Set 0 for ¼ of the above bitrate.</string>
+    <string name="summary_seekbar_metered_bitrate">Bitrate used on mobile data when there is no network preset for mobile data. Set 0 for ¼ of the above bitrate.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">Resolution Scale Factor</string>
     <string name="summary_resolution_scale_factor">Server side requested virtual screen resolution will be multiplied by this factor. Streaming resolution are not affected.\ne.g. 120% will make 2000x1000 become 2400x1200.\nSetting a higher scale factor will improve image quality for some games.\nRequires Apollo to take effect.</string>
@@ -861,4 +861,6 @@ Assign networks to profiles in Profile manager → edit profile → menu → Ass
     <string name="custom_resolution_height">Height</string>
     <string name="custom_resolution_remove">Remove %1$s</string>
     <string name="custom_resolution_duplicate">%1$s is already in the list</string>
+    <string name="preference_value_metered_preset">Set by the mobile data preset (%1$s) · without a preset: %2$s</string>
+    <string name="preference_value_metered_no_preset">No mobile data preset, so this value is used: %1$s</string>
 </resources>

@@ -43,7 +43,7 @@ public class PreferenceConfiguration {
     static final String FPS_PREF_STRING = "list_fps";
     static final String BITRATE_PREF_STRING = "seekbar_bitrate_kbps";
     private static final String BITRATE_PREF_OLD_STRING = "seekbar_bitrate";
-    private static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
+    public static final String METERED_BITRATE_PREF_STRING = "seekbar_metered_bitrate_kbps";
     public static final String NETWORK_PRESETS_PREF_STRING = "checkbox_network_bitrate_presets";
     // Main settings that the network presets take over
     /**
@@ -96,6 +96,19 @@ public class PreferenceConfiguration {
 
     public static final String[] NETWORK_PRESET_CONTROLLED_PREFS = {
             "list_resolution", "list_fps", "seekbar_bitrate_kbps", "seekbar_metered_bitrate_kbps"};
+    /**
+     * Names of the presets used on mobile data (empty if none): with one, the metered bitrate
+     * setting is not used.
+     */
+    public static java.util.List<String> getMeteredPresetNames() {
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (com.limelight.profiles.SettingsProfile p : com.limelight.profiles.ProfilesManager.getInstance()
+                .getPresetsForNetwork(com.limelight.utils.NetworkProfileDetector.PROFILE_METERED)) {
+            names.add(p.getName());
+        }
+        return names;
+    }
+
     public static final String NETWORK_PRESET_PICKER_PREF_STRING = "checkbox_network_preset_picker";
     private static final String ENABLE_ULTRA_LOW_LATENCY_PREF_STRING = "checkbox_ultra_low_latency";
     private static final String ENFORCE_DISPLAY_MODE_PREF_STRING = "checkbox_enforce_display_mode";

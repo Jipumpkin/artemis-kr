@@ -349,7 +349,8 @@ public class StreamSettings extends AppCompatActivity {
 
         /**
          * With network presets on, resolution, FPS and bitrate come from the preset of the
-         * network, so the main values are shown disabled.
+         * network, so the main values are shown disabled. The mobile data bitrate is only
+         * disabled when there is a preset for mobile data; without one it is still used.
          */
         private void setupNetworkPresetLock() {
             CheckBoxPreference presets = findPreference(PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING);
@@ -364,10 +365,30 @@ public class StreamSettings extends AppCompatActivity {
         }
 
         private void applyNetworkPresetLock(boolean presetsOn) {
+            boolean meteredPreset = presetsOn && !PreferenceConfiguration.getMeteredPresetNames().isEmpty();
             for (String key : PreferenceConfiguration.NETWORK_PRESET_CONTROLLED_PREFS) {
                 Preference pref = findPreference(key);
                 if (pref != null) {
-                    pref.setEnabled(!presetsOn);
+                    boolean metered = PreferenceConfiguration.METERED_BITRATE_PREF_STRING.equals(key);
+                    pref.setEnabled(!(metered ? meteredPreset : presetsOn));
+                }
+            }
+            // The text under the mobile data bitrate depends on the presets on and the preset names
+            Preference metered = findPreference(PreferenceConfiguration.METERED_BITRATE_PREF_STRING);
+            RecyclerView list = getListView();
+            if (metered != null && list != null && list.getAdapter() != null) {
+                list.getAdapter().notifyDataSetChanged();
+            }
+        }
+
+        @Override
+        public void onResume() {
+            super.onResume();
+            // Presets may have been assigned to networks in the profile manager meanwhile
+            if (getClass() == SettingsFragment.class) {
+                CheckBoxPreference presets = findPreference(PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING);
+                if (presets != null) {
+                    applyNetworkPresetLock(presets.isChecked());
                 }
             }
         }

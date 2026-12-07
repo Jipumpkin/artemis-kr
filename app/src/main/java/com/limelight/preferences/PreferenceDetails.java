@@ -191,8 +191,18 @@ public class PreferenceDetails {
         // Taken over by the network presets: say so, and show the value as the fallback only
         boolean presetControlled = !preference.isEnabled()
                 && java.util.Arrays.asList(PreferenceConfiguration.NETWORK_PRESET_CONTROLLED_PREFS).contains(preference.getKey());
-        String line = summary.getContext().getString(
+        Context context = summary.getContext();
+        String line = context.getString(
                 presetControlled ? R.string.preference_value_preset_override : R.string.preference_current_value, value);
+        // Mobile data bitrate with network presets on (main settings only, not the profile editor)
+        if (PreferenceConfiguration.METERED_BITRATE_PREF_STRING.equals(preference.getKey())
+                && preference.getPreferenceDataStore() == null && preference.getSharedPreferences() != null
+                && preference.getSharedPreferences().getBoolean(PreferenceConfiguration.NETWORK_PRESETS_PREF_STRING, false)) {
+            java.util.List<String> names = PreferenceConfiguration.getMeteredPresetNames();
+            line = names.isEmpty()
+                    ? context.getString(R.string.preference_value_metered_no_preset, value)
+                    : context.getString(R.string.preference_value_metered_preset, android.text.TextUtils.join(", ", names), value);
+        }
         CharSequence current = summary.getText();
         android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder();
         if (current != null && current.length() > 0) {
