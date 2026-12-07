@@ -16,6 +16,7 @@ import android.os.Handler;
 import android.os.Vibrator;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
@@ -35,13 +36,20 @@ import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.Range;
+import android.util.TypedValue;
 import android.view.Display;
+import android.view.Gravity;
 import android.view.DisplayCutout;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.gson.Gson;
@@ -62,8 +70,10 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 public class StreamSettings extends AppCompatActivity {
@@ -968,36 +978,11 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
-            EditTextPreference resolutionEditPref = findPreference(PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING);
+            Preference resolutionEditPref = findPreference(PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING);
             if (resolutionEditPref != null) {
-                resolutionEditPref.setOnBindEditTextListener((EditText editText) -> {
-                    editText.setInputType(InputType.TYPE_CLASS_TEXT);
-                    editText.setFilters(new InputFilter[]{new InputFilter.LengthFilter(200)});
-                    editText.setHint("1920x1080, 2560x1600");
-                });
-
-                resolutionEditPref.setOnPreferenceChangeListener((preference, newValue) -> {
-                    String value = ((String) newValue).trim();
-                    // Empty removes all custom resolutions
-                    if (!value.isEmpty()) {
-                        // Every entry must be [width]x[height]
-                        for (String entry : PreferenceConfiguration.splitCustomResolutions(value)) {
-                            if (PreferenceConfiguration.parseCustomResolution(entry) == null) {
-                                Toast.makeText(getActivity(), getString(R.string.custom_resolution_invalid, entry), Toast.LENGTH_LONG).show();
-                                return false;
-                            }
-                        }
-                        StringBuilder normalized = new StringBuilder();
-                        for (int[] size : PreferenceConfiguration.parseCustomResolutions(value)) {
-                            if (normalized.length() > 0) normalized.append(", ");
-                            normalized.append(size[0]).append('x').append(size[1]);
-                        }
-                        value = normalized.toString();
-                    }
-
-                    // Save the value and reload settings so the resolution list gets the new entries
-                    editAndReload(PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING, value);
-                    return false;
+                resolutionEditPref.setOnPreferenceClickListener(preference -> {
+                    showCustomResolutionDialog();
+                    return true;
                 });
             }
 
@@ -1047,6 +1032,157 @@ public class StreamSettings extends AppCompatActivity {
                     resetBitrateToDefault(prefs, null, null);
                 }
             });
+        }
+
+        /**
+         * Custom resolutions are added one at a time (width and height in number fields) and
+         * removed with the button next to each one. Saved as "WxH, WxH" when the dialog closes.
+         */
+        private void showCustomResolutionDialog() {
+            Context context = requireContext();
+            List<int[]> sizes = new ArrayList<>(PreferenceConfiguration.parseCustomResolutions(
+                    getPrefs().getString(PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING, null)));
+            String original = joinResolutions(sizes);
+            float density = getResources().getDisplayMetrics().density;
+            int pad = Math.round(24 * density);
+
+            LinearLayout root = new LinearLayout(context);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setPadding(pad, Math.round(8 * density), pad, 0);
+
+            TextView message = new TextView(context);
+            message.setText(R.string.dialog_custom_resolution);
+            message.setAlpha(0.8f);
+            root.addView(message);
+
+            LinearLayout listView = new LinearLayout(context);
+            listView.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams listParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            listParams.topMargin = Math.round(12 * density);
+            listParams.bottomMargin = Math.round(8 * density);
+            root.addView(listView, listParams);
+
+            LinearLayout addRow = new LinearLayout(context);
+            addRow.setOrientation(LinearLayout.HORIZONTAL);
+            addRow.setGravity(Gravity.CENTER_VERTICAL);
+            EditText widthField = newSizeField(context, R.string.custom_resolution_width);
+            EditText heightField = newSizeField(context, R.string.custom_resolution_height);
+            TextView times = new TextView(context);
+            times.setText("\u00D7");
+            times.setPadding(Math.round(8 * density), 0, Math.round(8 * density), 0);
+            Button addButton = new Button(context, null, android.R.attr.borderlessButtonStyle);
+            addButton.setText(R.string.custom_resolution_add);
+            addRow.addView(widthField, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            addRow.addView(times);
+            addRow.addView(heightField, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            addRow.addView(addButton);
+            root.addView(addRow);
+
+            Runnable[] render = new Runnable[1];
+            render[0] = () -> {
+                listView.removeAllViews();
+                if (sizes.isEmpty()) {
+                    TextView empty = new TextView(context);
+                    empty.setText(R.string.custom_resolution_empty);
+                    empty.setAlpha(0.6f);
+                    empty.setPadding(0, Math.round(8 * density), 0, Math.round(8 * density));
+                    listView.addView(empty);
+                    return;
+                }
+                for (int[] size : sizes) {
+                    LinearLayout row = new LinearLayout(context);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    row.setGravity(Gravity.CENTER_VERTICAL);
+                    TextView label = new TextView(context);
+                    label.setText(size[0] + " \u00D7 " + size[1]);
+                    label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+                    row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+                    ImageButton remove = new ImageButton(context);
+                    remove.setImageResource(R.drawable.ic_close);
+                    remove.setImageTintList(label.getTextColors());
+                    remove.setAlpha(0.7f);
+                    remove.setContentDescription(getString(R.string.custom_resolution_remove, size[0] + "x" + size[1]));
+                    TypedValue background = new TypedValue();
+                    if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, background, true)) {
+                        remove.setBackgroundResource(background.resourceId);
+                    }
+                    int buttonSize = Math.round(44 * density);
+                    remove.setOnClickListener(v -> {
+                        sizes.remove(size);
+                        render[0].run();
+                    });
+                    row.addView(remove, new LinearLayout.LayoutParams(buttonSize, buttonSize));
+                    listView.addView(row);
+                }
+            };
+            render[0].run();
+
+            // Adds what is typed in the fields; false (and a message) if it is not a valid new size
+            java.util.function.BooleanSupplier addTyped = () -> {
+                String w = widthField.getText().toString().trim();
+                String h = heightField.getText().toString().trim();
+                int[] size = PreferenceConfiguration.parseCustomResolution(w + "x" + h);
+                if (size == null) {
+                    Toast.makeText(context, getString(R.string.custom_resolution_invalid, w + "x" + h), Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                for (int[] existing : sizes) {
+                    if (existing[0] == size[0] && existing[1] == size[1]) {
+                        Toast.makeText(context, getString(R.string.custom_resolution_duplicate, size[0] + "x" + size[1]), Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
+                }
+                sizes.add(size);
+                widthField.setText("");
+                heightField.setText("");
+                widthField.requestFocus();
+                render[0].run();
+                return true;
+            };
+            addButton.setOnClickListener(v -> addTyped.getAsBoolean());
+
+            ScrollView scroll = new ScrollView(context);
+            scroll.addView(root);
+            AlertDialog dialog = new AlertDialog.Builder(context)
+                    .setTitle(R.string.title_custom_resolution)
+                    .setView(scroll)
+                    .setPositiveButton(R.string.custom_resolution_done, null)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .create();
+            dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                // Something typed but not added yet is added too, unless it is invalid
+                boolean typed = widthField.length() > 0 || heightField.length() > 0;
+                if (typed && !addTyped.getAsBoolean()) {
+                    return;
+                }
+                dialog.dismiss();
+                String value = joinResolutions(sizes);
+                if (!value.equals(original)) {
+                    // Reload settings so the resolution list gets the new entries
+                    editAndReload(PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING, value);
+                }
+            }));
+            dialog.show();
+        }
+
+        private static EditText newSizeField(Context context, int hint) {
+            EditText field = new EditText(context);
+            field.setInputType(InputType.TYPE_CLASS_NUMBER);
+            field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(5)});
+            field.setHint(hint);
+            field.setSingleLine(true);
+            field.setGravity(Gravity.CENTER);
+            return field;
+        }
+
+        private static String joinResolutions(List<int[]> sizes) {
+            StringBuilder joined = new StringBuilder();
+            for (int[] size : sizes) {
+                if (joined.length() > 0) joined.append(", ");
+                joined.append(size[0]).append('x').append(size[1]);
+            }
+            return joined.toString();
         }
 
         private void editAndReload(String prefKey, String newVal) {

@@ -170,7 +170,10 @@ public class PreferenceDetails {
             value = ((SeekBarPreference) preference).getDisplayValue();
         }
         else if (PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING.equals(preference.getKey())) {
-            String text = ((androidx.preference.EditTextPreference) preference).getText();
+            String text = preference.getPreferenceDataStore() != null
+                    ? preference.getPreferenceDataStore().getString(preference.getKey(), null)
+                    : preference.getSharedPreferences() != null
+                    ? preference.getSharedPreferences().getString(preference.getKey(), null) : null;
             value = text != null && !text.trim().isEmpty() ? text : null;
         }
         else if (NETWORK_HOME_WIFI_KEY.equals(preference.getKey())) {

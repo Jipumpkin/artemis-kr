@@ -461,8 +461,8 @@
     <string name="summary_quit_dialog">When enabled, clicking the physical back button on the streaming interface will show related options!\nSoft keyboard, performance information, touch mode switching, send special keys</string>
     <string name="title_floating_button">Floating Button</string>
     <string name="summary_floating_button">Enable floating button</string>
-    <string name="dialog_custom_resolution">Enter WIDTHxHEIGHT. Separate several resolutions with commas.\nExample: 1920x1080, 2560x1600</string>
-    <string name="summary_custom_resolution">Adds resolutions to the resolution list. Separate several with commas, e.g. 1920x1080, 2560x1600. Unusual resolutions may not work.</string>
+    <string name="dialog_custom_resolution">Enter a width and height and tap Add. Each resolution you add appears in the resolution list as a Custom entry.</string>
+    <string name="summary_custom_resolution">Add or remove resolutions for the resolution list, one at a time. Unusual resolutions may not work.</string>
     <string name="title_custom_resolution">Custom Resolution</string>
     <string name="title_auto_orientation">Auto Orientation</string>
     <string name="summary_auto_orientation">The streaming screen will be displayed according to the device\'s orientation when the stream begins.</string>
@@ -775,10 +775,10 @@ Assign networks to profiles in Profile manager → edit profile → menu → Ass
     <string name="category_collapse">Hide advanced settings</string>
     <string name="preference_current_value">Current: %1$s</string>
     <string name="preference_value_preset_override">Set by network presets · without a preset: %1$s</string>
-    <string name="custom_resolution_invalid">%1$s is not a valid resolution. Use WIDTHxHEIGHT, e.g. 1920x1080.</string>
+    <string name="custom_resolution_invalid">%1$s is not a valid resolution. Width and height must be between 1 and 16384.</string>
     <string name="preference_info_description" formatted="false">Details</string>
     <string name="detail_resolution" formatted="false">The resolution of the video stream requested from the PC (host).\n\n• Higher is sharper, but increases the PC\'s encoding load, the bitrate needed and this device\'s decoding load.\n• The Native entry matches this device\'s screen, so it is shown 1:1 at its sharpest.\n• If the aspect ratio differs from this screen, the video scale mode decides whether it is letterboxed, cropped or stretched.\n• With a virtual display the PC creates a virtual monitor at this resolution, so it is streamed as is regardless of the PC monitor.\n\nResolutions not in the list can be added with Custom resolution right below.</string>
-    <string name="detail_custom_resolution" formatted="false">Adds resolutions that aren\'t in the list, in WIDTHxHEIGHT format. Separate several with commas. Example: 1920x1080, 2560x1600\n\n• Each resolution is added to the resolution list as a Custom entry. Select that entry in the resolution list to use it.\n• Useful for 16:10 tablets, or to fit a specific size around notches and rounded corners.\n• Unusual resolutions may not be supported by the PC\'s GPU encoder and can fail to connect. Multiples of 8 are the safest.</string>
+    <string name="detail_custom_resolution" formatted="false">Adds resolutions that are not in the list, one at a time. Enter a width and height and tap Add; remove one with the X button next to it.\n\n• Each resolution is added to the resolution list as a Custom entry. Select that entry in the resolution list to use it.\n• Useful for 16:10 tablets, or to fit a specific size around notches and rounded corners.\n• Unusual resolutions may not be supported by the GPU encoder of the PC and can fail to connect. Multiples of 8 are the safest.</string>
     <string name="detail_fps" formatted="false">How many video frames the PC sends per second.\n\n• Higher is smoother and more responsive, but needs more bitrate, PC power and decoding power.\n• Values above this screen\'s refresh rate are hidden by default. Turn on Unlock all possible frame rates in the advanced settings to show them.\n• The refresh rate of this device\'s screen is picked automatically to match this FPS.\n\nFPS vs. custom refresh rate\n• FPS: pick the stream frame rate from fixed values such as 30, 60, 90 and 120.\n• Custom refresh rate: adds a value that isn\'t listed, such as 59.94 or 72, to this FPS list. Select it here after adding it.\nBoth set the stream frame rate. Neither changes this device\'s screen refresh rate directly.</string>
     <string name="detail_custom_refresh_rate" formatted="false">Adds a frame rate that isn\'t in the FPS list. Examples: 59.94, 72, 144\n\n• The value is added to the FPS list as a Custom entry. Select that entry in the FPS list to use it.\n• The main use is matching a TV or monitor with a fractional refresh rate such as 59.94 Hz, so the PC\'s virtual display runs at the same rate and judder is reduced.\n• Fractional values are only handled correctly by Apollo-based hosts (Apollo, Vibepollo). Use whole numbers with Sunshine and other hosts.\n• This does not change this device\'s screen refresh rate.</string>
     <string name="detail_bitrate" formatted="false">How much video data is sent per second (Mbps).\n\n• Higher looks better, but if the network can\'t keep up you get stutter, latency and artifacts.\n• Rough guide at 60 FPS: 720p 10-15, 1080p 20-30, 1440p 40-60, 4K 80-150 Mbps\n• HEVC and AV1 reach the same quality as H.264 at a lower bitrate.\n• In the dialog, tap the number to type a value (up to 1000 Mbps).\n• When a network preset is applied, the preset\'s bitrate takes priority.</string>
@@ -854,4 +854,11 @@ Assign networks to profiles in Profile manager → edit profile → menu → Ass
     <string name="title_metered_fps">FPS on mobile data</string>
     <string name="summary_metered_fps">Frame rate used on mobile data (metered networks)</string>
     <string name="network_fps_same">Same as main FPS</string>
+    <string name="custom_resolution_add">Add</string>
+    <string name="custom_resolution_done">Done</string>
+    <string name="custom_resolution_empty">No resolutions added</string>
+    <string name="custom_resolution_width">Width</string>
+    <string name="custom_resolution_height">Height</string>
+    <string name="custom_resolution_remove">Remove %1$s</string>
+    <string name="custom_resolution_duplicate">%1$s is already in the list</string>
 </resources>
