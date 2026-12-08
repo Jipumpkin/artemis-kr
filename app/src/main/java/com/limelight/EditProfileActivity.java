@@ -125,7 +125,13 @@ public class EditProfileActivity extends AppCompatActivity {
     }
 
     void reloadSettings() {
+        // Keep the scroll position, so adding or removing a setting doesn't jump to the top
+        android.os.Parcelable listState = null;
+        if (prefsFragment.getListView() != null && prefsFragment.getListView().getLayoutManager() != null) {
+            listState = prefsFragment.getListView().getLayoutManager().onSaveInstanceState();
+        }
         prefsFragment = new ProfilePreferenceFragment(this, prefsFragment.getPrefs());
+        prefsFragment.pendingListState = listState;
         getSupportFragmentManager().beginTransaction().replace(
                 R.id.preferences_container, prefsFragment
         ).commitAllowingStateLoss();
@@ -592,17 +598,63 @@ public class EditProfileActivity extends AppCompatActivity {
                 }
             }
 
-            // By default only the profile's own settings are shown
-            if (!act.isShowingAllSettings()) {
-                for (Preference p : valueRows) {
-                    if (!act.isInProfile(p.getKey())) {
-                        p.setVisible(false);
-                    }
+            // The profile's own settings are shown in place. The others follow the global
+            // settings: they are hidden, or listed below the "all settings" row when expanded.
+            final boolean expanded = act.isShowingAllSettings();
+            List<Preference> others = new java.util.ArrayList<>();
+            for (Preference p : valueRows) {
+                if (!act.isInProfile(p.getKey())) {
+                    others.add(p);
                 }
-                hideEmptyCategories(getPreferenceScreen());
+            }
+            if (!expanded) {
+                for (Preference p : others) {
+                    p.setVisible(false);
+                }
             }
 
-            // Rows to add settings and to switch between the profile's settings and all settings
+            androidx.preference.PreferenceScreen screen = getPreferenceScreen();
+            android.content.Context ctx = getPreferenceManager().getContext();
+            androidx.preference.PreferenceCategory more = new androidx.preference.PreferenceCategory(ctx);
+            more.setKey("category_profile_more");
+            more.setTitle(R.string.profile_more_title);
+            more.setIconSpaceReserved(false);
+            screen.addPreference(more);
+            Preference toggle = new Preference(ctx);
+            toggle.setKey("pref_profile_show_all");
+            toggle.setPersistent(false);
+            toggle.setIconSpaceReserved(false);
+            toggle.setTitle(expanded ? R.string.profile_hide_other_settings : R.string.profile_show_other_settings);
+            toggle.setSummary(R.string.profile_other_settings_summary);
+            toggle.setOnPreferenceClickListener(p -> {
+                act.toggleShowAllSettings();
+                return true;
+            });
+            more.addPreference(toggle);
+
+            if (expanded) {
+                // Move the other settings below, keeping them grouped by their category
+                Map<PreferenceGroup, PreferenceGroup> moved = new java.util.LinkedHashMap<>();
+                for (Preference p : others) {
+                    PreferenceGroup parent = p.getParent();
+                    if (parent == null) continue;
+                    PreferenceGroup target = moved.get(parent);
+                    if (target == null) {
+                        target = new androidx.preference.PreferenceCategory(ctx);
+                        target.setKey("profile_other_" + parent.getKey());
+                        target.setTitle(parent.getTitle());
+                        target.setIconSpaceReserved(false);
+                        target.setLayoutResource(parent.getLayoutResource());
+                        screen.addPreference(target);
+                        moved.put(parent, target);
+                    }
+                    parent.removePreference(p);
+                    target.addPreference(p);
+                }
+            }
+            hideEmptyCategories(screen);
+
+            // Row to add settings
             PreferenceGroup top = findPreference("category_profile_network");
             if (top != null) {
                 Preference add = new Preference(getPreferenceManager().getContext());
@@ -616,18 +668,6 @@ public class EditProfileActivity extends AppCompatActivity {
                     return true;
                 });
                 top.addPreference(add);
-
-                Preference all = new Preference(getPreferenceManager().getContext());
-                all.setKey("pref_profile_show_all");
-                all.setPersistent(false);
-                all.setIconSpaceReserved(false);
-                all.setTitle(act.isShowingAllSettings() ? R.string.profile_show_own_settings : R.string.profile_show_all_settings);
-                all.setSummary(act.isShowingAllSettings() ? R.string.profile_show_own_settings_summary : R.string.profile_show_all_settings_summary);
-                all.setOnPreferenceClickListener(p -> {
-                    act.toggleShowAllSettings();
-                    return true;
-                });
-                top.addPreference(all);
             }
 
             // Each row says whether it uses the main settings or a value of this profile,
@@ -693,6 +733,19 @@ public class EditProfileActivity extends AppCompatActivity {
         public void onDestroy() {
             super.onDestroy();
             com.limelight.preferences.PreferenceDetails.clearProfileStateResolver(this);
+        }
+
+        // Scroll position of the list this one replaces
+        android.os.Parcelable pendingListState;
+
+        @Override
+        public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+            if (pendingListState != null && getListView() != null && getListView().getLayoutManager() != null) {
+                // Applied on the first layout with items
+                getListView().getLayoutManager().onRestoreInstanceState(pendingListState);
+                pendingListState = null;
+            }
         }
 
         @Override

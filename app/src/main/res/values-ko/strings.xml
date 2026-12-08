@@ -867,7 +867,7 @@
     <string name="pc_sleep_error_failed">PC 절전 요청에 실패했습니다: %1$s</string>
     <string name="profile_state_pinned">프로필 값 · 모든 프로필에 항상 저장되는 항목</string>
     <string name="profile_state_own">프로필 값 · 이 프로필에 저장됨</string>
-    <string name="profile_state_main">기본 설정을 따름</string>
+    <string name="profile_state_main">전역 설정을 따름</string>
     <string name="host_setting_title">호스트 설정이 우선할 수 있음</string>
     <string name="host_setting_message">\"%1$s\" 설정은 호스팅 앱(Vibepollo, Apollo 등)에도 있을 수 있습니다.\n호스팅 앱에서 이 값을 지정해 두었다면 그 값이 우선되어, 여기서 정한 값이 덮어씌워질 수 있습니다.\n\n관련 호스트 설정:\n%2$s</string>
     <string name="host_setting_resolution">• 디스플레이 설정의 화면 해상도 변경 방식, 수동 해상도, 해상도 재정의\n• 앱별 디스플레이 설정\n• 클라이언트별 디스플레이 모드</string>
@@ -880,15 +880,15 @@
     <string name="host_setting_clipboard">• 클라이언트별 권한(클립보드 읽기·쓰기)</string>
     <string name="host_setting_gamepad">• 입력 설정의 게임패드 에뮬레이션 종류(DS4, DS5 등)와 모션·터치패드 옵션</string>
     <string name="profile_add_setting_title">설정 추가</string>
-    <string name="profile_add_setting_summary">이 프로필에서 따로 정할 설정을 고릅니다.\n추가하지 않은 설정은 기본 설정을 따릅니다.</string>
+    <string name="profile_add_setting_summary">이 프로필에서 따로 정할 설정을 고릅니다.\n추가하지 않은 설정은 전역 설정(일반 설정 화면의 값)을 따릅니다.</string>
     <string name="profile_add_setting_category">%1$s (%2$d)</string>
     <string name="profile_add_setting_add">추가</string>
     <string name="profile_add_setting_none">더 추가할 설정이 없습니다.</string>
-    <string name="profile_show_all_settings">모든 설정 보기</string>
-    <string name="profile_show_all_settings_summary">프로필에 추가하지 않은 설정까지 모두 표시합니다.\n여기서 바꾼 설정은 자동으로 프로필에 추가됩니다.</string>
-    <string name="profile_show_own_settings">프로필 설정만 보기</string>
-    <string name="profile_show_own_settings_summary">이 프로필에 저장되는 설정만 표시합니다.</string>
     <string name="profile_remove_setting">프로필에서 빼기</string>
     <string name="profile_remove_setting_message">\"%1$s\" 설정을 프로필에서 뺄까요?\n빼면 기본 설정의 값을 따릅니다.</string>
     <string name="profile_remove_setting_confirm">빼기</string>
+    <string name="profile_more_title">다른 설정</string>
+    <string name="profile_show_other_settings">모든 설정 보기</string>
+    <string name="profile_hide_other_settings">모든 설정 접기</string>
+    <string name="profile_other_settings_summary">이 프로필에 추가하지 않은 설정은 전역 설정(일반 설정 화면의 값)을 따릅니다.\n펼치면 그 설정들이 아래에 나오고, 값을 바꾸면 프로필에 추가됩니다.</string>
 </resources>
