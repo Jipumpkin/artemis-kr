@@ -19,6 +19,15 @@ public class SectionToggle extends Preference {
     private boolean expanded;
     private CharSequence label;
     private View boundView;
+    private CharSequence heading;
+
+    /**
+     * Name of the sections the button shows, above the note.
+     */
+    public void setHeading(CharSequence heading) {
+        this.heading = heading;
+        notifyChanged();
+    }
 
     public SectionToggle(Context context) {
         super(context);
@@ -47,6 +56,8 @@ public class SectionToggle extends Preference {
         View title = itemView.findViewById(android.R.id.title);
         if (label != null && title instanceof TextView) {
             ((TextView) title).setText(label);
+            // The row has no preference title, so the bind hides this view
+            title.setVisibility(View.VISIBLE);
         }
     }
 
@@ -54,6 +65,13 @@ public class SectionToggle extends Preference {
     public void onBindViewHolder(@NonNull PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
         boundView = holder.itemView;
+        // Tapping shows or hides the sections, without a highlight on the row
+        holder.itemView.setBackground(null);
+        View headingView = holder.findViewById(R.id.section_toggle_heading);
+        if (headingView instanceof TextView) {
+            ((TextView) headingView).setText(heading);
+            headingView.setVisibility(heading != null ? View.VISIBLE : View.GONE);
+        }
         applyTo(holder.itemView);
     }
 }

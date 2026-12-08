@@ -893,6 +893,7 @@
     <string name="profile_remove_setting_message">\"%1$s\" 설정을 프로필에서 뺄까요?\n빼면 기본 설정의 값을 따릅니다.</string>
     <string name="profile_remove_setting_confirm">빼기</string>
     <string name="profile_more_title">다른 설정</string>
+    <string name="profile_other_section_title">프로필에 추가하지 않은 설정</string>
     <string name="profile_show_other_settings">모든 설정 보기</string>
     <string name="profile_hide_other_settings">모든 설정 접기</string>
     <string name="profile_other_settings_summary">이 프로필에 추가하지 않은 설정은 전역 설정(일반 설정 화면의 값)을 따릅니다.\n아래에서 값을 바꾸면 그 값은 이 프로필에 저장됩니다.\n설정을 위쪽 프로필 목록에 두려면 \"설정 추가\"를 사용하세요.</string>

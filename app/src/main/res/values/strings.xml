@@ -948,6 +948,7 @@
     <string name="profile_remove_setting_message">Remove \"%1$s\" from the profile?\nIt will follow the main settings.</string>
     <string name="profile_remove_setting_confirm">Remove</string>
     <string name="profile_more_title">Other settings</string>
+    <string name="profile_other_section_title">Settings not added to this profile</string>
     <string name="profile_show_other_settings">Show all settings</string>
     <string name="profile_hide_other_settings">Hide other settings</string>
     <string name="profile_other_settings_summary">Settings not added to this profile follow the global settings (the values in the main settings).\nChanging one below saves its value in this profile.\nTo list a setting at the top, use \"Add settings\".</string>

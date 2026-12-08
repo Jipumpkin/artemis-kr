@@ -4,7 +4,6 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?android:attr/selectableItemBackground"
     android:orientation="vertical"
     android:paddingStart="4dp"
     android:paddingTop="18dp"
@@ -29,7 +28,7 @@
             android:id="@android:id/title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="16dp"
             android:layout_marginEnd="4dp"
             android:textColor="@color/settingsToggleText"
             android:textSize="14sp"
@@ -39,7 +38,7 @@
             android:id="@+id/collapse_toggle_chevron"
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="16dp"
             android:importantForAccessibility="no"
             android:tint="@color/settingsToggleIcon" />
 
@@ -52,10 +51,20 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/section_toggle_heading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
         android:id="@android:id/summary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:gravity="center"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"

@@ -629,6 +629,7 @@ public class EditProfileActivity extends AppCompatActivity {
             final com.limelight.preferences.SectionToggle toggleRow =
                     new com.limelight.preferences.SectionToggle(ctx);
             toggleRow.setKey("pref_profile_show_all");
+            toggleRow.setHeading(act.getString(R.string.profile_other_section_title));
             toggleRow.setSummary(R.string.profile_other_settings_summary);
             screen.addPreference(toggleRow);
 
@@ -655,7 +656,7 @@ public class EditProfileActivity extends AppCompatActivity {
             final Runnable apply = () -> {
                 boolean expanded = act.isShowingAllSettings();
                 toggleRow.setState(expanded, act.getString(
-                        expanded ? R.string.profile_hide_other_settings : R.string.profile_show_other_settings));
+                        expanded ? R.string.category_header_collapse : R.string.category_header_expand));
                 for (Preference c : otherCategories) {
                     c.setVisible(expanded);
                 }
