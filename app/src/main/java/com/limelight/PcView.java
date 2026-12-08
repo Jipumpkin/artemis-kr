@@ -131,7 +131,6 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private final static int RESUME_ID = 6;
     private final static int QUIT_ID = 7;
     private final static int VIEW_DETAILS_ID = 8;
-    private final static int FULL_APP_LIST_ID = 9;
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
     private final static int OPEN_MANAGEMENT_PAGE_ID = 20;
@@ -451,7 +450,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 menu.add(Menu.NONE, OPEN_MANAGEMENT_PAGE_ID, 3, getResources().getString(R.string.pcview_menu_open_management_page));
             }
 
-            menu.add(Menu.NONE, FULL_APP_LIST_ID, 4, getResources().getString(R.string.pcview_menu_app_list));
+            // Hidden apps are shown from the app list itself
 
             // Sleep is the power button of the card
         }
@@ -808,10 +807,6 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                         removeComputer(computer.details);
                     }
                 }, null);
-                return true;
-
-            case FULL_APP_LIST_ID:
-                doAppList(computer.details, false, true);
                 return true;
 
             case RESUME_ID:

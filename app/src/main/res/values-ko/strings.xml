@@ -266,6 +266,10 @@
     <string name="summary_checkbox_gamepad_motion_sensors">모션 센서가 있는 컨트롤러를 에뮬레이션할 때 지원되는 호스트가 모션 센서 데이터를 요청할 수 있습니다.\n비활성화하면 게임에서 동작 센서를 사용하지 않는 경우 전원 및 네트워크 사용량이 약간 줄어들 수 있습니다.</string>
     <string name="summary_checkbox_gamepad_touchpad_as_mouse">터치패드로 컨트롤러를 에뮬레이션하는 경우에도 호스트 마우스를 제어하기 위해 컨트롤러 터치패드 입력을 강제합니다.</string>
     <string name="grid_more_options">메뉴 더보기</string>
+    <string name="applist_show_hidden">숨긴 앱 보기</string>
+    <string name="applist_hide_hidden">숨긴 앱 감추기</string>
+    <string name="applist_hidden_shown">숨긴 앱을 표시합니다. 흐린 앱의 메뉴에서 숨김을 해제할 수 있습니다.</string>
+    <string name="applist_hidden_hidden">숨긴 앱을 다시 감췄습니다</string>
     <string name="pc_power_button">전원</string>
     <string name="app_running_chip">실행 중</string>
     <string name="title_confirm_pc_power">PC 전원 버튼 누를 때 확인</string>

@@ -125,6 +125,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                     }
 
                     appGridAdapter.updateHiddenApps(hiddenAppIds, true);
+                    runOnUiThread(AppView.this::updateHiddenAppsButton);
 
                     // Now make the binder visible. We must do this after appGridAdapter
                     // is set to prevent us from reaching updateUiWithServerinfo() and
@@ -331,11 +332,37 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         setTitle(computerName);
         label.setText(computerName);
 
+        // Show / hide the apps hidden on this device, to unhide them from their menu
+        findViewById(R.id.hiddenAppsButton).setOnClickListener(v -> {
+            showHiddenApps = !showHiddenApps;
+            if (appGridAdapter != null) {
+                appGridAdapter.setShowHiddenApps(showHiddenApps);
+            }
+            updateHiddenAppsButton();
+            Toast.makeText(this, showHiddenApps ? R.string.applist_hidden_shown : R.string.applist_hidden_hidden,
+                    Toast.LENGTH_SHORT).show();
+        });
+        updateHiddenAppsButton();
+
         this.prefConfig = PreferenceConfiguration.readPreferences(this);
 
         // Bind to the computer manager service
         bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
                 Service.BIND_AUTO_CREATE);
+    }
+
+    /**
+     * The eye button: shown while some apps are hidden (or the hidden ones are on screen).
+     */
+    private void updateHiddenAppsButton() {
+        android.widget.ImageButton button = findViewById(R.id.hiddenAppsButton);
+        if (button == null) return;
+        button.setVisibility(!hiddenAppIds.isEmpty() || showHiddenApps ? View.VISIBLE : View.GONE);
+        button.setImageResource(showHiddenApps ? R.drawable.ic_visibility : R.drawable.ic_visibility_off);
+        button.setContentDescription(getString(showHiddenApps ? R.string.applist_hide_hidden : R.string.applist_show_hidden));
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            button.setTooltipText(button.getContentDescription());
+        }
     }
 
     private void updateHiddenApps(boolean hideImmediately) {
@@ -351,6 +378,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 .apply();
 
         appGridAdapter.updateHiddenApps(hiddenAppIds, hideImmediately);
+        updateHiddenAppsButton();
     }
 
     private void populateAppGridWithCache() {

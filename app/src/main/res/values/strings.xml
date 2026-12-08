@@ -34,6 +34,10 @@
     <string name="pcview_menu_test_network">Test Network Connection</string>
     <string name="pcview_menu_details">View Details</string>
     <string name="grid_more_options">More options</string>
+    <string name="applist_show_hidden">Show hidden apps</string>
+    <string name="applist_hide_hidden">Hide hidden apps</string>
+    <string name="applist_hidden_shown">Showing hidden apps. Open the menu of a dimmed app to unhide it.</string>
+    <string name="applist_hidden_hidden">Hidden apps are hidden again</string>
     <string name="pc_power_button">Power</string>
     <string name="app_running_chip">Running</string>
     <string name="title_confirm_pc_power">Confirm the PC power button</string>

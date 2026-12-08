@@ -33,7 +33,7 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
 
     private final ComputerDetails computer;
     private final String uniqueId;
-    private final boolean showHiddenApps;
+    private boolean showHiddenApps;
 
     private CachedAppAssetLoader loader;
     private Set<Integer> hiddenAppIds = new HashSet<>();
@@ -72,6 +72,14 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         }
 
         notifyDataSetChanged();
+    }
+
+    /**
+     * Shows or hides the hidden apps (dimmed) in the list right away.
+     */
+    public void setShowHiddenApps(boolean show) {
+        showHiddenApps = show;
+        updateHiddenApps(new java.util.HashSet<>(hiddenAppIds), true);
     }
 
     private static int getLayoutIdForPreferences(PreferenceConfiguration prefs) {
