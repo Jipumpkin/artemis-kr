@@ -482,27 +482,38 @@ public class ProfilesManager {
             return combined;
         }
         @Override public String getString(String key, String defValue) {
-            if (patch.containsKey(key)) return (String) patch.get(key);
+            Object v = patch.get(key);
+            if (v != null) return String.valueOf(v);
             return base.getString(key, defValue);
         }
         @Override public int getInt(String key, int defValue) {
-            if (patch.containsKey(key)) return ((Number) patch.get(key)).intValue();
+            Object v = patch.get(key);
+            if (v instanceof Number) return ((Number) v).intValue();
             return base.getInt(key, defValue);
         }
         @Override public long getLong(String key, long defValue) {
-            if (patch.containsKey(key)) return ((Number) patch.get(key)).longValue();
+            Object v = patch.get(key);
+            if (v instanceof Number) return ((Number) v).longValue();
             return base.getLong(key, defValue);
         }
         @Override public float getFloat(String key, float defValue) {
-            if (patch.containsKey(key)) return ((Number) patch.get(key)).floatValue();
+            Object v = patch.get(key);
+            if (v instanceof Number) return ((Number) v).floatValue();
             return base.getFloat(key, defValue);
         }
         @Override public boolean getBoolean(String key, boolean defValue) {
-            if (patch.containsKey(key)) return (Boolean) patch.get(key);
+            Object v = patch.get(key);
+            if (v instanceof Boolean) return (Boolean) v;
             return base.getBoolean(key, defValue);
         }
         @Override public Set<String> getStringSet(String key, Set<String> defValues) {
-            if (patch.containsKey(key)) return (Set<String>) patch.get(key);
+            Object v = patch.get(key);
+            if (v instanceof java.util.Collection) {
+                // Profiles read from JSON hold sets as lists
+                Set<String> set = new java.util.HashSet<>();
+                for (Object o : (java.util.Collection<?>) v) set.add(String.valueOf(o));
+                return set;
+            }
             return base.getStringSet(key, defValues);
         }
         @Override public boolean contains(String key) {

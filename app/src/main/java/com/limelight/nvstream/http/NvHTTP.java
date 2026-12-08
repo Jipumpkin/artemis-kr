@@ -1000,7 +1000,12 @@ public class NvHTTP {
     public boolean supportsRuntimeBitrate() {
         try {
             String resp = openHttpConnectionToString(httpClientLongConnectTimeout, getHttpsUrl(true), "api/abr/capabilities");
-            return resp != null && resp.contains("\"runtime_bitrate\"");
+            if (resp == null || !resp.contains("\"runtime_bitrate\"")) {
+                return false;
+            }
+            // {"runtime_bitrate": false} means the host knows the feature but has it off
+            return !java.util.regex.Pattern.compile("\"runtime_bitrate\"\\s*:\\s*(false|0|null)\\b")
+                    .matcher(resp).find();
         } catch (Exception e) {
             return false;
         }

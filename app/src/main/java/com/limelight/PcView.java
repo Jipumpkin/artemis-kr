@@ -869,6 +869,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 } else {
                     HelpLauncher.launchUrl(PcView.this, managementUrl);
                 }
+                return true;
 
             default:
                 return super.onContextItemSelected(item);

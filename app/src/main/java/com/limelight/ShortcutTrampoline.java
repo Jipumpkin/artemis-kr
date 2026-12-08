@@ -344,7 +344,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
             Log.e(TAG, "Error reading .art file", e);
             Dialog.displayDialog(ShortcutTrampoline.this,
                     getResources().getString(R.string.conn_error_title),
-                    "Error reading .art file: " + e.getMessage(),
+                    getString(R.string.art_file_read_error, e.getMessage()),
                     true);
         }
         return artData;

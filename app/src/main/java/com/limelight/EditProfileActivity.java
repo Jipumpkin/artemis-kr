@@ -447,7 +447,7 @@ public class EditProfileActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.profile_manager_edit_profile_name)
                 .setView(input)
-                .setPositiveButton("OK", (dialog, which) -> {
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     String newName = input.getText().toString().trim();
                     if (newName.isEmpty()) {
                         Toast.makeText(this, R.string.profile_manager_name_cannot_be_blank, Toast.LENGTH_SHORT).show();
@@ -820,7 +820,8 @@ public class EditProfileActivity extends AppCompatActivity {
         @Override
         public float getFloat(String key, float defValue) {
             Object value = values.get(key);
-            return value instanceof Float ? (Float) value : defValue;
+            // Profiles read from JSON hold numbers as Double
+            return value instanceof Number ? ((Number) value).floatValue() : defValue;
         }
 
         @Override
@@ -832,7 +833,13 @@ public class EditProfileActivity extends AppCompatActivity {
         @Override
         public java.util.Set<String> getStringSet(String key, java.util.Set<String> defValues) {
             Object value = values.get(key);
-            return value instanceof java.util.Set ? (java.util.Set<String>) value : defValues;
+            if (value instanceof java.util.Collection) {
+                // Profiles read from JSON hold sets as lists
+                java.util.Set<String> set = new java.util.HashSet<>();
+                for (Object o : (java.util.Collection<?>) value) set.add(String.valueOf(o));
+                return set;
+            }
+            return defValues;
         }
 
         @Override

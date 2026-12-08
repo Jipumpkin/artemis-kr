@@ -15,6 +15,7 @@ android {
     namespace 'com.limelight'
 
     defaultConfig {
+        resValue "string", "software_release_url", "https://github.com/ClassicOldSong/moonlight-android/releases"
         minSdk 21
         targetSdk 34
 
@@ -166,6 +167,9 @@ android {
             initWith release
             applicationIdSuffix ".noirkr"
             versionNameSuffix "-kr.1"
+            // Updates come from this fork's releases, not the official Artemis
+            resValue "string", "software_release_url", "https://github.com/Jipumpkin/artemis-kr/releases"
+            resValue "string", "obtainium_app_url", "https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.limelight.noirkr%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FJipumpkin%2Fartemis-kr%22%2C%22author%22%3A%22Jipumpkin%22%2C%22name%22%3A%22Artemis%20KR%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22nonRoot%5C%22%2C%5C%22matchGroutToUse%5C%22%3A%5C%22%241%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22v%28.%2B%29%5C%22%7D%22%7D"
             resValue "string", "app_label", "Artemis KR"
             resValue "string", "app_label_root", "Artemis KR (Root)"
             resValue "string", "app_label_game", "Artemis KR (Game)"

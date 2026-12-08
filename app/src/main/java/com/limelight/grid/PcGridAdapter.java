@@ -108,11 +108,18 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
                 // Still checking the PC, or a host without sleep support
                 shown = false;
             }
-            power.setVisibility(shown && powerClickListener != null ? View.VISIBLE : View.INVISIBLE);
-            power.setOnClickListener(v -> {
-                if (powerClickListener != null) powerClickListener.onPowerClick(obj);
-            });
-            if (shown) expandTouchArea(power);
+            boolean active = shown && powerClickListener != null;
+            power.setVisibility(active ? View.VISIBLE : View.INVISIBLE);
+            if (active) {
+                power.setOnClickListener(v -> powerClickListener.onPowerClick(obj));
+                expandTouchArea(power);
+            }
+            else {
+                // A reused card must not keep the old button's action or touch area
+                power.setOnClickListener(null);
+                power.setClickable(false);
+                clearTouchArea(power);
+            }
         }
 
         imgView.setImageResource(R.drawable.ic_computer);

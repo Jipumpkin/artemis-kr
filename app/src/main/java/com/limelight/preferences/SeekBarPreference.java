@@ -153,7 +153,7 @@ public class SeekBarPreference extends Preference
         dialogBuilder.setTitle(getTitle());
         dialogBuilder.setView(layout);
 
-        dialogBuilder.setPositiveButton("OK", (dialog, which) -> {
+        dialogBuilder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
             if (shouldPersist()) {
                 currentValue = seekBar.getProgress() + minValue;
                 persistInt(currentValue);
@@ -225,7 +225,7 @@ public class SeekBarPreference extends Preference
                 .setTitle(getTitle())
                 .setMessage(context.getString(R.string.seekbar_manual_input_range, range))
                 .setView(container)
-                .setPositiveButton("OK", (d, which) -> {
+                .setPositiveButton(android.R.string.ok, (d, which) -> {
                     int value;
                     try {
                         value = Math.round(Float.parseFloat(input.getText().toString().trim()) * divisor);
@@ -266,7 +266,8 @@ public class SeekBarPreference extends Preference
         }
     }
     public int getProgress() {
-        return currentValue + minValue;
+        // currentValue already is the shown value (minValue included)
+        return currentValue;
     }
 
     public void showDialog() {

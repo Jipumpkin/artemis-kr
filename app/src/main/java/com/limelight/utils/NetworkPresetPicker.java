@@ -100,11 +100,12 @@ public class NetworkPresetPicker {
 
     public static void pick(final Activity parent, final NvApp app, final ComputerDetails computer,
                             final StartCallback callback) {
-        final String host = computer.activeAddress.address;
-        final int port = computer.activeAddress.port;
+        // The address can still be unknown right after the PC list loads
+        final String host = computer.activeAddress != null ? computer.activeAddress.address : null;
+        final int port = computer.activeAddress != null ? computer.activeAddress.port : 0;
         new Thread(() -> {
             final int network = NetworkProfileDetector.detect(parent, host);
-            final int rtt = network != NetworkProfileDetector.PROFILE_LOCAL ? measureRtt(host, port) : -1;
+            final int rtt = host != null && network != NetworkProfileDetector.PROFILE_LOCAL ? measureRtt(host, port) : -1;
             parent.runOnUiThread(() -> {
                 if (parent.isFinishing()) {
                     return;

@@ -35,6 +35,12 @@
     <string name="pcview_menu_details">View Details</string>
     <string name="grid_more_options">More options</string>
     <string name="applist_show_hidden">Show hidden apps</string>
+    <string name="toast_display_no_hdr10">Display does not support HDR10</string>
+    <string name="toast_decoder_no_hdr10">Decoder does not support HDR10 profile</string>
+    <string name="toast_no_hevc_decoder">No HEVC decoder found</string>
+    <string name="toast_no_av1_decoder">No AV1 decoder found</string>
+    <string name="toast_language_reset_restart">Language has been reset to default. Please restart the app.</string>
+    <string name="art_file_read_error">Error reading .art file: %1$s</string>
     <string name="applist_hide_hidden">Hide hidden apps</string>
     <string name="applist_hidden_shown">Showing hidden apps. Open the menu of a dimmed app to unhide it.</string>
     <string name="applist_hidden_hidden">Hidden apps are hidden again</string>
@@ -483,7 +489,7 @@
     <string name="summary_share_performance_logs">Share your performance with friends or the community</string>
     <string name="title_share_performance_logs_button">Share Performance Logs</string>
     <string name="title_software_update">Software Update</string>
-    <string name="summary_software_update">Artemis Nior Version by ClassicOldSong - Visit GitHub Releases to get latest version</string>
+    <string name="summary_software_update">Artemis KR - Visit GitHub Releases to get the latest version</string>
     <string name="title_follow_update">Follow Update</string>
     <string name="summary_follow_update">Follow updates of Artemis with Obtainium</string>
     <string name="title_special_key_layout">Special Key Layout</string>

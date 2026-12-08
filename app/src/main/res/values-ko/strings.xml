@@ -267,6 +267,12 @@
     <string name="summary_checkbox_gamepad_touchpad_as_mouse">터치패드로 컨트롤러를 에뮬레이션하는 경우에도 호스트 마우스를 제어하기 위해 컨트롤러 터치패드 입력을 강제합니다.</string>
     <string name="grid_more_options">메뉴 더보기</string>
     <string name="applist_show_hidden">숨긴 앱 보기</string>
+    <string name="toast_display_no_hdr10">이 디스플레이는 HDR10을 지원하지 않습니다</string>
+    <string name="toast_decoder_no_hdr10">디코더가 HDR10 프로필을 지원하지 않습니다</string>
+    <string name="toast_no_hevc_decoder">HEVC 디코더를 찾을 수 없습니다</string>
+    <string name="toast_no_av1_decoder">AV1 디코더를 찾을 수 없습니다</string>
+    <string name="toast_language_reset_restart">언어가 기본값으로 바뀌었습니다. 앱을 다시 실행해 주세요.</string>
+    <string name="art_file_read_error">.art 파일을 읽지 못했습니다: %1$s</string>
     <string name="applist_hide_hidden">숨긴 앱 감추기</string>
     <string name="applist_hidden_shown">숨긴 앱을 표시합니다. 흐린 앱의 메뉴에서 숨김을 해제할 수 있습니다.</string>
     <string name="applist_hidden_hidden">숨긴 앱을 다시 감췄습니다</string>
@@ -445,7 +451,7 @@
     <string name="summary_share_performance_logs">친구나 커뮤니티와 성능 기록을 공유합니다</string>
     <string name="title_share_performance_logs_button">성능 기록 공유</string>
     <string name="title_software_update">소프트웨어 업데이트</string>
-    <string name="summary_software_update">ClassicOldSong의 Artemis Noir 버전 - 최신 버전은 GitHub 릴리스에서 받으세요</string>
+    <string name="summary_software_update">Artemis KR - 최신 버전은 GitHub 릴리즈에서 받으세요</string>
     <string name="title_follow_update">업데이트 받기</string>
     <string name="summary_follow_update">Obtainium으로 Artemis 업데이트를 받습니다</string>
     <string name="title_special_key_layout">특수 키 레이아웃</string>

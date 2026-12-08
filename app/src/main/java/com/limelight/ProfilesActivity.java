@@ -162,5 +162,6 @@ public class ProfilesActivity extends AppCompatActivity implements ProfilesManag
         super.onResume();
         // The network presets setting may have changed meanwhile
         adapter.rebuild();
+        updateUI();
     }
 }

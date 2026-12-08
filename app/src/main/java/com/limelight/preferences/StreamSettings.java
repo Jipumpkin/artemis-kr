@@ -167,7 +167,7 @@ public class StreamSettings extends AppCompatActivity {
                 startActivity(intent, null);
             } else {
                 if (newPrefs.language == PreferenceConfiguration.DEFAULT_LANGUAGE) {
-                    Toast.makeText(this, "Language has been reset to default, please restart the app!", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.toast_language_reset_restart, Toast.LENGTH_LONG).show();
                     System.exit(0);
                 }
             }
@@ -1136,7 +1136,7 @@ public class StreamSettings extends AppCompatActivity {
                         }
                         
                         // Format to max 3 decimal places
-                        String formattedValue = String.format("%.3f", refreshRate);
+                        String formattedValue = String.format(java.util.Locale.US, "%.3f", refreshRate);
                         // Remove trailing zeros
                         formattedValue = formattedValue.replaceAll("0+$", "").replaceAll("\\.$", "");
 

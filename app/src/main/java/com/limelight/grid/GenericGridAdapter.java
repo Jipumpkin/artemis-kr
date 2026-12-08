@@ -96,6 +96,18 @@ public abstract class GenericGridAdapter<T> extends BaseAdapter {
         });
     }
 
+    /**
+     * Drops the bigger touch area of a button that is hidden now (views are reused).
+     */
+    protected static void clearTouchArea(final View button) {
+        if (button.getParent() instanceof View) {
+            Object tag = ((View) button.getParent()).getTag(R.id.grid_more);
+            if (tag instanceof SharedTouchDelegate) {
+                ((SharedTouchDelegate) tag).remove(button);
+            }
+        }
+    }
+
     private static final class SharedTouchDelegate extends android.view.TouchDelegate {
         private final java.util.Map<View, android.view.TouchDelegate> delegates = new java.util.HashMap<>();
 
@@ -105,6 +117,10 @@ public abstract class GenericGridAdapter<T> extends BaseAdapter {
 
         void put(View button, android.view.TouchDelegate delegate) {
             delegates.put(button, delegate);
+        }
+
+        void remove(View button) {
+            delegates.remove(button);
         }
 
         @Override
