@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An app in the list: the cover art, with the name and the more button on a translucent band
-     at the bottom. A running app gets an accent outline and a "running" chip. -->
+<!-- An app in the list: the cover art, with the more button on a translucent band at the bottom,
+     with the name when there is no cover art. A running app gets an accent outline and a "running" chip. -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="110dp"
@@ -35,18 +35,6 @@
                 android:layout_marginTop="33dp"
                 android:visibility="gone" />
 
-            <!-- Name in the middle, shown only when the app has no cover art -->
-            <TextView
-                android:id="@+id/grid_text"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginStart="5dp"
-                android:layout_marginEnd="5dp"
-                android:layout_marginBottom="30dp"
-                android:gravity="center"
-                android:background="#00FFFFFF"
-                android:textAlignment="center"
-                android:textSize="14sp" />
         </RelativeLayout>
 
         <TextView
@@ -65,21 +53,22 @@
             android:textSize="10sp"
             android:visibility="gone" />
 
-        <LinearLayout
+        <!-- Name on the band, shown by the art loader only when the app has no cover art
+             (the cover art already shows the name) -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="30dp"
             android:layout_gravity="bottom"
             android:background="#8C000000"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
             android:paddingStart="10dp"
             android:paddingEnd="2dp">
 
             <TextView
-                android:id="@+id/app_band_name"
-                android:layout_width="0dp"
+                android:id="@+id/grid_text"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_gravity="center_vertical"
+                android:layout_marginEnd="26dp"
                 android:ellipsize="end"
                 android:singleLine="true"
                 android:textColor="#FFFFFFFF"
@@ -89,6 +78,7 @@
                 android:id="@+id/grid_more"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
+                android:layout_gravity="end|center_vertical"
                 android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/grid_more_options"
                 android:focusable="false"
@@ -96,7 +86,7 @@
                 android:src="@drawable/ic_more_vert"
                 android:tint="#FFFFFFFF"
                 android:visibility="gone" />
-        </LinearLayout>
+        </FrameLayout>
 
     </androidx.cardview.widget.CardView>
 </RelativeLayout>

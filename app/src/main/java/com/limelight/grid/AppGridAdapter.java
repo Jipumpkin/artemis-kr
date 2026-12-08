@@ -172,11 +172,6 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         // Let the cached asset loader handle it
         loader.populateImageView(obj.app, imgView, txtView);
 
-        TextView bandName = parentView.findViewById(R.id.app_band_name);
-        if (bandName != null) {
-            bandName.setText(obj.app.getAppName());
-        }
-
         // A running app: accent outline and a "running" chip instead of dimming the cover
         overlayView.setVisibility(View.GONE);
         gridMask.setBackgroundColor(0x00000000);
