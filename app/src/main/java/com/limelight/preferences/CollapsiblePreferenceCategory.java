@@ -42,6 +42,15 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
     private Preference collapseToggle;
     private boolean expanded;
 
+    /**
+     * A category made in code: styled like the others, never collapsed.
+     */
+    public CollapsiblePreferenceCategory(@NonNull Context context) {
+        super(context);
+        collapsedCount = -1;
+        setIconSpaceReserved(false);
+    }
+
     public CollapsiblePreferenceCategory(@NonNull Context context, AttributeSet attrs) {
         super(context, attrs);
         int count = getInitialExpandedChildrenCount();
@@ -195,10 +204,10 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
      * and an arrow, so it reads as a button and not as another setting. The card background
      * draws the tinted bar behind it.
      */
-    static class ToggleRow extends Preference {
+    public static class ToggleRow extends Preference {
         private final boolean expands;
 
-        ToggleRow(Context context, boolean expands) {
+        public ToggleRow(Context context, boolean expands) {
             super(context);
             this.expands = expands;
             setLayoutResource(R.layout.preference_collapse_toggle);

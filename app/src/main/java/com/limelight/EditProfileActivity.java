@@ -240,13 +240,20 @@ public class EditProfileActivity extends AppCompatActivity {
         return value != null && !sameValue(PreferenceManager.getDefaultSharedPreferences(this).getAll().get(key), value);
     }
 
+    /**
+     * Settings listed with the profile's own: pinned and added ones. Others stay in the
+     * "other settings" section even when changed there, so rows don't move while editing.
+     */
+    boolean isInUpperList(String key) {
+        return isPinned(key) || includedKeys.contains(key);
+    }
+
     boolean isShowingAllSettings() {
         return showAllSettings;
     }
 
-    void toggleShowAllSettings() {
-        showAllSettings = !showAllSettings;
-        reloadSettings();
+    void setShowingAllSettings(boolean show) {
+        showAllSettings = show;
     }
 
     /**
@@ -277,7 +284,7 @@ public class EditProfileActivity extends AppCompatActivity {
         // candidates: {key, title, category}
         final java.util.LinkedHashMap<String, List<String[]>> byCategory = new java.util.LinkedHashMap<>();
         for (String[] c : candidates) {
-            if (isInProfile(c[0])) continue;
+            if (isInUpperList(c[0])) continue;
             List<String[]> list = byCategory.get(c[2]);
             if (list == null) {
                 list = new java.util.ArrayList<>();
@@ -598,61 +605,86 @@ public class EditProfileActivity extends AppCompatActivity {
                 }
             }
 
-            // The profile's own settings are shown in place. The others follow the global
-            // settings: they are hidden, or listed below the "all settings" row when expanded.
-            final boolean expanded = act.isShowingAllSettings();
+            // The settings of the profile (pinned and added ones) are shown in place. Every other
+            // setting follows the global settings and is listed in the "other settings" section
+            // at the bottom, which expands and collapses like the other categories. A setting
+            // changed there stays there while editing, so the list doesn't shift.
             List<Preference> others = new java.util.ArrayList<>();
             for (Preference p : valueRows) {
-                if (!act.isInProfile(p.getKey())) {
+                if (!act.isInUpperList(p.getKey())) {
                     others.add(p);
-                }
-            }
-            if (!expanded) {
-                for (Preference p : others) {
-                    p.setVisible(false);
                 }
             }
 
             androidx.preference.PreferenceScreen screen = getPreferenceScreen();
             android.content.Context ctx = getPreferenceManager().getContext();
-            androidx.preference.PreferenceCategory more = new androidx.preference.PreferenceCategory(ctx);
+            com.limelight.preferences.CollapsiblePreferenceCategory more =
+                    new com.limelight.preferences.CollapsiblePreferenceCategory(ctx);
             more.setKey("category_profile_more");
             more.setTitle(R.string.profile_more_title);
-            more.setIconSpaceReserved(false);
             screen.addPreference(more);
-            Preference toggle = new Preference(ctx);
-            toggle.setKey("pref_profile_show_all");
-            toggle.setPersistent(false);
-            toggle.setIconSpaceReserved(false);
-            toggle.setTitle(expanded ? R.string.profile_hide_other_settings : R.string.profile_show_other_settings);
-            toggle.setSummary(R.string.profile_other_settings_summary);
-            toggle.setOnPreferenceClickListener(p -> {
-                act.toggleShowAllSettings();
-                return true;
-            });
-            more.addPreference(toggle);
+            Preference note = new Preference(ctx);
+            note.setKey("pref_profile_more_note");
+            note.setPersistent(false);
+            note.setSelectable(false);
+            note.setIconSpaceReserved(false);
+            note.setSummary(R.string.profile_other_settings_summary);
+            more.addPreference(note);
 
-            if (expanded) {
-                // Move the other settings below, keeping them grouped by their category
-                Map<PreferenceGroup, PreferenceGroup> moved = new java.util.LinkedHashMap<>();
-                for (Preference p : others) {
-                    PreferenceGroup parent = p.getParent();
-                    if (parent == null) continue;
-                    PreferenceGroup target = moved.get(parent);
-                    if (target == null) {
-                        target = new androidx.preference.PreferenceCategory(ctx);
-                        target.setKey("profile_other_" + parent.getKey());
-                        target.setTitle(parent.getTitle());
-                        target.setIconSpaceReserved(false);
-                        target.setLayoutResource(parent.getLayoutResource());
-                        screen.addPreference(target);
-                        moved.put(parent, target);
-                    }
-                    parent.removePreference(p);
-                    target.addPreference(p);
+            final List<Preference> otherCategories = new java.util.ArrayList<>();
+            final com.limelight.preferences.CollapsiblePreferenceCategory.ToggleRow showRow =
+                    new com.limelight.preferences.CollapsiblePreferenceCategory.ToggleRow(ctx, true);
+            final com.limelight.preferences.CollapsiblePreferenceCategory.ToggleRow hideRow =
+                    new com.limelight.preferences.CollapsiblePreferenceCategory.ToggleRow(ctx, false);
+            showRow.setKey("pref_profile_show_all");
+            hideRow.setKey("pref_profile_hide_all");
+            showRow.setTitle(R.string.profile_show_other_settings);
+            hideRow.setTitle(R.string.profile_hide_other_settings);
+            for (Preference row : new Preference[] {showRow, hideRow}) {
+                row.setPersistent(false);
+                row.setIconSpaceReserved(false);
+                more.addPreference(row);
+            }
+
+            // Move the other settings below, keeping them grouped by their category
+            Map<PreferenceGroup, PreferenceGroup> moved = new java.util.LinkedHashMap<>();
+            for (Preference p : others) {
+                PreferenceGroup parent = p.getParent();
+                if (parent == null) continue;
+                PreferenceGroup target = moved.get(parent);
+                if (target == null) {
+                    target = new com.limelight.preferences.CollapsiblePreferenceCategory(ctx);
+                    target.setKey("profile_other_" + parent.getKey());
+                    target.setTitle(parent.getTitle());
+                    screen.addPreference(target);
+                    moved.put(parent, target);
+                    otherCategories.add(target);
                 }
+                parent.removePreference(p);
+                target.addPreference(p);
             }
             hideEmptyCategories(screen);
+
+            // Shown or hidden in place, so the list animates like a category expanding
+            final Runnable apply = () -> {
+                boolean expanded = act.isShowingAllSettings();
+                showRow.setVisible(!expanded);
+                hideRow.setVisible(expanded);
+                for (Preference c : otherCategories) {
+                    c.setVisible(expanded);
+                }
+            };
+            showRow.setOnPreferenceClickListener(p -> {
+                act.setShowingAllSettings(true);
+                apply.run();
+                return true;
+            });
+            hideRow.setOnPreferenceClickListener(p -> {
+                act.setShowingAllSettings(false);
+                apply.run();
+                return true;
+            });
+            apply.run();
 
             // Row to add settings
             PreferenceGroup top = findPreference("category_profile_network");
