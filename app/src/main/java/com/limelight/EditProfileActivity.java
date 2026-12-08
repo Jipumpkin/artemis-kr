@@ -36,6 +36,10 @@ public class EditProfileActivity extends AppCompatActivity {
     private String pendingProfileName; // Holds new name for unsaved profiles
     private int pendingNetworkMask = -1;  // Category of the profile (applied on save): network bits, 0 = override, -1 = not chosen yet
     private int pendingDefaultNetworkMask;
+    // Settings added to the profile: saved with their own value even when it matches the main settings
+    private final java.util.Set<String> includedKeys = new java.util.HashSet<>();
+    // Show every setting instead of only the profile's own ones
+    private boolean showAllSettings;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,6 +75,10 @@ public class EditProfileActivity extends AppCompatActivity {
                 Map<String, Object> merged = new HashMap<>(PreferenceManager.getDefaultSharedPreferences(this).getAll());
                 if (currentProfile.getOptions() != null) {
                     merged.putAll(currentProfile.getOptions());
+                    includedKeys.addAll(currentProfile.getOptions().keySet());
+                    for (String key : RUNTIME_STATE_KEYS) {
+                        includedKeys.remove(key);
+                    }
                 }
                 inMemoryPrefs = new InMemorySharedPreferences(merged);
             } else {
@@ -140,9 +148,13 @@ public class EditProfileActivity extends AppCompatActivity {
         for (String key : RUNTIME_STATE_KEYS) {
             profileOptions.remove(key);
         }
-        // Resolution, frame rate and bitrate are always part of a profile
+        // Resolution, frame rate and bitrate are always part of a profile, and so is every
+        // setting that was added to it, even with the same value as the main settings
         Map<String, ?> current = inMemoryPrefs.getAll();
-        for (String key : PINNED_PROFILE_KEYS) {
+        java.util.Set<String> kept = new java.util.HashSet<>(includedKeys);
+        kept.addAll(java.util.Arrays.asList(PINNED_PROFILE_KEYS));
+        kept.remove(PreferenceConfiguration.METERED_BITRATE_PREF_STRING);
+        for (String key : kept) {
             Object value = current.get(key);
             if (value != null) {
                 profileOptions.put(key, value);
@@ -211,6 +223,114 @@ public class EditProfileActivity extends AppCompatActivity {
 
     static boolean isPinned(String key) {
         return java.util.Arrays.asList(PINNED_PROFILE_KEYS).contains(key);
+    }
+
+    /**
+     * Whether a setting belongs to this profile: pinned, added, or changed from the main settings.
+     */
+    boolean isInProfile(String key) {
+        if (isPinned(key) || includedKeys.contains(key)) return true;
+        Object value = inMemoryPrefs.getAll().get(key);
+        return value != null && !sameValue(PreferenceManager.getDefaultSharedPreferences(this).getAll().get(key), value);
+    }
+
+    boolean isShowingAllSettings() {
+        return showAllSettings;
+    }
+
+    void toggleShowAllSettings() {
+        showAllSettings = !showAllSettings;
+        reloadSettings();
+    }
+
+    /**
+     * Makes the profile follow the main settings for this setting again.
+     */
+    void removeFromProfile(String key) {
+        includedKeys.remove(key);
+        Object main = PreferenceManager.getDefaultSharedPreferences(this).getAll().get(key);
+        SharedPreferences.Editor editor = inMemoryPrefs.edit();
+        if (main == null) editor.remove(key);
+        else if (main instanceof String) editor.putString(key, (String) main);
+        else if (main instanceof Boolean) editor.putBoolean(key, (Boolean) main);
+        else if (main instanceof Integer) editor.putInt(key, (Integer) main);
+        else if (main instanceof Long) editor.putLong(key, (Long) main);
+        else if (main instanceof Float) editor.putFloat(key, (Float) main);
+        else if (main instanceof java.util.Set) {
+            @SuppressWarnings("unchecked") java.util.Set<String> set = (java.util.Set<String>) main;
+            editor.putStringSet(key, set);
+        }
+        editor.apply();
+        reloadSettings();
+    }
+
+    /**
+     * Picks settings to add: first a category, then the settings in it.
+     */
+    void showAddSettingsDialog(final List<String[]> candidates) {
+        // candidates: {key, title, category}
+        final java.util.LinkedHashMap<String, List<String[]>> byCategory = new java.util.LinkedHashMap<>();
+        for (String[] c : candidates) {
+            if (isInProfile(c[0])) continue;
+            List<String[]> list = byCategory.get(c[2]);
+            if (list == null) {
+                list = new java.util.ArrayList<>();
+                byCategory.put(c[2], list);
+            }
+            list.add(c);
+        }
+        if (byCategory.isEmpty()) {
+            Toast.makeText(this, R.string.profile_add_setting_none, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final String[] categories = byCategory.keySet().toArray(new String[0]);
+        String[] labels = new String[categories.length];
+        for (int i = 0; i < categories.length; i++) {
+            labels[i] = getString(R.string.profile_add_setting_category, categories[i], byCategory.get(categories[i]).size());
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.profile_add_setting_title)
+                .setItems(labels, (dialog, which) -> {
+                    final List<String[]> items = byCategory.get(categories[which]);
+                    String[] titles = new String[items.size()];
+                    for (int i = 0; i < titles.length; i++) titles[i] = items.get(i)[1];
+                    final boolean[] checked = new boolean[titles.length];
+                    new AlertDialog.Builder(this)
+                            .setTitle(categories[which])
+                            .setMultiChoiceItems(titles, checked, (d, i, isChecked) -> checked[i] = isChecked)
+                            .setPositiveButton(R.string.profile_add_setting_add, (d, w) -> {
+                                boolean any = false;
+                                for (int i = 0; i < checked.length; i++) {
+                                    if (checked[i]) {
+                                        includedKeys.add(items.get(i)[0]);
+                                        any = true;
+                                    }
+                                }
+                                if (any) reloadSettings();
+                            })
+                            .setNegativeButton(getString(R.string.cancel), null)
+                            .show();
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
+    }
+
+    /**
+     * Stores the value a setting shows (its default if it was never set), so that adding
+     * it to the profile saves a value.
+     */
+    static void storeShownValue(SharedPreferences prefs, Preference p) {
+        if (p == null || p.getKey() == null || prefs.getAll().get(p.getKey()) != null) return;
+        String key = p.getKey();
+        if (p instanceof androidx.preference.TwoStatePreference) {
+            prefs.edit().putBoolean(key, ((androidx.preference.TwoStatePreference) p).isChecked()).apply();
+        } else if (p instanceof androidx.preference.ListPreference && ((androidx.preference.ListPreference) p).getValue() != null) {
+            prefs.edit().putString(key, ((androidx.preference.ListPreference) p).getValue()).apply();
+        } else if (p instanceof androidx.preference.EditTextPreference && ((androidx.preference.EditTextPreference) p).getText() != null) {
+            prefs.edit().putString(key, ((androidx.preference.EditTextPreference) p).getText()).apply();
+        } else if (p instanceof com.limelight.preferences.SeekBarPreference) {
+            prefs.edit().putInt(key, ((com.limelight.preferences.SeekBarPreference) p).getProgress()).apply();
+        }
     }
 
     static boolean sameValue(Object a, Object b) {
@@ -459,27 +579,114 @@ public class EditProfileActivity extends AppCompatActivity {
 
             // Pinned settings are saved in every profile: give them a value even if the main
             // settings never stored one (they still use their default)
-            for (String key : PINNED_PROFILE_KEYS) {
-                if (memPrefs.getAll().get(key) != null) continue;
-                Preference p = findPreference(key);
-                if (p instanceof androidx.preference.ListPreference && ((androidx.preference.ListPreference) p).getValue() != null) {
-                    memPrefs.edit().putString(key, ((androidx.preference.ListPreference) p).getValue()).apply();
-                } else if (p instanceof androidx.preference.EditTextPreference && ((androidx.preference.EditTextPreference) p).getText() != null) {
-                    memPrefs.edit().putString(key, ((androidx.preference.EditTextPreference) p).getText()).apply();
-                } else if (p instanceof com.limelight.preferences.SeekBarPreference) {
-                    memPrefs.edit().putInt(key, ((com.limelight.preferences.SeekBarPreference) p).getProgress()).apply();
+            // Every setting a profile can hold, as the full list shows it
+            final List<String[]> candidates = new java.util.ArrayList<>();
+            final List<Preference> valueRows = new java.util.ArrayList<>();
+            collectValueRows(getPreferenceScreen(), null, candidates, valueRows);
+
+            // Pinned and added settings are saved in the profile: give them a value even if
+            // the main settings never stored one (they still use their default)
+            for (Preference p : valueRows) {
+                if (isPinned(p.getKey()) || act.includedKeys.contains(p.getKey())) {
+                    storeShownValue(memPrefs, p);
                 }
             }
 
-            // Each row says whether it uses the main settings or a value of this profile
-            final Map<String, ?> mainSettings = PreferenceManager.getDefaultSharedPreferences(act).getAll();
-            com.limelight.preferences.PreferenceDetails.setProfileStateResolver(this, key -> {
-                if (isPinned(key)) return com.limelight.preferences.PreferenceDetails.PROFILE_STATE_PINNED;
-                Object value = act.getInMemoryPrefs().getAll().get(key);
-                return value != null && !sameValue(mainSettings.get(key), value)
-                        ? com.limelight.preferences.PreferenceDetails.PROFILE_STATE_OWN
-                        : com.limelight.preferences.PreferenceDetails.PROFILE_STATE_MAIN;
+            // By default only the profile's own settings are shown
+            if (!act.isShowingAllSettings()) {
+                for (Preference p : valueRows) {
+                    if (!act.isInProfile(p.getKey())) {
+                        p.setVisible(false);
+                    }
+                }
+                hideEmptyCategories(getPreferenceScreen());
+            }
+
+            // Rows to add settings and to switch between the profile's settings and all settings
+            PreferenceGroup top = findPreference("category_profile_network");
+            if (top != null) {
+                Preference add = new Preference(getPreferenceManager().getContext());
+                add.setKey("pref_profile_add_setting");
+                add.setPersistent(false);
+                add.setIconSpaceReserved(false);
+                add.setTitle(R.string.profile_add_setting_title);
+                add.setSummary(R.string.profile_add_setting_summary);
+                add.setOnPreferenceClickListener(p -> {
+                    act.showAddSettingsDialog(candidates);
+                    return true;
+                });
+                top.addPreference(add);
+
+                Preference all = new Preference(getPreferenceManager().getContext());
+                all.setKey("pref_profile_show_all");
+                all.setPersistent(false);
+                all.setIconSpaceReserved(false);
+                all.setTitle(act.isShowingAllSettings() ? R.string.profile_show_own_settings : R.string.profile_show_all_settings);
+                all.setSummary(act.isShowingAllSettings() ? R.string.profile_show_own_settings_summary : R.string.profile_show_all_settings_summary);
+                all.setOnPreferenceClickListener(p -> {
+                    act.toggleShowAllSettings();
+                    return true;
+                });
+                top.addPreference(all);
+            }
+
+            // Each row says whether it uses the main settings or a value of this profile,
+            // and settings of the profile can be taken out of it again
+            com.limelight.preferences.PreferenceDetails.setProfileStateResolver(this,
+                    new com.limelight.preferences.PreferenceDetails.ProfileStateResolver() {
+                @Override
+                public int stateOf(String key) {
+                    if (isPinned(key)) return com.limelight.preferences.PreferenceDetails.PROFILE_STATE_PINNED;
+                    return act.isInProfile(key)
+                            ? com.limelight.preferences.PreferenceDetails.PROFILE_STATE_OWN
+                            : com.limelight.preferences.PreferenceDetails.PROFILE_STATE_MAIN;
+                }
+
+                @Override
+                public void remove(String key) {
+                    act.removeFromProfile(key);
+                }
             });
+        }
+
+        private static void collectValueRows(PreferenceGroup group, String category,
+                                             List<String[]> candidates, List<Preference> rows) {
+            for (int i = 0; i < group.getPreferenceCount(); i++) {
+                Preference p = group.getPreference(i);
+                if (!p.isVisible()) continue;
+                if (p instanceof PreferenceGroup) {
+                    CharSequence title = p.getTitle();
+                    collectValueRows((PreferenceGroup) p, title != null ? title.toString() : category, candidates, rows);
+                } else if (p.getKey() != null && com.limelight.preferences.PreferenceDetails.holdsValue(p)) {
+                    rows.add(p);
+                    if (!isPinned(p.getKey()) && p.getTitle() != null) {
+                        candidates.add(new String[] {p.getKey(), p.getTitle().toString(), category != null ? category : ""});
+                    }
+                }
+            }
+        }
+
+        /**
+         * Hides categories left without a visible setting.
+         */
+        private static boolean hideEmptyCategories(PreferenceGroup group) {
+            boolean anyVisible = false;
+            for (int i = 0; i < group.getPreferenceCount(); i++) {
+                Preference p = group.getPreference(i);
+                if (!p.isVisible()) continue;
+                if (p instanceof PreferenceGroup) {
+                    if (hideEmptyCategories((PreferenceGroup) p)) {
+                        anyVisible = true;
+                    } else if (!"category_profile_network".equals(p.getKey())) {
+                        p.setVisible(false);
+                    } else {
+                        anyVisible = true;
+                    }
+                } else {
+                    anyVisible = true;
+                }
+            }
+            return anyVisible;
         }
 
         @Override

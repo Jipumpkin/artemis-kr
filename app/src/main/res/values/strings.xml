@@ -921,7 +921,7 @@
     <string name="pc_sleep_error_not_owner">This session was started by another device, so it could not be quit and the PC was not put to sleep.</string>
     <string name="pc_sleep_error_failed">PC sleep request failed: %1$s</string>
     <string name="profile_state_pinned">Profile value · always saved in every profile</string>
-    <string name="profile_state_own">Profile value · differs from the main settings</string>
+    <string name="profile_state_own">Profile value · saved in this profile</string>
     <string name="profile_state_main">Follows the main settings</string>
     <string name="host_setting_title">The host may override this</string>
     <string name="host_setting_message">\"%1$s\" may also exist in the host app (Vibepollo, Apollo, etc.).\nIf the host app sets it, the host value wins and can override the value set here.\n\nRelated host settings:\n%2$s</string>
@@ -934,4 +934,16 @@
     <string name="host_setting_codec">• Encoder settings: HEVC and AV1 support\n• Per-app and per-client overrides</string>
     <string name="host_setting_clipboard">• Per-client permissions (clipboard read and write)</string>
     <string name="host_setting_gamepad">• Input settings: gamepad emulation type (DS4, DS5, etc.) and motion and touchpad options</string>
+    <string name="profile_add_setting_title">Add settings</string>
+    <string name="profile_add_setting_summary">Pick settings this profile sets on its own.\nSettings not added follow the main settings.</string>
+    <string name="profile_add_setting_category">%1$s (%2$d)</string>
+    <string name="profile_add_setting_add">Add</string>
+    <string name="profile_add_setting_none">There are no more settings to add.</string>
+    <string name="profile_show_all_settings">Show all settings</string>
+    <string name="profile_show_all_settings_summary">Also shows the settings not added to the profile.\nSettings changed here are added to the profile.</string>
+    <string name="profile_show_own_settings">Show profile settings only</string>
+    <string name="profile_show_own_settings_summary">Shows only the settings saved in this profile.</string>
+    <string name="profile_remove_setting">Remove from profile</string>
+    <string name="profile_remove_setting_message">Remove \"%1$s\" from the profile?\nIt will follow the main settings.</string>
+    <string name="profile_remove_setting_confirm">Remove</string>
 </resources>

@@ -45,7 +45,12 @@ public class PreferenceDetails {
      */
     public interface ProfileStateResolver {
         int stateOf(String key);
+
+        /** Makes the profile follow the main settings for this setting again. */
+        void remove(String key);
     }
+
+    private static final String REMOVE_ICON_TAG = "preference_remove_icon";
 
     private static Object profileStateOwner;
     private static ProfileStateResolver profileStateResolver;
@@ -163,6 +168,7 @@ public class PreferenceDetails {
                 holder.itemView.setTag(R.id.settings_row_preference, preference);
                 bindInfoIcon(holder.itemView, preference);
                 bindHostIcon(holder.itemView, preference);
+                bindRemoveIcon(holder.itemView, preference);
                 bindCurrentValue(holder, preference);
                 bindProfileState(holder, preference);
                 dimSummary(holder, preference);
@@ -309,7 +315,69 @@ public class PreferenceDetails {
         summary.setMaxLines(Integer.MAX_VALUE);
     }
 
-    private static boolean holdsValue(Preference preference) {
+    /**
+     * In the profile editor, a button that takes a setting added to the profile out of it.
+     */
+    private static void bindRemoveIcon(View itemView, Preference preference) {
+        if (!(itemView instanceof LinearLayout) || preference == null || preference instanceof PreferenceCategory) {
+            return;
+        }
+        LinearLayout row = (LinearLayout) itemView;
+        ImageView icon = row.findViewWithTag(REMOVE_ICON_TAG);
+        final ProfileStateResolver resolver = profileStateResolver;
+        boolean removable = resolver != null && preference.getKey() != null
+                && preference.getPreferenceDataStore() != null && holdsValue(preference)
+                && resolver.stateOf(preference.getKey()) == PROFILE_STATE_OWN;
+        if (!removable) {
+            if (icon != null) {
+                icon.setVisibility(View.GONE);
+            }
+            return;
+        }
+        if (icon == null) {
+            Context context = row.getContext();
+            int size = dp(context, 40);
+            int padding = dp(context, 9);
+            icon = new ImageView(context);
+            icon.setTag(REMOVE_ICON_TAG);
+            icon.setImageResource(R.drawable.ic_preference_remove);
+            icon.setPadding(padding, padding, padding, padding);
+            icon.setContentDescription(context.getString(R.string.profile_remove_setting));
+            TypedValue background = new TypedValue();
+            if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, background, true)) {
+                icon.setBackgroundResource(background.resourceId);
+            }
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+            params.gravity = Gravity.CENTER_VERTICAL;
+            // Left of the host and info icons, or of the checkbox / widget
+            int index = row.getChildCount();
+            View host = row.findViewWithTag(HOST_ICON_TAG);
+            View info = row.findViewWithTag(INFO_ICON_TAG);
+            View widgetFrame = row.findViewById(android.R.id.widget_frame);
+            if (host != null && host.getParent() == row) {
+                index = row.indexOfChild(host);
+            } else if (info != null && info.getParent() == row) {
+                index = row.indexOfChild(info);
+            } else if (widgetFrame != null && widgetFrame.getParent() == row) {
+                index = row.indexOfChild(widgetFrame);
+            }
+            row.addView(icon, index, params);
+        }
+        icon.setVisibility(View.VISIBLE);
+        final String key = preference.getKey();
+        final CharSequence title = preference.getTitle();
+        icon.setOnClickListener(v -> new AlertDialog.Builder(v.getContext())
+                .setTitle(R.string.profile_remove_setting)
+                .setMessage(v.getContext().getString(R.string.profile_remove_setting_message, title))
+                .setPositiveButton(R.string.profile_remove_setting_confirm, (d, w) -> {
+                    ProfileStateResolver current = profileStateResolver;
+                    if (current != null) current.remove(key);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show());
+    }
+
+    public static boolean holdsValue(Preference preference) {
         return preference instanceof androidx.preference.TwoStatePreference
                 || preference instanceof ListPreference
                 || preference instanceof androidx.preference.EditTextPreference
