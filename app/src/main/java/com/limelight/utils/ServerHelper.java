@@ -261,6 +261,76 @@ public class ServerHelper {
 
     }
 
+    /**
+     * Asks the host to sleep, optionally quitting the running app first. Blocks, so call it
+     * off the UI thread. Returns the message to show the user.
+     */
+    public static String requestSleepBlocking(Context context, NvHTTP http, boolean quitFirst) {
+        try {
+            if (quitFirst) {
+                try {
+                    http.quitApp();
+                } catch (HostHttpResponseException e) {
+                    if (e.getErrorCode() == 599) {
+                        return context.getString(R.string.pc_sleep_error_not_owner);
+                    }
+                    throw e;
+                }
+            }
+
+            int code = http.requestHostSleep();
+            // The host needs a moment to tear the session down after a quit.
+            for (int i = 0; quitFirst && code == NvHTTP.SLEEP_BUSY && i < 10; i++) {
+                Thread.sleep(1000);
+                code = http.requestHostSleep();
+            }
+
+            switch (code) {
+                case NvHTTP.SLEEP_OK:
+                    return context.getString(R.string.pc_sleep_success);
+                case NvHTTP.SLEEP_UNSUPPORTED:
+                    return context.getString(R.string.pc_sleep_error_unsupported);
+                case NvHTTP.SLEEP_NOT_ALLOWED:
+                    return context.getString(R.string.pc_sleep_error_not_allowed);
+                default:
+                    return context.getString(R.string.pc_sleep_error_busy);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return context.getString(R.string.pc_sleep_error_failed, e.toString());
+        } catch (UnknownHostException e) {
+            return context.getString(R.string.error_unknown_host);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return context.getString(R.string.pc_sleep_error_failed, String.valueOf(e.getMessage()));
+        }
+    }
+
+    public static void doSleep(final Activity parent,
+                               final ComputerDetails computer,
+                               final ComputerManagerService.ComputerManagerBinder managerBinder,
+                               final boolean quitFirst) {
+        Toast.makeText(parent, parent.getString(R.string.pc_sleep_requesting), Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String message;
+            try {
+                NvHTTP http = new NvHTTP(
+                        getCurrentAddressFromComputer(computer),
+                        computer.httpsPort,
+                        managerBinder.getUniqueId(),
+                        computer.serverCert,
+                        PlatformBinding.getCryptoProvider(parent)
+                );
+                message = requestSleepBlocking(parent, http, quitFirst);
+            } catch (Exception e) {
+                e.printStackTrace();
+                message = parent.getString(R.string.pc_sleep_error_failed, String.valueOf(e.getMessage()));
+            }
+            final String toastMessage = message;
+            parent.runOnUiThread(() -> Toast.makeText(parent, toastMessage, Toast.LENGTH_LONG).show());
+        }).start();
+    }
+
     public static void doQuit(final Activity parent,
                               final ComputerDetails computer,
                               final NvApp app,

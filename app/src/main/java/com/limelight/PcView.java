@@ -135,6 +135,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private final static int TEST_NETWORK_ID = 10;
     private final static int GAMESTREAM_EOL_ID = 11;
     private final static int OPEN_MANAGEMENT_PAGE_ID = 20;
+    private final static int SLEEP_PC_ID = 22;
     private final static int PAIR_ID_OTP = 21;
 
     private void initializeViews() {
@@ -452,6 +453,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             }
 
             menu.add(Menu.NONE, FULL_APP_LIST_ID, 4, getResources().getString(R.string.pcview_menu_app_list));
+
+            if (!computer.details.nvidiaServer) {
+                menu.add(Menu.NONE, SLEEP_PC_ID, 4, getResources().getString(R.string.pcview_menu_sleep_pc));
+            }
         }
 
         menu.add(Menu.NONE, TEST_NETWORK_ID, 5, getResources().getString(R.string.pcview_menu_test_network));
@@ -795,6 +800,22 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                     }
                 }, null);
                 return true;
+
+            case SLEEP_PC_ID: {
+                if (managerBinder == null) {
+                    Toast.makeText(PcView.this, getResources().getString(R.string.error_manager_not_running), Toast.LENGTH_LONG).show();
+                    return true;
+                }
+                final boolean quitFirst = computer.details.runningGameId != 0;
+                new AlertDialog.Builder(PcView.this)
+                        .setTitle(R.string.pc_sleep_confirm_title)
+                        .setMessage(quitFirst ? R.string.pc_sleep_confirm_message_quit : R.string.pc_sleep_confirm_message)
+                        .setPositiveButton(R.string.pc_sleep_confirm_button, (d, w) ->
+                                ServerHelper.doSleep(PcView.this, computer.details, managerBinder, quitFirst))
+                        .setNegativeButton(R.string.no, null)
+                        .show();
+                return true;
+            }
 
             case VIEW_DETAILS_ID:
                 Dialog.displayDialog(PcView.this, getResources().getString(R.string.title_details), computer.details.toString(), false);

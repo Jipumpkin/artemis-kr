@@ -907,4 +907,17 @@
     <string name="summary_profile_network">Choose the network this profile is for.\nAn override profile is used on every network once it is selected in the profile list.</string>
     <string name="summary_category_video_fallback">Network presets are on: networks without a preset use the values below.</string>
     <string name="title_profile_name">Profile name</string>
+    <string name="game_menu_quit_and_sleep">Quit Session and Sleep PC</string>
+    <string name="pcview_menu_sleep_pc">Sleep PC</string>
+    <string name="pc_sleep_confirm_title">Sleep PC</string>
+    <string name="pc_sleep_confirm_button">Sleep</string>
+    <string name="pc_sleep_confirm_message">Put the PC to sleep?\nUse \"Send Wake-On-LAN request\" to wake it again.</string>
+    <string name="pc_sleep_confirm_message_quit">Quit the running session and put the PC to sleep?\nPlease make sure you have no unsaved progress.</string>
+    <string name="pc_sleep_requesting">Requesting PC sleep...</string>
+    <string name="pc_sleep_success">The PC is going to sleep.</string>
+    <string name="pc_sleep_error_unsupported">This host does not support remote sleep.\nVibepollo is required.</string>
+    <string name="pc_sleep_error_not_allowed">This device is not allowed to sleep the PC.\nEnable sleep control for this client in the Vibepollo web UI.</string>
+    <string name="pc_sleep_error_busy">The PC cannot sleep while an app or session is running.</string>
+    <string name="pc_sleep_error_not_owner">This session was started by another device, so it could not be quit and the PC was not put to sleep.</string>
+    <string name="pc_sleep_error_failed">PC sleep request failed: %1$s</string>
 </resources>

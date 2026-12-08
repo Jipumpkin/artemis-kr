@@ -223,6 +223,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private float lastAbsTouchDownX, lastAbsTouchDownY;
 
     private boolean quitOnStop = false;
+    private boolean sleepOnStop = false;
     private boolean isHidingOverlays;
     private boolean floatingButtonShown;
     private boolean overlayToggleZoomButtonShown;
@@ -3516,7 +3517,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             new Thread() {
                 public void run() {
                     conn.stop();
-                    if (httpConn != null && quitOnStop) {
+                    if (httpConn != null && sleepOnStop) {
+                        try {
+                            sleep(1000);
+                        } catch (InterruptedException ignored) {
+                        }
+                        final String message = ServerHelper.requestSleepBlocking(Game.this, httpConn, true);
+                        Game.this.runOnUiThread(() -> Toast.makeText(Game.this, message, Toast.LENGTH_LONG).show());
+                    }
+                    else if (httpConn != null && quitOnStop) {
                         try {
                             sleep(1000);
                             httpConn.quitApp();
@@ -4655,6 +4664,25 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         AlertDialog dialog = builder.create();
         dialog.show();
+    }
+
+    public void quitAndSleep() {
+        Context context;
+        if (isOnExternalDisplay() && ExternalDisplayControlActivity.instance != null) {
+            context = ExternalDisplayControlActivity.instance;
+        } else {
+            context = this;
+        }
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.pc_sleep_confirm_title)
+                .setMessage(R.string.pc_sleep_confirm_message_quit)
+                .setPositiveButton(R.string.pc_sleep_confirm_button, (dialog, which) -> {
+                    sleepOnStop = true;
+                    dialog.dismiss();
+                    finish();
+                })
+                .setNegativeButton(R.string.no, (dialog, which) -> dialog.dismiss())
+                .show();
     }
 
     @Override

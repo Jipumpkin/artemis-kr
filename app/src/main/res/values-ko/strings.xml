@@ -852,4 +852,17 @@
     <string name="summary_profile_network">이 프로필을 쓸 네트워크를 고릅니다.\n강제 적용으로 만든 프로필은 프로필 목록에서 선택하면 네트워크와 관계없이 쓰입니다.</string>
     <string name="summary_category_video_fallback">네트워크별 프리셋 사용 중: 연결한 네트워크에 프리셋이 없으면 아래 값이 쓰입니다.</string>
     <string name="title_profile_name">프로필 이름</string>
+    <string name="game_menu_quit_and_sleep">세션 종료 후 PC 절전</string>
+    <string name="pcview_menu_sleep_pc">PC 절전</string>
+    <string name="pc_sleep_confirm_title">PC 절전</string>
+    <string name="pc_sleep_confirm_button">절전</string>
+    <string name="pc_sleep_confirm_message">PC를 절전 모드로 전환할까요?\n다시 켜려면 \"Wake-On-LAN request 보내기\"를 사용하세요.</string>
+    <string name="pc_sleep_confirm_message_quit">실행 중인 세션을 종료한 뒤 PC를 절전 모드로 전환할까요?\n저장하지 않은 진행 상황이 없는지 확인하세요.</string>
+    <string name="pc_sleep_requesting">PC 절전 요청 중...</string>
+    <string name="pc_sleep_success">PC를 절전 모드로 전환했습니다.</string>
+    <string name="pc_sleep_error_unsupported">이 호스트는 원격 절전을 지원하지 않습니다.\nVibepollo가 필요합니다.</string>
+    <string name="pc_sleep_error_not_allowed">이 기기에는 절전 권한이 없습니다.\nVibepollo 웹 UI의 클라이언트 설정에서 절전 허용을 켜세요.</string>
+    <string name="pc_sleep_error_busy">실행 중인 앱이나 세션이 있어 절전할 수 없습니다.</string>
+    <string name="pc_sleep_error_not_owner">다른 기기가 시작한 세션이라 종료할 수 없어 절전하지 못했습니다.</string>
+    <string name="pc_sleep_error_failed">PC 절전 요청에 실패했습니다: %1$s</string>
 </resources>

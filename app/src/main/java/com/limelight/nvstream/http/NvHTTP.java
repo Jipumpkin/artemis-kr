@@ -919,6 +919,80 @@ public class NvHTTP {
         return true;
     }
 
+    public static final int SLEEP_OK = 0;
+    public static final int SLEEP_UNSUPPORTED = 1;
+    public static final int SLEEP_NOT_ALLOWED = 2;
+    public static final int SLEEP_BUSY = 3;
+
+    /**
+     * Asks the host to sleep (Vibepollo "power-actions" API). The host only accepts the
+     * request when no app or stream is active and this client was granted sleep control.
+     *
+     * @return one of the SLEEP_* codes
+     */
+    public int requestHostSleep() throws IOException, XmlPullParserException {
+        String caps;
+        try {
+            caps = openHttpConnectionToString(httpClientLongConnectTimeout, getHttpsUrl(true), "power-actions/v1");
+        } catch (FileNotFoundException e) {
+            return SLEEP_UNSUPPORTED;
+        } catch (HostHttpResponseException e) {
+            int code = sleepCodeForStatus(e.getErrorCode());
+            if (code < 0) {
+                throw e;
+            }
+            return code;
+        }
+
+        if (!"1".equals(getXmlString(caps, "SleepSupported", false))) {
+            return SLEEP_UNSUPPORTED;
+        }
+        if (!"1".equals(getXmlString(caps, "SleepAllowed", false))) {
+            return SLEEP_NOT_ALLOWED;
+        }
+        String token = getXmlString(caps, "SleepToken", false);
+        if (!"1".equals(getXmlString(caps, "SleepAvailable", false)) || token == null || token.isEmpty()) {
+            return SLEEP_BUSY;
+        }
+
+        // The host requires exactly one query parameter (the token) and an empty body,
+        // so this request is built without the usual uniqueid/uuid parameters.
+        HttpUrl url = getHttpsUrl(true).newBuilder()
+                .addPathSegments("power-actions/v1/sleep")
+                .addQueryParameter("token", token)
+                .build();
+        Request request = new Request.Builder()
+                .url(url)
+                .post(RequestBody.create(new byte[0]))
+                .build();
+        try (Response response = performAndroidTlsHack(httpClientLongConnectTimeout).newCall(request).execute()) {
+            if (response.isSuccessful()) {
+                return SLEEP_OK;
+            }
+            int code = sleepCodeForStatus(response.code());
+            if (code < 0) {
+                throw new HostHttpResponseException(response.code(), response.message());
+            }
+            return code;
+        }
+    }
+
+    // Maps a refused power-action status to a SLEEP_* code, or -1 if it is not a known refusal.
+    private static int sleepCodeForStatus(int status) {
+        switch (status) {
+            case 404:
+            case 405:
+            case 501:
+                return SLEEP_UNSUPPORTED;
+            case 403:
+                return SLEEP_NOT_ALLOWED;
+            case 409:
+                return SLEEP_BUSY;
+            default:
+                return -1;
+        }
+    }
+
     /**
      * Whether the host can change the bitrate of a running stream (Vibepollo / Foundation
      * Sunshine "runtime_bitrate"). Hosts without the endpoint (e.g. Apollo) return false.
