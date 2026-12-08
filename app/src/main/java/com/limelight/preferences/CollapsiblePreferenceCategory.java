@@ -205,12 +205,23 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
      * draws the tinted bar behind it.
      */
     public static class ToggleRow extends Preference {
-        private final boolean expands;
+        private boolean expands;
 
         public ToggleRow(Context context, boolean expands) {
             super(context);
             this.expands = expands;
             setLayoutResource(R.layout.preference_collapse_toggle);
+        }
+
+        /**
+         * Switches the arrow between "show more" and "show less" on the same row, for a toggle
+         * whose card must keep its size (the rows it shows are outside the card).
+         */
+        public void setExpands(boolean expands) {
+            if (this.expands != expands) {
+                this.expands = expands;
+                notifyChanged();
+            }
         }
 
         @Override

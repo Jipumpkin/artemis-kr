@@ -632,19 +632,14 @@ public class EditProfileActivity extends AppCompatActivity {
             more.addPreference(note);
 
             final List<Preference> otherCategories = new java.util.ArrayList<>();
-            final com.limelight.preferences.CollapsiblePreferenceCategory.ToggleRow showRow =
+            // One row that changes its text and arrow: swapping two rows would briefly make
+            // the card taller, since the other settings it shows are outside the card
+            final com.limelight.preferences.CollapsiblePreferenceCategory.ToggleRow toggleRow =
                     new com.limelight.preferences.CollapsiblePreferenceCategory.ToggleRow(ctx, true);
-            final com.limelight.preferences.CollapsiblePreferenceCategory.ToggleRow hideRow =
-                    new com.limelight.preferences.CollapsiblePreferenceCategory.ToggleRow(ctx, false);
-            showRow.setKey("pref_profile_show_all");
-            hideRow.setKey("pref_profile_hide_all");
-            showRow.setTitle(R.string.profile_show_other_settings);
-            hideRow.setTitle(R.string.profile_hide_other_settings);
-            for (Preference row : new Preference[] {showRow, hideRow}) {
-                row.setPersistent(false);
-                row.setIconSpaceReserved(false);
-                more.addPreference(row);
-            }
+            toggleRow.setKey("pref_profile_show_all");
+            toggleRow.setPersistent(false);
+            toggleRow.setIconSpaceReserved(false);
+            more.addPreference(toggleRow);
 
             // Move the other settings below, keeping them grouped by their category
             Map<PreferenceGroup, PreferenceGroup> moved = new java.util.LinkedHashMap<>();
@@ -668,19 +663,14 @@ public class EditProfileActivity extends AppCompatActivity {
             // Shown or hidden in place, so the list animates like a category expanding
             final Runnable apply = () -> {
                 boolean expanded = act.isShowingAllSettings();
-                showRow.setVisible(!expanded);
-                hideRow.setVisible(expanded);
+                toggleRow.setTitle(expanded ? R.string.profile_hide_other_settings : R.string.profile_show_other_settings);
+                toggleRow.setExpands(!expanded);
                 for (Preference c : otherCategories) {
                     c.setVisible(expanded);
                 }
             };
-            showRow.setOnPreferenceClickListener(p -> {
-                act.setShowingAllSettings(true);
-                apply.run();
-                return true;
-            });
-            hideRow.setOnPreferenceClickListener(p -> {
-                act.setShowingAllSettings(false);
+            toggleRow.setOnPreferenceClickListener(p -> {
+                act.setShowingAllSettings(!act.isShowingAllSettings());
                 apply.run();
                 return true;
             });
