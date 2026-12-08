@@ -72,7 +72,7 @@ public abstract class GenericGridAdapter<T> extends BaseAdapter {
     /**
      * Lets the small more button take touches a bit around it too, without making it look bigger.
      */
-    private static void expandTouchArea(final View button) {
+    protected static void expandTouchArea(final View button) {
         button.post(() -> {
             if (!(button.getParent() instanceof View) || button.getVisibility() != View.VISIBLE) {
                 return;
@@ -82,8 +82,42 @@ public abstract class GenericGridAdapter<T> extends BaseAdapter {
             android.graphics.Rect area = new android.graphics.Rect();
             button.getHitRect(area);
             area.inset(-extra, -extra);
-            parent.setTouchDelegate(new android.view.TouchDelegate(area, button));
+            // A parent holds one delegate, so the buttons of a row share one that asks each
+            Object tag = parent.getTag(R.id.grid_more);
+            SharedTouchDelegate shared;
+            if (tag instanceof SharedTouchDelegate) {
+                shared = (SharedTouchDelegate) tag;
+            } else {
+                shared = new SharedTouchDelegate(parent);
+                parent.setTag(R.id.grid_more, shared);
+            }
+            shared.put(button, new android.view.TouchDelegate(area, button));
+            parent.setTouchDelegate(shared);
         });
+    }
+
+    private static final class SharedTouchDelegate extends android.view.TouchDelegate {
+        private final java.util.Map<View, android.view.TouchDelegate> delegates = new java.util.HashMap<>();
+
+        SharedTouchDelegate(View parent) {
+            super(new android.graphics.Rect(), parent);
+        }
+
+        void put(View button, android.view.TouchDelegate delegate) {
+            delegates.put(button, delegate);
+        }
+
+        @Override
+        public boolean onTouchEvent(@androidx.annotation.NonNull android.view.MotionEvent event) {
+            boolean handled = false;
+            for (android.view.TouchDelegate delegate : delegates.values()) {
+                // Each one only acts on a touch that started in its own area
+                android.view.MotionEvent copy = android.view.MotionEvent.obtain(event);
+                handled |= delegate.onTouchEvent(copy);
+                copy.recycle();
+            }
+            return handled;
+        }
     }
 
     public abstract void populateView(View parentView, ImageView imgView, RelativeLayout gridMask, ProgressBar prgView, TextView txtView, ImageView overlayView, T obj);

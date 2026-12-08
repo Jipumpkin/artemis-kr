@@ -428,7 +428,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // Inflate the context menu
         if (computer.details.state == ComputerDetails.State.OFFLINE ||
             computer.details.state == ComputerDetails.State.UNKNOWN) {
-            menu.add(Menu.NONE, WOL_ID, 1, getResources().getString(R.string.pcview_menu_send_wol));
+            // Waking the PC is the power button of its card
         }
         else if (computer.details.pairState != PairState.PAIRED) {
             menu.add(Menu.NONE, PAIR_ID_OTP, 1, getResources().getString(R.string.pcview_menu_pair_pc_otp));
@@ -453,9 +453,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
             menu.add(Menu.NONE, FULL_APP_LIST_ID, 4, getResources().getString(R.string.pcview_menu_app_list));
 
-            if (!computer.details.nvidiaServer) {
-                menu.add(Menu.NONE, SLEEP_PC_ID, 4, getResources().getString(R.string.pcview_menu_sleep_pc));
-            }
+            // Sleep is the power button of the card
         }
 
         menu.add(Menu.NONE, TEST_NETWORK_ID, 5, getResources().getString(R.string.pcview_menu_test_network));
@@ -629,6 +627,46 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             doPair(computer, pin, passphrase);
             dialog.dismiss(); // Manually dismiss the dialog if the input is valid
         });
+    }
+
+    /**
+     * Power button of a PC card: wakes an offline PC, puts an online one to sleep (quitting the
+     * running app first), or pairs it. Runs right away unless the main settings ask to confirm.
+     */
+    private void onPowerButton(ComputerObject computer) {
+        ComputerDetails details = computer.details;
+        if (details.state == ComputerDetails.State.OFFLINE) {
+            confirmPowerAction(R.string.pc_wake_confirm_title, R.string.pc_wake_confirm_message,
+                    R.string.pc_wake_confirm_button, () -> doWakeOnLan(details));
+        }
+        else if (details.state == ComputerDetails.State.ONLINE && details.pairState != PairState.PAIRED) {
+            doPair(details, null, null);
+        }
+        else if (details.state == ComputerDetails.State.ONLINE) {
+            if (managerBinder == null) {
+                Toast.makeText(this, getResources().getString(R.string.error_manager_not_running), Toast.LENGTH_LONG).show();
+                return;
+            }
+            final boolean quitFirst = details.runningGameId != 0;
+            confirmPowerAction(R.string.pc_sleep_confirm_title,
+                    quitFirst ? R.string.pc_sleep_confirm_message_quit : R.string.pc_sleep_confirm_message,
+                    R.string.pc_sleep_confirm_button,
+                    () -> ServerHelper.doSleep(PcView.this, details, managerBinder, quitFirst));
+        }
+    }
+
+    private void confirmPowerAction(int title, int message, int button, Runnable action) {
+        if (!PreferenceManager.getDefaultSharedPreferences(this)
+                .getBoolean(com.limelight.profiles.ProfilesManager.CONFIRM_PC_POWER_PREF, false)) {
+            action.run();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(button, (d, w) -> action.run())
+                .setNegativeButton(R.string.no, null)
+                .show();
     }
 
     private void doWakeOnLan(final ComputerDetails computer) {
@@ -930,6 +968,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         });
         UiHelper.applyStatusBarPadding(listView);
         com.limelight.utils.CardMenu.attach(this, listView);
+        pcGridAdapter.setOnPowerClickListener(this::onPowerButton);
         pcGridAdapter.setOnMoreClickListener((view, position) ->
                 com.limelight.utils.CardMenu.open(this, view, position, position));
     }

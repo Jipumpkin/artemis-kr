@@ -172,15 +172,23 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         // Let the cached asset loader handle it
         loader.populateImageView(obj.app, imgView, txtView);
 
-        if (obj.isRunning) {
-            // Show the play button overlay
-            overlayView.setImageResource(R.drawable.ic_play);
-            overlayView.setVisibility(View.VISIBLE);
-            gridMask.setBackgroundColor(0x66000000);
+        TextView bandName = parentView.findViewById(R.id.app_band_name);
+        if (bandName != null) {
+            bandName.setText(obj.app.getAppName());
         }
-        else {
-            overlayView.setVisibility(View.GONE);
-            gridMask.setBackgroundColor(0x00000000);
+
+        // A running app: accent outline and a "running" chip instead of dimming the cover
+        overlayView.setVisibility(View.GONE);
+        gridMask.setBackgroundColor(0x00000000);
+        View chip = parentView.findViewById(R.id.app_running_chip);
+        if (chip != null) {
+            chip.setVisibility(obj.isRunning ? View.VISIBLE : View.GONE);
+        }
+        View card = parentView.findViewById(R.id.app_card);
+        if (card instanceof android.widget.FrameLayout) {
+            ((android.widget.FrameLayout) card).setForeground(obj.isRunning
+                    ? androidx.core.content.ContextCompat.getDrawable(parentView.getContext(), R.drawable.app_running_outline)
+                    : null);
         }
 
         if (obj.isHidden) {

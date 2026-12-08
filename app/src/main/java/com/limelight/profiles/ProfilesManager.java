@@ -362,6 +362,11 @@ public class ProfilesManager {
     public static final String UI_DEBUG_LOG_PREF = "checkbox_ui_debug_log";
 
     /**
+     * Whether the power button of a PC card asks first. Main settings only.
+     */
+    public static final String CONFIRM_PC_POWER_PREF = "checkbox_confirm_pc_power";
+
+    /**
      * Profiles saved before resolution, frame rate and bitrate were always stored take the
      * main settings' values for them, so they no longer change along with the main settings.
      */
@@ -389,6 +394,9 @@ public class ProfilesManager {
                 changed = true;
             }
             if (options.remove(UI_DEBUG_LOG_PREF) != null) {
+                changed = true;
+            }
+            if (options.remove(CONFIRM_PC_POWER_PREF) != null) {
                 changed = true;
             }
         }

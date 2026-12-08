@@ -266,6 +266,13 @@
     <string name="summary_checkbox_gamepad_motion_sensors">모션 센서가 있는 컨트롤러를 에뮬레이션할 때 지원되는 호스트가 모션 센서 데이터를 요청할 수 있습니다.\n비활성화하면 게임에서 동작 센서를 사용하지 않는 경우 전원 및 네트워크 사용량이 약간 줄어들 수 있습니다.</string>
     <string name="summary_checkbox_gamepad_touchpad_as_mouse">터치패드로 컨트롤러를 에뮬레이션하는 경우에도 호스트 마우스를 제어하기 위해 컨트롤러 터치패드 입력을 강제합니다.</string>
     <string name="grid_more_options">메뉴 더보기</string>
+    <string name="pc_power_button">전원</string>
+    <string name="app_running_chip">실행 중</string>
+    <string name="title_confirm_pc_power">PC 전원 버튼 누를 때 확인</string>
+    <string name="summary_confirm_pc_power">PC 카드의 전원 버튼으로 PC를 켜거나 절전할 때, 실행하기 전에 한 번 묻습니다.</string>
+    <string name="pc_wake_confirm_title">PC를 켤까요?</string>
+    <string name="pc_wake_confirm_message">이 PC에 Wake-on-LAN 신호를 보내 전원을 켭니다.</string>
+    <string name="pc_wake_confirm_button">켜기</string>
     <string name="pcview_menu_eol">NVIDIA GameStream 지원 종료</string>
     <string name="pair_pairing_help">호스트 PC에서 Sunshine을 실행 중인 경우 Sunshine 웹 UI로 이동하여 PIN을 입력합니다.</string>
     <string name="perf_overlay_hostprocessinglatency">호스트 처리 대기 시간 최소/최대/평균: %1$.1f/%2$.1f/%3$.1f ms</string>

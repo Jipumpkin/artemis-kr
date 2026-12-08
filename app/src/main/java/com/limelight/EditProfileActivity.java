@@ -172,6 +172,7 @@ public class EditProfileActivity extends AppCompatActivity {
         // Main settings only, even if an older profile listed them
         profileOptions.remove(ProfilesManager.LANGUAGE_PREF);
         profileOptions.remove(ProfilesManager.UI_DEBUG_LOG_PREF);
+        profileOptions.remove(ProfilesManager.CONFIRM_PC_POWER_PREF);
         profileOptions.remove(PreferenceConfiguration.METERED_BITRATE_PREF_STRING);
         for (String key : RUNTIME_STATE_KEYS) {
             profileOptions.remove(key);
@@ -596,7 +597,8 @@ public class EditProfileActivity extends AppCompatActivity {
                     com.limelight.Game.DATA_WARNING_PREF_STRING,
                     // The app language is not a streaming setting
                     ProfilesManager.LANGUAGE_PREF,
-                    ProfilesManager.UI_DEBUG_LOG_PREF}) {
+                    ProfilesManager.UI_DEBUG_LOG_PREF,
+                    ProfilesManager.CONFIRM_PC_POWER_PREF}) {
                 _pref = findPreference(key);
                 if (_pref != null) {
                     _pref.setVisible(false);

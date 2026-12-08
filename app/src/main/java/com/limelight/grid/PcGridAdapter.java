@@ -18,6 +18,34 @@ import java.util.Comparator;
 
 public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
 
+    /**
+     * The power button of a PC card: wake an offline PC, put an online one to sleep, or pair.
+     */
+    public interface OnPowerClickListener {
+        void onPowerClick(PcView.ComputerObject computer);
+    }
+
+    private OnPowerClickListener powerClickListener;
+
+    public void setOnPowerClickListener(OnPowerClickListener listener) {
+        powerClickListener = listener;
+        notifyDataSetChanged();
+    }
+
+    private static final int DOT_ONLINE = 0xFF639922;
+    private static final int DOT_OFFLINE = 0xFF888780;
+    private static final int DOT_UNKNOWN = 0xFFBA7517;
+
+    private static void setPowerButton(android.widget.ImageView button, int iconRes, int background, int iconColor) {
+        android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
+        circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        circle.setColor(background);
+        button.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x40FFFFFF), circle, null));
+        button.setImageResource(iconRes);
+        button.setImageTintList(android.content.res.ColorStateList.valueOf(iconColor));
+    }
+
     public PcGridAdapter(Context context, PreferenceConfiguration prefs) {
         super(context, getLayoutIdForPreferences(prefs));
     }
@@ -51,6 +79,42 @@ public class PcGridAdapter extends GenericGridAdapter<PcView.ComputerObject> {
 
     @Override
     public void populateView(View parentView, ImageView imgView, RelativeLayout gridMask, ProgressBar prgView, TextView txtView, ImageView overlayView, PcView.ComputerObject obj) {
+        // Online / offline dot in the top corner
+        View dot = parentView.findViewById(R.id.pc_status_dot);
+        if (dot != null) {
+            int color = obj.details.state == ComputerDetails.State.ONLINE ? DOT_ONLINE
+                    : obj.details.state == ComputerDetails.State.OFFLINE ? DOT_OFFLINE : DOT_UNKNOWN;
+            dot.setBackgroundTintList(android.content.res.ColorStateList.valueOf(color));
+        }
+
+        // Power button: wake when offline, sleep when online and paired, pair when not paired
+        ImageView power = parentView.findViewById(R.id.pc_power_button);
+        if (power != null) {
+            boolean shown = true;
+            if (obj.details.state == ComputerDetails.State.OFFLINE) {
+                setPowerButton(power, R.drawable.ic_pc_power, 0xFF97C459, 0xFF173404);
+                power.setContentDescription(parentView.getContext().getString(R.string.pcview_menu_send_wol));
+            }
+            else if (obj.details.state == ComputerDetails.State.ONLINE
+                    && obj.details.pairState != PairingManager.PairState.PAIRED) {
+                setPowerButton(power, R.drawable.ic_lock, 0x1FFFFFFF, 0xFFD3D1C7);
+                power.setContentDescription(parentView.getContext().getString(R.string.pcview_menu_pair_pc));
+            }
+            else if (obj.details.state == ComputerDetails.State.ONLINE && !obj.details.nvidiaServer) {
+                setPowerButton(power, R.drawable.ic_pc_sleep, 0xFFFAC775, 0xFF633806);
+                power.setContentDescription(parentView.getContext().getString(R.string.pcview_menu_sleep_pc));
+            }
+            else {
+                // Still checking the PC, or a host without sleep support
+                shown = false;
+            }
+            power.setVisibility(shown && powerClickListener != null ? View.VISIBLE : View.INVISIBLE);
+            power.setOnClickListener(v -> {
+                if (powerClickListener != null) powerClickListener.onPowerClick(obj);
+            });
+            if (shown) expandTouchArea(power);
+        }
+
         imgView.setImageResource(R.drawable.ic_computer);
         if (obj.details.state == ComputerDetails.State.ONLINE) {
             imgView.setAlpha(1.0f);

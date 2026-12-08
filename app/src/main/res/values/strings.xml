@@ -34,6 +34,13 @@
     <string name="pcview_menu_test_network">Test Network Connection</string>
     <string name="pcview_menu_details">View Details</string>
     <string name="grid_more_options">More options</string>
+    <string name="pc_power_button">Power</string>
+    <string name="app_running_chip">Running</string>
+    <string name="title_confirm_pc_power">Confirm the PC power button</string>
+    <string name="summary_confirm_pc_power">Ask before the power button of a PC card wakes the PC or puts it to sleep.</string>
+    <string name="pc_wake_confirm_title">Wake the PC?</string>
+    <string name="pc_wake_confirm_message">Sends a Wake-on-LAN signal to turn on this PC.</string>
+    <string name="pc_wake_confirm_button">Wake</string>
     <string name="pcview_menu_eol">NVIDIA GameStream End-of-Service</string>
     <string name="pcview_menu_open_management_page">Go to Server Config</string>
     <string name="pcview_error_no_management_url">Cannot open server config page, cannot find server address.</string>
