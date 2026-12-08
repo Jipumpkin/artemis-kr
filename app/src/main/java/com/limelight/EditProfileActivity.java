@@ -43,7 +43,10 @@ public class EditProfileActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        // The settings fragment takes the editor and its values in its constructor and can't be
+        // rebuilt by the system: after the app was closed in the background, start the editor
+        // again from the saved profile instead of crashing while restoring it
+        super.onCreate(null);
         setContentView(R.layout.activity_edit_profile);
 
         UiHelper.setLocale(this);
@@ -154,8 +157,6 @@ public class EditProfileActivity extends AppCompatActivity {
         for (String key : RUNTIME_STATE_KEYS) {
             profileOptions.remove(key);
         }
-        profileOptions.remove(ProfilesManager.LANGUAGE_PREF);
-        profileOptions.remove(ProfilesManager.UI_DEBUG_LOG_PREF);
         // Resolution, frame rate and bitrate are always part of a profile, and so is every
         // setting that was added to it, even with the same value as the main settings
         Map<String, ?> current = inMemoryPrefs.getAll();
@@ -167,6 +168,13 @@ public class EditProfileActivity extends AppCompatActivity {
             if (value != null) {
                 profileOptions.put(key, value);
             }
+        }
+        // Main settings only, even if an older profile listed them
+        profileOptions.remove(ProfilesManager.LANGUAGE_PREF);
+        profileOptions.remove(ProfilesManager.UI_DEBUG_LOG_PREF);
+        profileOptions.remove(PreferenceConfiguration.METERED_BITRATE_PREF_STRING);
+        for (String key : RUNTIME_STATE_KEYS) {
+            profileOptions.remove(key);
         }
 
         String displayName;
