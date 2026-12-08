@@ -3814,10 +3814,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }, 10000);
     }
 
-    public boolean canSwitchNetworkPreset() {
-        return networkProfile >= 0 && !onExternelDisplay;
-    }
-
     private Context getDialogContext() {
         if (isOnExternalDisplay() && ExternalDisplayControlActivity.instance != null) {
             return ExternalDisplayControlActivity.instance;
@@ -3826,70 +3822,24 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     /**
-     * Offers presets of the current network with a lower bitrate than the current stream and,
-     * if the host supports it, lowering the bitrate right away without reconnecting.
+     * Offers lowering the bitrate right away without reconnecting, if the host supports it.
+     * Presets are not switched mid-stream: reconnecting with another video mode races with the
+     * host's virtual display teardown (physical monitors not restored, sessions ending).
      */
     private void suggestLowerPreset(String message) {
-        final java.util.List<SettingsProfile> candidates = new java.util.ArrayList<>();
-        if (canSwitchNetworkPreset()) {
-            for (SettingsProfile p : ProfilesManager.getInstance().getPresetsForNetwork(networkProfile)) {
-                if (p != networkPreset && NetworkPresetPicker.readPresetConfig(this, p).bitrate < prefConfig.bitrate) {
-                    candidates.add(p);
-                }
-            }
-        }
         final int lowered = Math.max(1000, (int) (prefConfig.bitrate * 0.6f) / 500 * 500);
         final boolean canLowerNow = runtimeBitrateSupported && lowered < prefConfig.bitrate;
-        if (candidates.isEmpty() && !canLowerNow) {
+        if (!canLowerNow) {
             displayTransientMessage(message);
             return;
         }
 
-        java.util.List<String> names = new java.util.ArrayList<>();
-        if (canLowerNow) {
-            names.add(getString(R.string.runtime_bitrate_lower_now, prefConfig.bitrate / 1000f, lowered / 1000f));
-        }
-        for (SettingsProfile p : candidates) {
-            names.add(p.getName() + "\n" + NetworkPresetPicker.describe(this, p));
-        }
         new AlertDialog.Builder(getDialogContext())
                 .setTitle(message)
-                .setItems(names.toArray(new String[0]), (dialog, which) -> {
-                    if (canLowerNow && which == 0) {
-                        applyRuntimeBitrate(lowered, () -> Toast.makeText(Game.this,
+                .setItems(new String[]{getString(R.string.runtime_bitrate_lower_now, prefConfig.bitrate / 1000f, lowered / 1000f)},
+                        (dialog, which) -> applyRuntimeBitrate(lowered, () -> Toast.makeText(Game.this,
                                 getString(R.string.runtime_bitrate_lowered, prefConfig.bitrate / 1000f),
-                                Toast.LENGTH_SHORT).show(), null);
-                    }
-                    else {
-                        switchToPreset(candidates.get(which - (canLowerNow ? 1 : 0)));
-                    }
-                })
-                .setNegativeButton(R.string.network_preset_keep, null)
-                .show();
-    }
-
-    public void showPresetSwitchDialog() {
-        java.util.List<SettingsProfile> candidates = new java.util.ArrayList<>();
-        for (SettingsProfile p : ProfilesManager.getInstance().getPresetsForNetwork(networkProfile)) {
-            if (p != networkPreset) {
-                candidates.add(p);
-            }
-        }
-        if (candidates.isEmpty()) {
-            Toast.makeText(this, R.string.network_preset_no_other, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        showPresetDialog(getString(R.string.game_menu_switch_preset), candidates);
-    }
-
-    private void showPresetDialog(String title, final java.util.List<SettingsProfile> presets) {
-        String[] names = new String[presets.size()];
-        for (int i = 0; i < presets.size(); i++) {
-            names[i] = presets.get(i).getName() + "\n" + NetworkPresetPicker.describe(this, presets.get(i));
-        }
-        new AlertDialog.Builder(getDialogContext())
-                .setTitle(title)
-                .setItems(names, (dialog, which) -> switchToPreset(presets.get(which)))
+                                Toast.LENGTH_SHORT).show(), null))
                 .setNegativeButton(R.string.network_preset_keep, null)
                 .show();
     }
@@ -3949,29 +3899,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     /**
-     * Switches to another preset. If only the bitrate differs and the host supports it, the
-     * bitrate is changed in place; otherwise the stream reconnects with the new preset.
-     */
-    private void switchToPreset(final SettingsProfile preset) {
-        final PreferenceConfiguration target = NetworkPresetPicker.readPresetConfig(this, preset);
-        boolean sameVideoMode = target.width == prefConfig.width && target.height == prefConfig.height &&
-                Math.round(target.fps) == Math.round(prefConfig.fps);
-        if (!runtimeBitrateSupported || !sameVideoMode) {
-            restartWithPreset(preset);
-            return;
-        }
-
-        applyRuntimeBitrate(target.bitrate, () -> {
-            networkPreset = preset;
-            autoBitrateCeiling = prefConfig.bitrate;
-            ProfilesManager.getInstance().setSessionProfile(preset.getUuid());
-            NetworkPresetPicker.saveLastPreset(this, getIntent().getStringExtra(EXTRA_PC_UUID), preset, networkProfile);
-            Toast.makeText(this, getString(R.string.runtime_bitrate_applied, preset.getName(),
-                    prefConfig.bitrate / 1000f), Toast.LENGTH_SHORT).show();
-        }, () -> restartWithPreset(preset));
-    }
-
-    /**
      * Simple client-side adaptive bitrate: lower the bitrate while the connection is poor and
      * slowly raise it back (up to the preset's bitrate) once it has been stable for a while.
      */
@@ -4002,23 +3929,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 timerHandler.postDelayed(this, 1000);
             }
         }, 1000);
-    }
-
-    /**
-     * Reconnects to the same app with another preset. The app keeps running on the host.
-     */
-    private void restartWithPreset(SettingsProfile preset) {
-        final Intent intent = new Intent(getIntent());
-        intent.putExtra(EXTRA_NETWORK_PROFILE, networkProfile);
-        intent.putExtra(EXTRA_NETWORK_PRESET, preset.getUuid().toString());
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        NetworkPresetPicker.saveLastPreset(this, getIntent().getStringExtra(EXTRA_PC_UUID), preset, networkProfile);
-
-        final Context appContext = getApplicationContext();
-        Toast.makeText(appContext, getString(R.string.network_preset_switching, preset.getName()), Toast.LENGTH_SHORT).show();
-        finish();
-        // Give the old connection a moment to shut down before reconnecting
-        new Handler(Looper.getMainLooper()).postDelayed(() -> appContext.startActivity(intent), 1500);
     }
 
     private void showNetworkBitratePresetMessage() {
