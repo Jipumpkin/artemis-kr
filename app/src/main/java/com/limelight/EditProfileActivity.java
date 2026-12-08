@@ -623,28 +623,14 @@ public class EditProfileActivity extends AppCompatActivity {
 
             androidx.preference.PreferenceScreen screen = getPreferenceScreen();
             android.content.Context ctx = getPreferenceManager().getContext();
-            com.limelight.preferences.CollapsiblePreferenceCategory more =
-                    new com.limelight.preferences.CollapsiblePreferenceCategory(ctx);
-            more.setKey("category_profile_more");
-            more.setTitle(R.string.profile_more_title);
-            screen.addPreference(more);
-            Preference note = new Preference(ctx);
-            note.setKey("pref_profile_more_note");
-            note.setPersistent(false);
-            note.setSelectable(false);
-            note.setIconSpaceReserved(false);
-            note.setSummary(R.string.profile_other_settings_summary);
-            more.addPreference(note);
-
             final List<Preference> otherCategories = new java.util.ArrayList<>();
-            // One row that changes its text and arrow: swapping two rows would briefly make
-            // the card taller, since the other settings it shows are outside the card
-            final com.limelight.preferences.CollapsiblePreferenceCategory.ToggleRow toggleRow =
-                    new com.limelight.preferences.CollapsiblePreferenceCategory.ToggleRow(ctx, true);
+            // A divider style button outside the cards, since what it shows are other sections
+            // below it, with the note on what those settings follow under it
+            final com.limelight.preferences.SectionToggle toggleRow =
+                    new com.limelight.preferences.SectionToggle(ctx);
             toggleRow.setKey("pref_profile_show_all");
-            toggleRow.setPersistent(false);
-            toggleRow.setIconSpaceReserved(false);
-            more.addPreference(toggleRow);
+            toggleRow.setSummary(R.string.profile_other_settings_summary);
+            screen.addPreference(toggleRow);
 
             // Move the other settings below, keeping them grouped by their category
             Map<PreferenceGroup, PreferenceGroup> moved = new java.util.LinkedHashMap<>();
@@ -668,7 +654,7 @@ public class EditProfileActivity extends AppCompatActivity {
             // Shown or hidden in place, so the list animates like a category expanding
             final Runnable apply = () -> {
                 boolean expanded = act.isShowingAllSettings();
-                toggleRow.setState(!expanded, act.getString(
+                toggleRow.setState(expanded, act.getString(
                         expanded ? R.string.profile_hide_other_settings : R.string.profile_show_other_settings));
                 for (Preference c : otherCategories) {
                     c.setVisible(expanded);

@@ -226,7 +226,7 @@ public class SettingsStyler {
         }
 
         private static boolean isCardItem(Preference p) {
-            return p != null && !(p instanceof PreferenceCategory);
+            return p != null && !(p instanceof PreferenceCategory) && !(p instanceof SectionToggle);
         }
 
         @Override
