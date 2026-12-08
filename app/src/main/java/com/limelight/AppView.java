@@ -339,8 +339,13 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 appGridAdapter.setShowHiddenApps(showHiddenApps);
             }
             updateHiddenAppsButton();
-            Toast.makeText(this, showHiddenApps ? R.string.applist_hidden_shown : R.string.applist_hidden_hidden,
-                    Toast.LENGTH_SHORT).show();
+            // Replace the previous message instead of queueing one per tap
+            if (hiddenAppsToast != null) {
+                hiddenAppsToast.cancel();
+            }
+            hiddenAppsToast = Toast.makeText(this, showHiddenApps ? R.string.applist_hidden_shown : R.string.applist_hidden_hidden,
+                    Toast.LENGTH_SHORT);
+            hiddenAppsToast.show();
         });
         updateHiddenAppsButton();
 
@@ -354,6 +359,8 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     /**
      * The eye button: shown while some apps are hidden (or the hidden ones are on screen).
      */
+    private Toast hiddenAppsToast;
+
     private void updateHiddenAppsButton() {
         android.widget.ImageButton button = findViewById(R.id.hiddenAppsButton);
         if (button == null) return;
