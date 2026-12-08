@@ -154,6 +154,7 @@ public class EditProfileActivity extends AppCompatActivity {
         for (String key : RUNTIME_STATE_KEYS) {
             profileOptions.remove(key);
         }
+        profileOptions.remove(ProfilesManager.LANGUAGE_PREF);
         // Resolution, frame rate and bitrate are always part of a profile, and so is every
         // setting that was added to it, even with the same value as the main settings
         Map<String, ?> current = inMemoryPrefs.getAll();
@@ -583,7 +584,9 @@ public class EditProfileActivity extends AppCompatActivity {
                     com.limelight.utils.NetworkProfileDetector.HOME_WIFI_PREF_STRING,
                     "pref_add_current_wifi",
                     PreferenceConfiguration.METERED_BITRATE_PREF_STRING,
-                    com.limelight.Game.DATA_WARNING_PREF_STRING}) {
+                    com.limelight.Game.DATA_WARNING_PREF_STRING,
+                    // The app language is not a streaming setting
+                    ProfilesManager.LANGUAGE_PREF}) {
                 _pref = findPreference(key);
                 if (_pref != null) {
                     _pref.setVisible(false);
@@ -663,8 +666,8 @@ public class EditProfileActivity extends AppCompatActivity {
             // Shown or hidden in place, so the list animates like a category expanding
             final Runnable apply = () -> {
                 boolean expanded = act.isShowingAllSettings();
-                toggleRow.setTitle(expanded ? R.string.profile_hide_other_settings : R.string.profile_show_other_settings);
-                toggleRow.setExpands(!expanded);
+                toggleRow.setState(!expanded, act.getString(
+                        expanded ? R.string.profile_hide_other_settings : R.string.profile_show_other_settings));
                 for (Preference c : otherCategories) {
                     c.setVisible(expanded);
                 }

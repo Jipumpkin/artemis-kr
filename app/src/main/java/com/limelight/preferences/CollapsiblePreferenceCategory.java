@@ -213,24 +213,39 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
             setLayoutResource(R.layout.preference_collapse_toggle);
         }
 
+        private CharSequence label;
+        private View boundView;
+
         /**
-         * Switches the arrow between "show more" and "show less" on the same row, for a toggle
-         * whose card must keep its size (the rows it shows are outside the card).
+         * Switches the text and arrow between "show more" and "show less" on the same row, for a
+         * toggle whose card must keep its size (the rows it shows are outside the card). The row
+         * is updated directly instead of being bound again: while the list animates, a row being
+         * rebound is briefly missing, and its card would be drawn down to the bottom of the screen.
          */
-        public void setExpands(boolean expands) {
-            if (this.expands != expands) {
-                this.expands = expands;
-                notifyChanged();
+        public void setState(boolean expands, CharSequence label) {
+            this.expands = expands;
+            this.label = label;
+            if (boundView != null && boundView.getTag(R.id.settings_row_preference) == this) {
+                applyTo(boundView);
+            }
+        }
+
+        private void applyTo(View itemView) {
+            View chevron = itemView.findViewById(R.id.collapse_toggle_chevron);
+            if (chevron instanceof ImageView) {
+                ((ImageView) chevron).setImageResource(expands ? R.drawable.ic_category_expand : R.drawable.ic_category_collapse);
+            }
+            View title = itemView.findViewById(android.R.id.title);
+            if (label != null && title instanceof TextView) {
+                ((TextView) title).setText(label);
             }
         }
 
         @Override
         public void onBindViewHolder(@NonNull PreferenceViewHolder holder) {
             super.onBindViewHolder(holder);
-            View chevron = holder.findViewById(R.id.collapse_toggle_chevron);
-            if (chevron instanceof ImageView) {
-                ((ImageView) chevron).setImageResource(expands ? R.drawable.ic_category_expand : R.drawable.ic_category_collapse);
-            }
+            boundView = holder.itemView;
+            applyTo(holder.itemView);
         }
     }
 }

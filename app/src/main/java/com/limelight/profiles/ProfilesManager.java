@@ -352,6 +352,11 @@ public class ProfilesManager {
     };
 
     /**
+     * The app language is set in the main settings only.
+     */
+    public static final String LANGUAGE_PREF = "list_languages";
+
+    /**
      * Profiles saved before resolution, frame rate and bitrate were always stored take the
      * main settings' values for them, so they no longer change along with the main settings.
      */
@@ -374,6 +379,9 @@ public class ProfilesManager {
                 if (options.remove(key) != null) {
                     changed = true;
                 }
+            }
+            if (options.remove(LANGUAGE_PREF) != null) {
+                changed = true;
             }
         }
         return changed;
