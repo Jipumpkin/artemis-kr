@@ -44,7 +44,15 @@ public class SettingsStyler {
         fragment.setDivider(new ColorDrawable(Color.TRANSPARENT));
         fragment.setDividerHeight(0);
 
-        list.addItemDecoration(new CardDecoration(context));
+        CardDecoration decoration = new CardDecoration(context);
+        list.addItemDecoration(decoration);
+        // Draws the cards last, after every row is in place, to read the frame for the debug record
+        list.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void onDrawOver(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                decoration.recordFrame(parent);
+            }
+        });
         // Updating the header arrow or the show more / less text must not cross-fade two copies
         if (list.getItemAnimator() instanceof SimpleItemAnimator) {
             ((SimpleItemAnimator) list.getItemAnimator()).setSupportsChangeAnimations(false);
@@ -98,6 +106,11 @@ public class SettingsStyler {
         private final int dividerInset;
         private final RectF rect = new RectF();
         private final Path path = new Path();
+        // Card rectangles of the frame being drawn, for the debug record
+        private final StringBuilder frameCards = new StringBuilder();
+        private StringBuilder record;
+        private long recordStart;
+        private int recordFrames;
 
         CardDecoration(Context context) {
             boolean dark = isDarkTheme(context);
@@ -110,6 +123,97 @@ public class SettingsStyler {
             radius = dp(context, 16);
             categoryGap = dp(context, 20);
             dividerInset = dp(context, 16);
+        }
+
+        private static final int MAX_RECORD_FRAMES = 240;
+
+        private static boolean isRecording(RecyclerView parent) {
+            return parent.isAnimating() && androidx.preference.PreferenceManager
+                    .getDefaultSharedPreferences(parent.getContext())
+                    .getBoolean(com.limelight.profiles.ProfilesManager.UI_DEBUG_LOG_PREF, false);
+        }
+
+        private static String label(Preference p) {
+            CharSequence title = p.getTitle();
+            String text = title != null && title.length() > 0 ? title.toString()
+                    : (p.getKey() != null ? p.getKey() : p.getClass().getSimpleName());
+            text = text.replace('\n', ' ');
+            return text.length() > 10 ? text.substring(0, 10) : text;
+        }
+
+        /**
+         * While the list animates and the debug switch is on, writes one line per frame: the time,
+         * every row on screen (header rows start with #, toggle rows with >) with its drawn top and
+         * bottom and its alpha when not 1, then each card. When the animation ends, the record is
+         * copied to the clipboard and the log.
+         */
+        void recordFrame(RecyclerView parent) {
+            if (record == null) {
+                if (!isRecording(parent)) {
+                    frameCards.setLength(0);
+                    return;
+                }
+                record = new StringBuilder();
+                recordStart = android.os.SystemClock.uptimeMillis();
+                recordFrames = 0;
+                record.append("list h").append(parent.getHeight()).append(" w").append(parent.getWidth())
+                        .append(" pad").append(parent.getPaddingTop()).append('/').append(parent.getPaddingBottom())
+                        .append('\n');
+                RecyclerView.ItemAnimator animator = parent.getItemAnimator();
+                if (animator != null) {
+                    animator.isRunning(() -> parent.post(() -> {
+                        // One more frame at rest, then hand over the record
+                        parent.invalidate();
+                        parent.post(() -> finishRecord(parent));
+                    }));
+                }
+            }
+            if (recordFrames >= MAX_RECORD_FRAMES) {
+                frameCards.setLength(0);
+                return;
+            }
+            recordFrames++;
+            record.append('t').append(android.os.SystemClock.uptimeMillis() - recordStart).append(':');
+            for (int i = 0; i < parent.getChildCount(); i++) {
+                View child = parent.getChildAt(i);
+                Preference p = rowPreference(child);
+                record.append(' ');
+                if (p instanceof PreferenceCategory) record.append('#');
+                else if (p instanceof CollapsiblePreferenceCategory.ToggleRow) record.append('>');
+                record.append(p != null ? label(p) : "?").append(' ')
+                        .append(Math.round(child.getTop() + child.getTranslationY())).append('-')
+                        .append(Math.round(child.getBottom() + child.getTranslationY()));
+                if (child.getAlpha() < 1f) {
+                    record.append(" a").append(Math.round(child.getAlpha() * 100));
+                }
+                if (child.getHeight() == 0 || child.getVisibility() != View.VISIBLE) {
+                    record.append(" hidden");
+                }
+                record.append(';');
+            }
+            record.append(" |").append(frameCards).append('\n');
+            frameCards.setLength(0);
+        }
+
+        private void finishRecord(RecyclerView parent) {
+            if (record == null) {
+                return;
+            }
+            String text = record.toString();
+            int frames = recordFrames;
+            record = null;
+            for (String line : text.split("\n")) {
+                android.util.Log.d("UiDebug", line);
+            }
+            Context context = parent.getContext();
+            android.content.ClipboardManager clipboard =
+                    (android.content.ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("UI debug record", text));
+            }
+            android.widget.Toast.makeText(context,
+                    context.getString(com.limelight.R.string.ui_debug_log_copied, frames),
+                    android.widget.Toast.LENGTH_SHORT).show();
         }
 
         @SuppressLint("RestrictedApi")
@@ -212,6 +316,10 @@ public class SettingsStyler {
                     bottom = Math.max(bounds[1], parent.getHeight()) + radius;
                 }
                 rect.set(left, top, right, bottom);
+                if (record != null || isRecording(parent)) {
+                    frameCards.append(" [").append(label(card.getKey())).append(' ')
+                            .append(Math.round(top)).append('-').append(Math.round(bottom)).append(']');
+                }
                 path.reset();
                 path.addRoundRect(rect, radius, radius, Path.Direction.CW);
                 c.drawPath(path, cardPaint);

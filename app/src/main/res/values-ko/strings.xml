@@ -479,6 +479,9 @@
     <string name="summary_touch_sensitivity_y">멀티 터치 모드에서 손가락 이동을 얼마나 크게 보낼지 정합니다.\n게임 시점 감도가 부족할 때 조절하세요</string>
     <string name="title_debug_info">디버그 정보</string>
     <string name="summary_debug_info">게임패드 진동 등을 테스트합니다.</string>
+    <string name="title_ui_debug_log">설정 화면 애니메이션 기록</string>
+    <string name="summary_ui_debug_log">설정 목록이 움직일 때 프레임마다 각 줄과 박스의 위치를 텍스트로 클립보드에 복사합니다. 화면 문제를 전달할 때 사용합니다.</string>
+    <string name="ui_debug_log_copied">애니메이션 기록 복사됨 (%1$d프레임)</string>
     <string name="title_touchpad_sensitivity_x">트랙패드 모드 마우스 감도 X축</string>
     <string name="summary_touchpad_sensitivity_x">화면을 트랙패드처럼 쓰는 마우스 모드와 가상 키보드의 터치패드 버튼에 적용됩니다</string>
     <string name="title_touchpad_sensitivity_y">트랙패드 모드 마우스 감도 Y축</string>

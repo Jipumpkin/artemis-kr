@@ -155,6 +155,7 @@ public class EditProfileActivity extends AppCompatActivity {
             profileOptions.remove(key);
         }
         profileOptions.remove(ProfilesManager.LANGUAGE_PREF);
+        profileOptions.remove(ProfilesManager.UI_DEBUG_LOG_PREF);
         // Resolution, frame rate and bitrate are always part of a profile, and so is every
         // setting that was added to it, even with the same value as the main settings
         Map<String, ?> current = inMemoryPrefs.getAll();
@@ -586,7 +587,8 @@ public class EditProfileActivity extends AppCompatActivity {
                     PreferenceConfiguration.METERED_BITRATE_PREF_STRING,
                     com.limelight.Game.DATA_WARNING_PREF_STRING,
                     // The app language is not a streaming setting
-                    ProfilesManager.LANGUAGE_PREF}) {
+                    ProfilesManager.LANGUAGE_PREF,
+                    ProfilesManager.UI_DEBUG_LOG_PREF}) {
                 _pref = findPreference(key);
                 if (_pref != null) {
                     _pref.setVisible(false);

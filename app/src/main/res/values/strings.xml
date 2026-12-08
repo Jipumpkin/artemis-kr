@@ -517,6 +517,9 @@
     <string name="summary_touch_sensitivity_y">How far finger movement is sent in multi-touch mode.\nRaise it when in-game camera sensitivity is too low</string>
     <string name="title_debug_info">Debug Info</string>
     <string name="summary_debug_info">Test gamepad vibration and other stuff.</string>
+    <string name="title_ui_debug_log">Record settings animations</string>
+    <string name="summary_ui_debug_log">When a settings list animates, the position of every row and card in each frame is copied to the clipboard as text, to report display problems.</string>
+    <string name="ui_debug_log_copied">Animation record copied (%1$d frames)</string>
     <string name="title_touchpad_sensitivity_x">Trackpad Mode Mouse Sensitivity X</string>
     <string name="summary_touchpad_sensitivity_x">Applies to the trackpad mouse mode and the touchpad button of the virtual keyboard</string>
     <string name="title_touchpad_sensitivity_y">Trackpad Mode Mouse Sensitivity Y</string>
