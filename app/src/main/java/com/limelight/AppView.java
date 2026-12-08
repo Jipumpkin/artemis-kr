@@ -754,7 +754,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                     if (prefConfig.resumeWithoutConfirm && lastRunningAppId == app.app.getAppId()) {
                         ServerHelper.doStart(AppView.this, app.app, computer, managerBinder, prefConfig.useVirtualDisplay);
                     } else {
-                        openContextMenu(arg1);
+                        com.limelight.utils.CardMenu.open(AppView.this, arg1, pos, id);
                     }
                 } else {
                     if (prefConfig.useVirtualDisplay && !(computer.vDisplaySupported && computer.vDisplayDriverReady)) {
@@ -771,7 +771,9 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             }
         });
         UiHelper.applyStatusBarPadding(listView);
-        registerForContextMenu(listView);
+        com.limelight.utils.CardMenu.attach(this, listView);
+        appGridAdapter.setOnMoreClickListener((view, position) ->
+                com.limelight.utils.CardMenu.open(this, view, position, position));
         listView.requestFocus();
     }
 

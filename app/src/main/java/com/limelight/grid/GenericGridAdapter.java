@@ -55,6 +55,20 @@ public abstract class GenericGridAdapter<T> extends BaseAdapter {
         return i;
     }
 
+    /**
+     * The more button of an item, which opens the same menu as a long press.
+     */
+    public interface OnMoreClickListener {
+        void onMoreClick(View itemView, int position);
+    }
+
+    private OnMoreClickListener moreClickListener;
+
+    public void setOnMoreClickListener(OnMoreClickListener listener) {
+        moreClickListener = listener;
+        notifyDataSetChanged();
+    }
+
     public abstract void populateView(View parentView, ImageView imgView, RelativeLayout gridMask, ProgressBar prgView, TextView txtView, ImageView overlayView, T obj);
 
     @Override
@@ -70,6 +84,16 @@ public abstract class GenericGridAdapter<T> extends BaseAdapter {
         ProgressBar prgView = convertView.findViewById(R.id.grid_spinner);
 
         populateView(convertView, imgView, gridMask, prgView, txtView, overlayView, itemList.get(i));
+
+        View more = convertView.findViewById(R.id.grid_more);
+        if (more != null) {
+            final View itemView = convertView;
+            final int position = i;
+            more.setVisibility(moreClickListener != null ? View.VISIBLE : View.GONE);
+            more.setOnClickListener(v -> {
+                if (moreClickListener != null) moreClickListener.onMoreClick(itemView, position);
+            });
+        }
 
         return convertView;
     }

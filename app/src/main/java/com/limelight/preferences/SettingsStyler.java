@@ -80,7 +80,7 @@ public class SettingsStyler {
         return androidx.core.content.ContextCompat.getColor(context, com.limelight.R.color.settingsAccent);
     }
 
-    static boolean isDarkTheme(Context context) {
+    public static boolean isDarkTheme(Context context) {
         TypedArray a = context.obtainStyledAttributes(new int[] {android.R.attr.textColorPrimary});
         int color = a.getColor(0, Color.WHITE);
         a.recycle();
