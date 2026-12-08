@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: 사용 방법 (README)
+    url: https://github.com/Jipumpkin/artemis-kr#사용-방법
+    about: 네트워크별 프리셋, PC 전원 버튼 등 사용 방법을 먼저 확인해 주세요.

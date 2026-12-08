@@ -1,174 +1,89 @@
-name: Bug report
-description: Follow the troubleshooting guide before reporting a bug
-title: "[Issue]: "
-labels: bug
+name: 버그 신고
+description: Artemis KR이 제대로 동작하지 않을 때 알려 주세요
+title: "[버그]: "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to fill out this bug form!
-
-        **READ ME FIRST!**
-        If you're here because something basic is not working (like gamepad input, video, or similar), it's probably something specific to your setup, so make sure you've gone through the Troubleshooting Guide first: https://github.com/moonlight-stream/moonlight-docs/wiki/Troubleshooting
-
+        신고해 주셔서 고맙습니다. 공식 Artemis가 아니라 **Artemis KR**(`com.limelight.noirkr`)에서 생긴 문제만 남겨 주세요.
+        영상, 패드 입력처럼 기본 기능이 안 될 때는 먼저 [Moonlight 문제 해결 가이드](https://github.com/moonlight-stream/moonlight-docs/wiki/Troubleshooting)를 확인해 주세요.
   - type: textarea
-    id: describe-bug
+    id: problem
     attributes:
-      label: Describe the bug
-      description: A clear and concise description of what the bug is.
+      label: 어떤 문제인가요?
+      description: 무엇이 잘못됐는지, 원래는 어떻게 되어야 하는지 적어 주세요.
     validations:
       required: true
   - type: textarea
-    id: steps-reproduce
+    id: steps
     attributes:
-      label: Steps to reproduce
-      description: Any special steps that are required for the bug to appear.
-    validations:
-      required: true
-  - type: textarea
-    id: affected-games
-    attributes:
-      label: Affected games
-      description: List the games you've tried that exhibit the issue. To see if the issue is game-specific, try streaming Steam Big Picture with Moonlight and see if the issue persists there.
-    validations:
-      required: false
-  - type: dropdown
-    id: other-clients
-    attributes:
-      label: Other Moonlight clients
-      description: Does the issue occur when using Moonlight on PC or iOS?
-      options:
-        - "PC"
-        - "iOS"
-    validations:
-      required: false
-  - type: dropdown
-    id: settings-adjusted
-    attributes:
-      label: Moonlight adjusted settings
-      description: Have any settings been adjusted from defaults?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: false
-  - type: textarea
-    id: settings-adjusted-settings
-    attributes:
-      label: Moonlight adjusted settings (please complete the following information)
-      description: If the settings have been adjusted, which settings have been changed?
-    validations:
-      required: false
-  - type: dropdown
-    id: settings-default
-    attributes:
-      label: Moonlight default settings
-      description: Does the problem still occur after reverting settings back to default?
-      options:
-        - "Yes"
-        - "No"
+      label: 재현 방법
+      description: 문제가 생기기까지 한 일을 순서대로 적어 주세요.
+      placeholder: |
+        1. PC 목록에서 ...
+        2. ...
+        3. 이렇게 하면 ... 가 생김
     validations:
       required: true
   - type: dropdown
-    id: gamepad-connected
+    id: frequency
     attributes:
-      label: Gamepad-related connection issue
-      description: Do you have any gamepads connected to your host PC directly?
+      label: 얼마나 자주 생기나요?
       options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: dropdown
-    id: gamepad-on-screen
-    attributes:
-      label: Gamepad-related input issue
-      description: If gamepad input is not working, does it work if you use Moonlight's on-screen controls?
-      options:
-        - "Yes"
-        - "No"
-    validations:
-      required: true
-  - type: dropdown
-    id: gamepad-test
-    attributes:
-      label: Gamepad-related streaming issue
-      description: |
-        Does the problem still remain if you stream the desktop and use https://html5gamepad.com to test your gamepad?
-        Instructions for streaming the desktop can be found here: https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide
-      options:
-        - "Yes"
-        - "No"
+        - 항상
+        - 가끔
+        - 한 번만
     validations:
       required: true
   - type: input
-    id: android
+    id: app_version
     attributes:
-      label: Android version
-      description: What is the Android version?
-      placeholder: e.g. Android 10
+      label: Artemis KR 버전
+      description: 설정 맨 아래 또는 앱 정보에서 확인할 수 있습니다.
+      placeholder: 예) 20.2.6-kr.2
     validations:
       required: true
   - type: input
     id: device
     attributes:
-      label: Device model
-      description: What is the device model?
-      placeholder: e.g. Samsung Galaxy S21
+      label: 기기와 안드로이드 버전
+      placeholder: 예) Galaxy S24, Android 15
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: 호스트(PC) 프로그램
+      options:
+        - Vibepollo
+        - Apollo
+        - Sunshine
+        - 기타
     validations:
       required: true
   - type: input
-    id: server-os
+    id: host_version
     attributes:
-      label: Server PC OS version
-      description: What is the PC OS version?
-      placeholder: e.g. Windows 10 1809
-    validations:
-      required: true
-  - type: input
-    id: server-geforce
-    attributes:
-      label: Server PC GeForce Experience version
-      description: What is the GeForce Experience version?
-      placeholder: e.g. 3.16.0.140
+      label: 호스트 버전과 PC 정보
+      placeholder: 예) Vibepollo 2.24, Windows 11, RTX 4070
     validations:
       required: false
-  - type: input
-    id: server-driver
+  - type: dropdown
+    id: network
     attributes:
-      label: Server PC Nvidia GPU driver version
-      description: What is the Nvidia GPU driver version?
-      placeholder: e.g. 417.35
-    validations:
-      required: false
-  - type: input
-    id: server-antivirus
-    attributes:
-      label: Server PC antivirus and firewall software
-      description: Which antivirus and firewall software are installed on the Server PC?
-      placeholder: e.g. Windows Defender and Windows Firewall
+      label: 연결한 네트워크
+      options:
+        - 내부망 (집 Wi-Fi)
+        - 외부망 (밖, VPN 포함)
+        - 모바일 데이터
+        - 잘 모르겠음
     validations:
       required: false
   - type: textarea
-    id: screenshots
+    id: extra
     attributes:
-      label: Screenshots
-      description: If applicable, add screenshots to help explain your problem. If the issue is related to video glitching or poor quality, please include screenshots.
-    validations:
-      required: false
-  - type: textarea
-    id: logs
-    attributes:
-      label: Relevant log output
-      description: |
-        Please copy and paste any relevant log output. This will be automatically formatted into code, so no need for backticks.
-      render: Shell
-    validations:
-      required: false
-  - type: textarea
-    id: additional
-    attributes:
-      label: Additional context
-      description: Anything else you think may be relevant to the issue or special about your specific setup.
+      label: 스크린샷이나 추가 정보
+      description: 화면 캡처, 사용한 프리셋 설정 등 도움이 될 만한 내용을 붙여 주세요.
     validations:
       required: false
