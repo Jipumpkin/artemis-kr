@@ -69,6 +69,23 @@ public abstract class GenericGridAdapter<T> extends BaseAdapter {
         notifyDataSetChanged();
     }
 
+    /**
+     * Lets the small more button take touches a bit around it too, without making it look bigger.
+     */
+    private static void expandTouchArea(final View button) {
+        button.post(() -> {
+            if (!(button.getParent() instanceof View) || button.getVisibility() != View.VISIBLE) {
+                return;
+            }
+            View parent = (View) button.getParent();
+            int extra = Math.round(12 * button.getResources().getDisplayMetrics().density);
+            android.graphics.Rect area = new android.graphics.Rect();
+            button.getHitRect(area);
+            area.inset(-extra, -extra);
+            parent.setTouchDelegate(new android.view.TouchDelegate(area, button));
+        });
+    }
+
     public abstract void populateView(View parentView, ImageView imgView, RelativeLayout gridMask, ProgressBar prgView, TextView txtView, ImageView overlayView, T obj);
 
     @Override
@@ -93,6 +110,7 @@ public abstract class GenericGridAdapter<T> extends BaseAdapter {
             more.setOnClickListener(v -> {
                 if (moreClickListener != null) moreClickListener.onMoreClick(itemView, position);
             });
+            expandTouchArea(more);
         }
 
         return convertView;
