@@ -165,6 +165,7 @@ android {
         kr {
             initWith release
             applicationIdSuffix ".noirkr"
+            versionNameSuffix "-kr.1"
             resValue "string", "app_label", "Artemis KR"
             resValue "string", "app_label_root", "Artemis KR (Root)"
             resValue "string", "app_label_game", "Artemis KR (Game)"
