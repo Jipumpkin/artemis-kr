@@ -775,6 +775,8 @@
     <string name="category_expand">Show %1$d advanced settings</string>
     <string name="category_expand_short">Show advanced settings</string>
     <string name="category_collapse">Hide advanced settings</string>
+    <string name="category_header_expand">Expand</string>
+    <string name="category_header_collapse">Collapse</string>
     <string name="preference_current_value">Current: %1$s</string>
     <string name="preference_value_preset_override">Set by network presets · without a preset: %1$s</string>
     <string name="custom_resolution_invalid">%1$s is not a valid resolution.\nWidth and height must be between 1 and 16384.</string>

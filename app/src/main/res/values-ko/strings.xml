@@ -719,6 +719,8 @@
     <string name="category_expand">고급 설정 %1$d개 표시</string>
     <string name="category_expand_short">고급 설정 표시</string>
     <string name="category_collapse">고급 설정 숨기기</string>
+    <string name="category_header_expand">펼치기</string>
+    <string name="category_header_collapse">접기</string>
     <string name="preference_current_value">현재: %1$s</string>
     <string name="preference_value_preset_override">네트워크별 프리셋이 정합니다 · 프리셋이 없을 때: %1$s</string>
     <string name="custom_resolution_invalid">%1$s: 올바른 해상도가 아닙니다.\n가로와 세로를 1~16384 사이의 숫자로 입력하세요.</string>

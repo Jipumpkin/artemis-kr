@@ -30,6 +30,7 @@ import java.util.Set;
  */
 public class CollapsiblePreferenceCategory extends PreferenceCategory {
     private static final String CHEVRON_TAG = "category_chevron";
+    private static final String CHEVRON_LABEL_TAG = "category_chevron_label";
     // Expanded categories stay expanded while the app is running (also across settings reloads)
     private static final Set<String> expandedKeys = new HashSet<>();
 
@@ -163,10 +164,14 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         }
         ImageView chevron = itemView.findViewWithTag(CHEVRON_TAG);
+        TextView chevronLabel = itemView.findViewWithTag(CHEVRON_LABEL_TAG);
 
         if (!isCollapsible()) {
             if (chevron != null) {
                 chevron.setVisibility(View.GONE);
+            }
+            if (chevronLabel != null) {
+                chevronLabel.setVisibility(View.GONE);
             }
             itemView.setOnClickListener(null);
             itemView.setClickable(false);
@@ -182,6 +187,26 @@ public class CollapsiblePreferenceCategory extends PreferenceCategory {
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
             params.gravity = Gravity.CENTER_VERTICAL;
             ((LinearLayout) itemView).addView(chevron, params);
+        }
+        if (chevronLabel == null && chevron != null && itemView instanceof LinearLayout) {
+            // "Expand" / "Collapse" in front of the arrow, so the header reads as a button
+            Context context = itemView.getContext();
+            chevronLabel = new TextView(context);
+            chevronLabel.setTag(CHEVRON_LABEL_TAG);
+            chevronLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            chevronLabel.setTextColor(SettingsStyler.getAccentColor(context));
+            chevronLabel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.gravity = Gravity.CENTER_VERTICAL;
+            params.setMarginEnd(Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 2,
+                    context.getResources().getDisplayMetrics())));
+            LinearLayout row = (LinearLayout) itemView;
+            row.addView(chevronLabel, row.indexOfChild(chevron), params);
+        }
+        if (chevronLabel != null) {
+            chevronLabel.setVisibility(View.VISIBLE);
+            chevronLabel.setText(expanded ? R.string.category_header_collapse : R.string.category_header_expand);
         }
         if (chevron != null) {
             chevron.setVisibility(View.VISIBLE);
