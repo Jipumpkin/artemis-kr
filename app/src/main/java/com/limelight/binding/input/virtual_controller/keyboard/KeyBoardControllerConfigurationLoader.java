@@ -551,7 +551,7 @@ public class KeyBoardControllerConfigurationLoader {
 
     public static void saveProfile(final KeyBoardController controller,
                                    final Context context) {
-        String name = PreferenceManager.getDefaultSharedPreferences(context).getString(OSC_PREFERENCE, OSC_PREFERENCE_VALUE);
+        String name = com.limelight.profiles.ProfilesManager.getInstance().getOverlayingSharedPreferences(context).getString(OSC_PREFERENCE, OSC_PREFERENCE_VALUE);
 
         SharedPreferences.Editor prefEditor = context.getSharedPreferences(name, Activity.MODE_PRIVATE).edit();
 
@@ -567,7 +567,7 @@ public class KeyBoardControllerConfigurationLoader {
     }
 
     public static void loadFromPreferences(final KeyBoardController controller, final Context context) {
-        String name = PreferenceManager.getDefaultSharedPreferences(context).getString(OSC_PREFERENCE, OSC_PREFERENCE_VALUE);
+        String name = com.limelight.profiles.ProfilesManager.getInstance().getOverlayingSharedPreferences(context).getString(OSC_PREFERENCE, OSC_PREFERENCE_VALUE);
 
         SharedPreferences pref = context.getSharedPreferences(name, Activity.MODE_PRIVATE);
 

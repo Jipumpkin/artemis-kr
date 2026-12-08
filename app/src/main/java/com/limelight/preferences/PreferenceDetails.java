@@ -31,7 +31,36 @@ import java.util.Map;
  */
 public class PreferenceDetails {
     private static final String INFO_ICON_TAG = "preference_info_icon";
+    private static final String HOST_ICON_TAG = "preference_host_icon";
     private static final Map<String, Integer> DETAILS = new HashMap<>();
+    // Settings the host app (Vibepollo / Apollo) can also set; its value wins over the client's
+    private static final Map<String, Integer> HOST_SETTINGS = new HashMap<>();
+
+    public static final int PROFILE_STATE_MAIN = 0;
+    public static final int PROFILE_STATE_OWN = 1;
+    public static final int PROFILE_STATE_PINNED = 2;
+
+    /**
+     * Tells the profile editor's rows whether they use the main settings or the profile's own value.
+     */
+    public interface ProfileStateResolver {
+        int stateOf(String key);
+    }
+
+    private static Object profileStateOwner;
+    private static ProfileStateResolver profileStateResolver;
+
+    public static void setProfileStateResolver(Object owner, ProfileStateResolver resolver) {
+        profileStateOwner = owner;
+        profileStateResolver = resolver;
+    }
+
+    public static void clearProfileStateResolver(Object owner) {
+        if (profileStateOwner == owner) {
+            profileStateOwner = null;
+            profileStateResolver = null;
+        }
+    }
 
     static {
         // Video
@@ -74,6 +103,34 @@ public class PreferenceDetails {
         DETAILS.put("checkbox_full_range", R.string.detail_full_range);
         DETAILS.put("checkbox_prevent_packet_loss", R.string.detail_prevent_packet_loss);
         DETAILS.put("checkbox_enable_sops", R.string.detail_sops);
+
+        HOST_SETTINGS.put("list_resolution", R.string.host_setting_resolution);
+        HOST_SETTINGS.put("edit_diy_w_h", R.string.host_setting_resolution);
+        HOST_SETTINGS.put("seekbar_resolution_scale_factor", R.string.host_setting_resolution);
+        HOST_SETTINGS.put("list_fps", R.string.host_setting_fps);
+        HOST_SETTINGS.put("custom_refresh_rate", R.string.host_setting_fps);
+        HOST_SETTINGS.put("seekbar_bitrate_kbps", R.string.host_setting_bitrate);
+        HOST_SETTINGS.put("checkbox_auto_bitrate", R.string.host_setting_bitrate);
+        HOST_SETTINGS.put("checkbox_use_virtual_display", R.string.host_setting_virtual_display);
+        HOST_SETTINGS.put("checkbox_enable_hdr", R.string.host_setting_hdr);
+        HOST_SETTINGS.put("list_audio_config", R.string.host_setting_audio);
+        HOST_SETTINGS.put("checkbox_host_audio", R.string.host_setting_audio);
+        HOST_SETTINGS.put("video_format", R.string.host_setting_codec);
+        HOST_SETTINGS.put("checkbox_smart_clipboard_sync", R.string.host_setting_clipboard);
+        HOST_SETTINGS.put("checkbox_gamepad_motion_sensors", R.string.host_setting_gamepad);
+        HOST_SETTINGS.put("checkbox_gamepad_touchpad_as_mouse", R.string.host_setting_gamepad);
+    }
+
+    public static void showHostSetting(Context context, Preference preference) {
+        Integer detail = HOST_SETTINGS.get(preference.getKey());
+        if (detail == null) {
+            return;
+        }
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.host_setting_title)
+                .setMessage(context.getString(R.string.host_setting_message, preference.getTitle(), context.getString(detail)))
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     public static boolean hasDetail(Preference preference) {
@@ -105,7 +162,9 @@ public class PreferenceDetails {
                 // Lets the card background find the row's category even while it animates away
                 holder.itemView.setTag(R.id.settings_row_preference, preference);
                 bindInfoIcon(holder.itemView, preference);
+                bindHostIcon(holder.itemView, preference);
                 bindCurrentValue(holder, preference);
+                bindProfileState(holder, preference);
                 dimSummary(holder, preference);
             }
         };
@@ -153,6 +212,109 @@ public class PreferenceDetails {
         icon.setVisibility(View.VISIBLE);
         final Preference target = preference;
         icon.setOnClickListener(v -> showDetail(v.getContext(), target));
+    }
+
+    /**
+     * Desktop icon for settings the host app may override, left of the info icon.
+     */
+    private static void bindHostIcon(View itemView, Preference preference) {
+        if (!(itemView instanceof LinearLayout) || preference == null || preference instanceof PreferenceCategory) {
+            return;
+        }
+        LinearLayout row = (LinearLayout) itemView;
+        ImageView icon = row.findViewWithTag(HOST_ICON_TAG);
+
+        if (preference.getKey() == null || !HOST_SETTINGS.containsKey(preference.getKey())) {
+            if (icon != null) {
+                icon.setVisibility(View.GONE);
+            }
+            return;
+        }
+
+        if (icon == null) {
+            Context context = row.getContext();
+            int size = dp(context, 40);
+            int padding = dp(context, 9);
+            icon = new ImageView(context);
+            icon.setTag(HOST_ICON_TAG);
+            icon.setImageResource(R.drawable.ic_preference_host);
+            icon.setPadding(padding, padding, padding, padding);
+            icon.setContentDescription(context.getString(R.string.host_setting_title));
+            TypedValue background = new TypedValue();
+            if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, background, true)) {
+                icon.setBackgroundResource(background.resourceId);
+            }
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+            params.gravity = Gravity.CENTER_VERTICAL;
+
+            // Left of the info icon, or of the checkbox / widget when there is none
+            int index = row.getChildCount();
+            View info = row.findViewWithTag(INFO_ICON_TAG);
+            View widgetFrame = row.findViewById(android.R.id.widget_frame);
+            if (info != null && info.getParent() == row) {
+                index = row.indexOfChild(info);
+            } else if (widgetFrame != null && widgetFrame.getParent() == row) {
+                index = row.indexOfChild(widgetFrame);
+            }
+            row.addView(icon, index, params);
+        }
+
+        icon.setVisibility(View.VISIBLE);
+        final Preference target = preference;
+        icon.setOnClickListener(v -> showHostSetting(v.getContext(), target));
+    }
+
+    /**
+     * In the profile editor, says under each setting whether it follows the main settings
+     * or has a value of its own in the profile.
+     */
+    private static void bindProfileState(PreferenceViewHolder holder, Preference preference) {
+        ProfileStateResolver resolver = profileStateResolver;
+        if (resolver == null || preference == null || preference.getKey() == null
+                || preference.getPreferenceDataStore() == null || !holdsValue(preference)) {
+            return;
+        }
+        View view = holder.findViewById(android.R.id.summary);
+        if (!(view instanceof TextView)) {
+            return;
+        }
+        TextView summary = (TextView) view;
+        Context context = summary.getContext();
+        int state = resolver.stateOf(preference.getKey());
+        String line;
+        int color;
+        if (state == PROFILE_STATE_PINNED) {
+            line = context.getString(R.string.profile_state_pinned);
+            color = SettingsStyler.getAccentColor(context);
+        } else if (state == PROFILE_STATE_OWN) {
+            line = context.getString(R.string.profile_state_own);
+            color = SettingsStyler.getAccentColor(context);
+        } else {
+            line = context.getString(R.string.profile_state_main);
+            color = (summary.getCurrentTextColor() & 0x00FFFFFF) | 0x8C000000;
+        }
+        CharSequence current = summary.getText();
+        android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder();
+        if (current != null && current.length() > 0) {
+            text.append(current).append('\n');
+        }
+        int start = text.length();
+        text.append(line);
+        text.setSpan(new android.text.style.ForegroundColorSpan(color),
+                start, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new android.text.style.RelativeSizeSpan(0.9f),
+                start, text.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        summary.setText(text);
+        summary.setVisibility(View.VISIBLE);
+        summary.setMaxLines(Integer.MAX_VALUE);
+    }
+
+    private static boolean holdsValue(Preference preference) {
+        return preference instanceof androidx.preference.TwoStatePreference
+                || preference instanceof ListPreference
+                || preference instanceof androidx.preference.EditTextPreference
+                || preference instanceof SeekBarPreference
+                || PreferenceConfiguration.CUSTOM_RESOLUTION_PREF_STRING.equals(preference.getKey());
     }
 
     /**

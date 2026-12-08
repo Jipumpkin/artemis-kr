@@ -274,6 +274,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public static final String EXTRA_APP_HDR = "HDR";
     public static final String EXTRA_SERVER_CERT = "ServerCert";
     public static final String EXTRA_VDISPLAY = "VirtualDisplay";
+    // Whether EXTRA_VDISPLAY was picked explicitly (e.g. "start on the primary display")
+    // rather than taken from the settings, which the network preset may change
+    public static final String EXTRA_VDISPLAY_EXPLICIT = "VirtualDisplayExplicit";
     public static final String EXTRA_SERVER_COMMANDS = "ServerCommands";
     public static final String EXTRA_DISPLAY_ID = "DisplayID";
 
@@ -601,6 +604,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         appId = Game.this.getIntent().getIntExtra(EXTRA_APP_ID, StreamConfiguration.INVALID_APP_ID);
         uniqueId = Game.this.getIntent().getStringExtra(EXTRA_UNIQUEID);
         vDisplay = Game.this.getIntent().getBooleanExtra(EXTRA_VDISPLAY, false);
+        if (getIntent().hasExtra(EXTRA_VDISPLAY_EXPLICIT) && !getIntent().getBooleanExtra(EXTRA_VDISPLAY_EXPLICIT, false)) {
+            // Not chosen explicitly: follow the settings of this stream's network preset
+            vDisplay = prefConfig.useVirtualDisplay;
+        }
         serverCommands = Game.this.getIntent().getStringArrayListExtra(EXTRA_SERVER_COMMANDS);
         boolean appSupportsHdr = Game.this.getIntent().getBooleanExtra(EXTRA_APP_HDR, false);
         byte[] derCertData = Game.this.getIntent().getByteArrayExtra(EXTRA_SERVER_CERT);
@@ -4550,10 +4557,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     } else {
                         applyMouseMode(selected.index);
                         if (prefConfig.rememberMouseMode) {
-                            ProfilesManager.getInstance().getOverlayingSharedPreferences(this)
-                                    .edit()
-                                    .putString("mouse_mode_list", String.valueOf(selected.index))
-                                    .apply();
+                            // Also update the profile in use, or its own value would hide this one
+                            ProfilesManager.getInstance().rememberSetting(this,
+                                    "mouse_mode_list", String.valueOf(selected.index));
                         }
                     }
                 })

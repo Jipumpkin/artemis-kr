@@ -101,6 +101,25 @@ public class ServerHelper {
                                            boolean withVDisplay, android.os.Bundle extraGameExtras) {
         Intent gameIntent = null;
         PreferenceConfiguration prefConfig = PreferenceConfiguration.readPreferences(parent);
+        // The caller decided withVDisplay from the settings in effect before a network preset
+        // was chosen. A choice that differs from them was made explicitly (e.g. "start on the
+        // primary display"); otherwise the chosen preset's settings decide.
+        boolean explicitVDisplay = withVDisplay != prefConfig.useVirtualDisplay;
+        String presetId = extraGameExtras != null ? extraGameExtras.getString(Game.EXTRA_NETWORK_PRESET) : null;
+        if (presetId != null) {
+            try {
+                com.limelight.profiles.SettingsProfile preset = com.limelight.profiles.ProfilesManager.getInstance()
+                        .getProfile(java.util.UUID.fromString(presetId));
+                if (preset != null) {
+                    prefConfig = PreferenceConfiguration.readPreferences(parent,
+                            com.limelight.profiles.ProfilesManager.getInstance().getOverlayingSharedPreferences(parent, preset));
+                }
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        if (!explicitVDisplay) {
+            withVDisplay = prefConfig.useVirtualDisplay;
+        }
         // Try to add secondary DisplayContext if supported and connected
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && prefConfig.enableFullExDisplay && getSecondaryDisplay(parent) != null) {
             Context displayContext = parent.createDisplayContext(getSecondaryDisplay(parent)); // use secondary display
@@ -119,6 +138,7 @@ public class ServerHelper {
         gameIntent.putExtra(Game.EXTRA_PC_UUID, computer.uuid);
         gameIntent.putExtra(Game.EXTRA_PC_NAME, computer.name);
         gameIntent.putExtra(Game.EXTRA_VDISPLAY, withVDisplay);
+        gameIntent.putExtra(Game.EXTRA_VDISPLAY_EXPLICIT, explicitVDisplay);
         gameIntent.putExtra(Game.EXTRA_SERVER_COMMANDS, (ArrayList<String>) computer.serverCommands);
         if (extraGameExtras != null) {
             gameIntent.putExtras(extraGameExtras);

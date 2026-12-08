@@ -77,6 +77,7 @@ public class ProfilesManager {
                 // We don't want to warn user about profile not exist
                 return true;
             }
+            boolean migrated = false;
             try (Reader reader = new FileReader(file)) {
                 Gson gson = new Gson();
                 Type type = new TypeToken<ProfilesData>(){}.getType();
@@ -88,11 +89,15 @@ public class ProfilesManager {
                     }
                     activeProfileId = data.activeProfileId;
                     normalize();
+                    migrated = pinCoreSettings(this.appContext);
                 }
             } catch (IOException e) {
                 LimeLog.warning("ArtemisProfile: Failed to load profiles from file:" + e);
                 e.printStackTrace();
                 return false;
+            }
+            if (migrated) {
+                save(this.appContext);
             }
         } catch (Exception e) {
             LimeLog.warning("ArtemisProfile: Failed to load profiles:" + e);
@@ -309,6 +314,69 @@ public class ProfilesManager {
     public void setSessionProfile(UUID uuid) {
         sessionOverride = true;
         sessionProfileId = uuid;
+    }
+
+    /**
+     * Saves a setting changed during a stream (e.g. a remembered mouse mode). It goes to the main
+     * settings, and also to the profile in use when that profile has its own value for it, since
+     * the profile's value would otherwise keep hiding the new one.
+     */
+    public void rememberSetting(Context context, String key, String value) {
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+                .edit().putString(key, value).apply();
+        SettingsProfile profile = sessionOverride ? profiles.get(sessionProfileId) : getActive();
+        if (profile != null && profile.getOptions() != null && profile.getOptions().containsKey(key)) {
+            profile.getOptions().put(key, value);
+            save(context);
+        }
+    }
+
+    /**
+     * Resolution, frame rate and bitrate are part of every profile.
+     */
+    public static final String[] PINNED_KEYS = {
+            "list_resolution",
+            "edit_diy_w_h",
+            "list_fps",
+            "custom_refresh_rate",
+            "seekbar_bitrate_kbps",
+    };
+
+    /**
+     * Values saved while streaming (zoom / pan); they belong to the main settings only.
+     */
+    public static final String[] RUNTIME_STATE_KEYS = {
+            "number_zoom_scale",
+            "number_pan_offset_x",
+            "number_pan_offset_y",
+    };
+
+    /**
+     * Profiles saved before resolution, frame rate and bitrate were always stored take the
+     * main settings' values for them, so they no longer change along with the main settings.
+     */
+    private boolean pinCoreSettings(Context context) {
+        Map<String, ?> main = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getAll();
+        boolean changed = false;
+        for (SettingsProfile profile : profiles.values()) {
+            Map<String, Object> options = profile.getOptions();
+            if (options == null) {
+                options = new java.util.HashMap<>();
+                profile.setOptions(options);
+            }
+            for (String key : PINNED_KEYS) {
+                if (!options.containsKey(key) && main.get(key) != null) {
+                    options.put(key, main.get(key));
+                    changed = true;
+                }
+            }
+            for (String key : RUNTIME_STATE_KEYS) {
+                if (options.remove(key) != null) {
+                    changed = true;
+                }
+            }
+        }
+        return changed;
     }
 
     public void clearSessionProfile(UUID uuid) {

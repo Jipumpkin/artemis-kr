@@ -110,12 +110,33 @@ public class ExternalDisplayControlActivity extends AppCompatActivity implements
 
     // --- Activity Lifecycle ---
 
+    /**
+     * Settings of the stream being launched: this opens before the stream applies its network
+     * preset, so read the preset's settings directly.
+     */
+    private PreferenceConfiguration readLaunchPreferences() {
+        Intent gameIntent = getIntent().getParcelableExtra(EXTRA_LAUNCH_INTENT);
+        String presetId = gameIntent != null ? gameIntent.getStringExtra(com.limelight.Game.EXTRA_NETWORK_PRESET) : null;
+        if (presetId != null) {
+            try {
+                com.limelight.profiles.SettingsProfile preset = com.limelight.profiles.ProfilesManager.getInstance()
+                        .getProfile(java.util.UUID.fromString(presetId));
+                if (preset != null) {
+                    return PreferenceConfiguration.readPreferences(this,
+                            com.limelight.profiles.ProfilesManager.getInstance().getOverlayingSharedPreferences(this, preset));
+                }
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        return PreferenceConfiguration.readPreferences(this);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         instance = this;
-        prefConfig = PreferenceConfiguration.readPreferences(this);
+        prefConfig = readLaunchPreferences();
 
         if (!isGameInstanceAvailable()) {
             Intent gameIntent = getIntent().getParcelableExtra(EXTRA_LAUNCH_INTENT);

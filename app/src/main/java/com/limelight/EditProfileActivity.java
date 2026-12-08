@@ -136,6 +136,18 @@ public class EditProfileActivity extends AppCompatActivity {
         Map<String, Object> profileOptions = diffFromMainSettings(inMemoryPrefs.getAll());
         // The mobile data bitrate is a main setting only (used when there is no mobile data profile)
         profileOptions.remove(PreferenceConfiguration.METERED_BITRATE_PREF_STRING);
+        // State saved while streaming belongs to the main settings, or it would stay frozen here
+        for (String key : RUNTIME_STATE_KEYS) {
+            profileOptions.remove(key);
+        }
+        // Resolution, frame rate and bitrate are always part of a profile
+        Map<String, ?> current = inMemoryPrefs.getAll();
+        for (String key : PINNED_PROFILE_KEYS) {
+            Object value = current.get(key);
+            if (value != null) {
+                profileOptions.put(key, value);
+            }
+        }
 
         String displayName;
 
@@ -193,7 +205,15 @@ public class EditProfileActivity extends AppCompatActivity {
         return patch;
     }
 
-    private static boolean sameValue(Object a, Object b) {
+    static final String[] PINNED_PROFILE_KEYS = ProfilesManager.PINNED_KEYS;
+
+    static final String[] RUNTIME_STATE_KEYS = ProfilesManager.RUNTIME_STATE_KEYS;
+
+    static boolean isPinned(String key) {
+        return java.util.Arrays.asList(PINNED_PROFILE_KEYS).contains(key);
+    }
+
+    static boolean sameValue(Object a, Object b) {
         if (a == null || b == null) {
             return a == b;
         }
@@ -346,24 +366,6 @@ public class EditProfileActivity extends AppCompatActivity {
             }
         }
 
-        private static Map<String, Object> diff(Map<String, ?> target, Map<String, ?> newPrefs) {
-            Map<String, Object> patch = new HashMap<>();
-            for (Map.Entry<String, ?> entry : target.entrySet()) {
-                String k = entry.getKey();
-                Object v = entry.getValue();
-                if (newPrefs.containsKey(k)) {
-                    Object def = newPrefs.get(k);
-                    if (v == null || !v.equals(def)) {
-                        patch.put(k, v);
-                    }
-                } else {
-                    // unknown key, include
-                    patch.put(k, v);
-                }
-            }
-            return patch;
-        }
-
         @Override
         protected SharedPreferences getPrefs() {
             return ((InMemoryPreferenceDataStore)getPreferenceManager().getPreferenceDataStore()).getPrefs();
@@ -455,33 +457,40 @@ public class EditProfileActivity extends AppCompatActivity {
                 }
             }
 
-            // Highlight changed preferences
-            java.util.Map<String, ?> patch = diff(
-                    PreferenceManager.getDefaultSharedPreferences(act).getAll(),
-                    memPrefs.getAll()
-            );
-            highlightPreferences(prefScreen, patch.keySet());
+            // Pinned settings are saved in every profile: give them a value even if the main
+            // settings never stored one (they still use their default)
+            for (String key : PINNED_PROFILE_KEYS) {
+                if (memPrefs.getAll().get(key) != null) continue;
+                Preference p = findPreference(key);
+                if (p instanceof androidx.preference.ListPreference && ((androidx.preference.ListPreference) p).getValue() != null) {
+                    memPrefs.edit().putString(key, ((androidx.preference.ListPreference) p).getValue()).apply();
+                } else if (p instanceof androidx.preference.EditTextPreference && ((androidx.preference.EditTextPreference) p).getText() != null) {
+                    memPrefs.edit().putString(key, ((androidx.preference.EditTextPreference) p).getText()).apply();
+                } else if (p instanceof com.limelight.preferences.SeekBarPreference) {
+                    memPrefs.edit().putInt(key, ((com.limelight.preferences.SeekBarPreference) p).getProgress()).apply();
+                }
+            }
+
+            // Each row says whether it uses the main settings or a value of this profile
+            final Map<String, ?> mainSettings = PreferenceManager.getDefaultSharedPreferences(act).getAll();
+            com.limelight.preferences.PreferenceDetails.setProfileStateResolver(this, key -> {
+                if (isPinned(key)) return com.limelight.preferences.PreferenceDetails.PROFILE_STATE_PINNED;
+                Object value = act.getInMemoryPrefs().getAll().get(key);
+                return value != null && !sameValue(mainSettings.get(key), value)
+                        ? com.limelight.preferences.PreferenceDetails.PROFILE_STATE_OWN
+                        : com.limelight.preferences.PreferenceDetails.PROFILE_STATE_MAIN;
+            });
+        }
+
+        @Override
+        public void onDestroy() {
+            super.onDestroy();
+            com.limelight.preferences.PreferenceDetails.clearProfileStateResolver(this);
         }
 
         @Override
         protected void reloadSettings() {
             ((EditProfileActivity)requireActivity()).reloadSettings();
-        }
-
-        private void highlightPreferences(Preference pref, java.util.Set<String> changedKeys) {
-            if (pref == null) return;
-
-            if (pref instanceof PreferenceGroup) {
-                androidx.preference.PreferenceGroup group = (androidx.preference.PreferenceGroup) pref;
-                for (int i = 0; i < group.getPreferenceCount(); i++) {
-                    highlightPreferences(group.getPreference(i), changedKeys);
-                }
-            } else {
-                String key = pref.getKey();
-                if (key != null && changedKeys.contains(key)) {
-                    pref.setTitle("*" + pref.getTitle());
-                }
-            }
         }
     }
 

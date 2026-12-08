@@ -920,4 +920,18 @@
     <string name="pc_sleep_error_busy">The PC cannot sleep while an app or session is running.</string>
     <string name="pc_sleep_error_not_owner">This session was started by another device, so it could not be quit and the PC was not put to sleep.</string>
     <string name="pc_sleep_error_failed">PC sleep request failed: %1$s</string>
+    <string name="profile_state_pinned">Profile value · always saved in every profile</string>
+    <string name="profile_state_own">Profile value · differs from the main settings</string>
+    <string name="profile_state_main">Follows the main settings</string>
+    <string name="host_setting_title">The host may override this</string>
+    <string name="host_setting_message">\"%1$s\" may also exist in the host app (Vibepollo, Apollo, etc.).\nIf the host app sets it, the host value wins and can override the value set here.\n\nRelated host settings:\n%2$s</string>
+    <string name="host_setting_resolution">• Display settings: resolution change mode, manual resolution, resolution overrides\n• Per-app display settings\n• Per-client display mode</string>
+    <string name="host_setting_fps">• Display settings: refresh rate change mode, manual refresh rate\n• Frame limiter\n• Per-app and per-client display settings</string>
+    <string name="host_setting_bitrate">• Maximum bitrate\n• Per-app overrides</string>
+    <string name="host_setting_virtual_display">• Display settings: display choice (physical, per-client virtual, shared virtual)\n• Per-app display override\n• Per-client \"always use virtual display\"</string>
+    <string name="host_setting_hdr">• HDR settings and the client HDR request override\n• Per-client \"10-bit SDR instead of HDR\"</string>
+    <string name="host_setting_audio">• Audio streaming, audio sink, virtual audio device\n• Per-app overrides</string>
+    <string name="host_setting_codec">• Encoder settings: HEVC and AV1 support\n• Per-app and per-client overrides</string>
+    <string name="host_setting_clipboard">• Per-client permissions (clipboard read and write)</string>
+    <string name="host_setting_gamepad">• Input settings: gamepad emulation type (DS4, DS5, etc.) and motion and touchpad options</string>
 </resources>

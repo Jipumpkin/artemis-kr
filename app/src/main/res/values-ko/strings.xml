@@ -865,4 +865,18 @@
     <string name="pc_sleep_error_busy">실행 중인 앱이나 세션이 있어 절전할 수 없습니다.</string>
     <string name="pc_sleep_error_not_owner">다른 기기가 시작한 세션이라 종료할 수 없어 절전하지 못했습니다.</string>
     <string name="pc_sleep_error_failed">PC 절전 요청에 실패했습니다: %1$s</string>
+    <string name="profile_state_pinned">프로필 값 · 모든 프로필에 항상 저장되는 항목</string>
+    <string name="profile_state_own">프로필 값 · 기본 설정과 다르게 저장됨</string>
+    <string name="profile_state_main">기본 설정을 따름</string>
+    <string name="host_setting_title">호스트 설정이 우선할 수 있음</string>
+    <string name="host_setting_message">\"%1$s\" 설정은 호스팅 앱(Vibepollo, Apollo 등)에도 있을 수 있습니다.\n호스팅 앱에서 이 값을 지정해 두었다면 그 값이 우선되어, 여기서 정한 값이 덮어씌워질 수 있습니다.\n\n관련 호스트 설정:\n%2$s</string>
+    <string name="host_setting_resolution">• 디스플레이 설정의 화면 해상도 변경 방식, 수동 해상도, 해상도 재정의\n• 앱별 디스플레이 설정\n• 클라이언트별 디스플레이 모드</string>
+    <string name="host_setting_fps">• 디스플레이 설정의 화면 주사율 변경 방식, 수동 주사율\n• 프레임 제한 설정\n• 앱별·클라이언트별 디스플레이 설정</string>
+    <string name="host_setting_bitrate">• 최대 비트레이트 제한\n• 앱별 설정 재정의</string>
+    <string name="host_setting_virtual_display">• 디스플레이 설정의 디스플레이 선택(실제 모니터, 클라이언트별 가상 디스플레이, 공유 가상 디스플레이)\n• 앱별 \"물리적 또는 가상 디스플레이 구성\"\n• 클라이언트별 \"항상 가상 디스플레이 사용\"</string>
+    <string name="host_setting_hdr">• HDR 설정과 클라이언트가 요청한 HDR 재정의\n• 클라이언트별 \"HDR 대신 10비트 SDR\"</string>
+    <string name="host_setting_audio">• 오디오 스트리밍 여부, 오디오 싱크, 가상 오디오 장치\n• 앱별 설정 재정의</string>
+    <string name="host_setting_codec">• 인코더 설정의 HEVC·AV1 사용 여부\n• 앱별·클라이언트별 설정 재정의</string>
+    <string name="host_setting_clipboard">• 클라이언트별 권한(클립보드 읽기·쓰기)</string>
+    <string name="host_setting_gamepad">• 입력 설정의 게임패드 에뮬레이션 종류(DS4, DS5 등)와 모션·터치패드 옵션</string>
 </resources>
