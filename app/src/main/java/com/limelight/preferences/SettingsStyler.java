@@ -149,6 +149,7 @@ public class SettingsStyler {
             // sliding away, instead of following rows that are only fading in or out.
             Map<PreferenceGroup, float[]> cards = new LinkedHashMap<>();
             Map<PreferenceGroup, boolean[]> edges = new HashMap<>();
+            Map<PreferenceGroup, Float> lastRowBottoms = new HashMap<>();
             List<Float> nextCategoryTops = new ArrayList<>();
             for (int i = 0; i < parent.getChildCount(); i++) {
                 View child = parent.getChildAt(i);
@@ -180,7 +181,10 @@ public class SettingsStyler {
                     edges.put(group, edge);
                 }
                 if (p == firstVisible(group)) edge[0] = true;
-                if (p == lastVisible(group)) edge[1] = true;
+                if (p == lastVisible(group)) {
+                    edge[1] = true;
+                    lastRowBottoms.put(group, bottom);
+                }
             }
 
             for (Map.Entry<PreferenceGroup, float[]> card : cards.entrySet()) {
@@ -195,11 +199,13 @@ public class SettingsStyler {
                     }
                 }
                 float bottom;
-                if (nextCategory != null) {
-                    bottom = nextCategory;
+                if (edge[1]) {
+                    // The card ends with its last row, wherever that row is moving. Headers
+                    // below can be fading out at a different position, so they are not used here.
+                    bottom = lastRowBottoms.get(card.getKey());
                 }
-                else if (edge[1]) {
-                    bottom = bounds[1];
+                else if (nextCategory != null) {
+                    bottom = nextCategory;
                 }
                 else {
                     // Continues past the bottom of the list
